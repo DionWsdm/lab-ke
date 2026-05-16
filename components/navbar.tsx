@@ -31,7 +31,7 @@ export default function Navbar()
     return (
         <div className="absolute flex flex-row justify-between z-1 w-full h-20 px-20 items-center shadow-lg">
             <div>
-                <Image src="/logotextlab.webp" alt="logo" width={120} height={62}/>
+                <Image src="/logotext.webp" alt="logo" width={120} height={62}/>
             </div>
             <div className="flex flex-row gap-9">
                 {pages.map((page) => <NavbarLabel page={page} key={page} pageStateProps={pageStateProps}/>)}
