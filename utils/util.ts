@@ -1,0 +1,16 @@
+
+
+export function title(string: string)
+{
+    let result = "";
+    let capital = true;
+    for (const char of string)
+    {
+        result += capital ? char.toUpperCase() : char.toLowerCase();
+        capital = false;
+
+        if (char === " ")
+            capital = true;
+    }
+    return result;
+}

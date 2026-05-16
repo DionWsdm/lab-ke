@@ -44,6 +44,7 @@
   --color-base-tertiary: #E5BDB7;
   --color-supporting-black: var(--color-black);
   --color-supporting-gray: #F3F4F5;
+  --color-text-primary: #5C403B;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
