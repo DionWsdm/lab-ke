@@ -24,8 +24,8 @@ function Connect()
         <div className="flex flex-col gap-6 w-71">
             <p className="text-b3 font-bold">Connect</p>
             <div className="flex flex-row gap-4">
-                {connects.map((connect) => (
-                        <a href="">
+                {connects.map((connect, index) => (
+                        <a href="" key={index}>
                             <Button variant={"outline"}>
                                 <connect.icon />
                             </Button>
@@ -66,8 +66,8 @@ function Contact()
         <div className="flex flex-col gap-6 w-71">
             <p className="text-b3 font-bold">Contact Information</p>
             <div className="flex flex-col gap-4">
-                {contacts.map((contact) => (
-                        <div className="flex flex-row gap-2 items-center">
+                {contacts.map((contact, index) => (
+                        <div className="flex flex-row gap-2 items-center" key={index}>
                             <contact.icon className="size-5" color="#7D0000"/>
                             <p className="w-full text-b4">{contact.desc}</p>
                         </div>
@@ -86,7 +86,7 @@ function QuickLinks()
         <div className="flex flex-col gap-6 text-b4 w-71">
             <p className="text-b3 font-bold">Quick Links</p>
             <div className="flex flex-col gap-4">
-                {quickLinks.map((quickLink) => <Link href={"/"}>{quickLink}</Link>)}
+                {quickLinks.map((quickLink) => <Link href={"/"} key={quickLink}>{quickLink}</Link>)}
             </div>
         </div>
     );
