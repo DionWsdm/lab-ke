@@ -11,23 +11,15 @@ function NavbarLabel({ page, pageStateProps }: { page: string, pageStateProps: p
 {
     const [currentPage, setCurrentPage] = pageStateProps;
     const target = page === "home" ? "/" : `/${page}`;
+    const pageName = title(page);
 
-    let color = "text-primary";
-    let border = 0;
-    let weight = "medium";
-
-    if (currentPage === page)
-    {
-        color = "base-primary";
-        border = 1;
-        weight = "semibold";
-    }
-
-    console.log(currentPage+" "+page+" "+color)
+    const pElement = currentPage === page ? 
+        <p className="text-base-primary font-semibold border-b-base-primary border-b-2">{pageName}</p> :
+        <p className="text-text-primary font-medium">{pageName}</p>
 
     return (
         <Link href={target} onClick={() => setCurrentPage(page)}>
-            <p className={`text-${color} font-${weight} border-b-${color} border-b-2`}>{title(page)}</p>
+            {pElement}
         </Link>
     );
 }
@@ -39,7 +31,7 @@ export default function Navbar()
     return (
         <div className="absolute flex flex-row justify-between z-1 w-full h-20 px-20 items-center shadow-lg">
             <div>
-                <Image src="/logolab.webp" alt="logo" width={120} height={62}/>
+                <Image src="/logotextlab.webp" alt="logo" width={120} height={62}/>
             </div>
             <div className="flex flex-row gap-9">
                 {pages.map((page) => <NavbarLabel page={page} key={page} pageStateProps={pageStateProps}/>)}

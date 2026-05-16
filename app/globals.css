@@ -45,6 +45,12 @@
   --color-supporting-black: var(--color-black);
   --color-supporting-gray: #F3F4F5;
   --color-text-primary: #5C403B;
+  --color-text-highlight: #906F6A;
+  --text-b1: 20px;
+  --text-b2: 18px;
+  --text-b3: 16px;
+  --text-b4: 14px;
+  --text-b5: 12px;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -132,5 +138,23 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .text-h1 {
+    @apply font-bold text-[72px]
+  }
+  .text-h2 {
+    @apply font-bold text-[56px]
+  }
+  .text-h3 {
+    @apply font-bold text-[48px]
+  }
+  .text-h4 {
+    @apply font-bold text-[30px]
+  }
+  .text-h5 {
+    @apply font-bold text-[20px]
   }
 }
