@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPin, Mail, Phone, Globe, Users, GraduationCap, SendHorizonal } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { Logo } from "./logo";
 
 function Connect()
 {
@@ -98,7 +99,7 @@ export default function Footer()
         <div className="absolute flex flex-col justify-center bottom-0 border-t border-t-base-tertiary gap-10 w-full h-101.5 items-center">
             <div className="flex flex-row justify-between w-360">
                 <div className="flex flex-col gap-6 w-71">
-                    <Image src={"/logo.webp"} alt="logo" width={80} height={80}/>
+                    <Logo width={80} height={80} />
                     <p className="font-normal text-b5">
                         Pioneering electrical systems research
                         to power a sustainable world through

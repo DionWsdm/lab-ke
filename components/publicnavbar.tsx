@@ -6,6 +6,7 @@ import Link from "next/link";
 import { title } from "@/utils/util";
 import { pageStateProps } from "@/interfaces/interface";
 import { Button } from "./ui/button";
+import { LogoText } from "./logo";
 
 function NavbarLabel({ page, pageStateProps }: { page: string, pageStateProps: pageStateProps })
 {
@@ -24,14 +25,14 @@ function NavbarLabel({ page, pageStateProps }: { page: string, pageStateProps: p
     );
 }
 
-export default function Navbar()
+export default function PublicNavbar()
 {
     const pageStateProps: pageStateProps = useState<pageType>("home");
 
     return (
         <div className="absolute flex flex-row justify-between z-1 w-full h-20 px-20 items-center shadow-lg">
             <div>
-                <Image src="/logotext.webp" alt="logo" width={120} height={62}/>
+                <LogoText width={120} height={62} />
             </div>
             <div className="flex flex-row gap-9">
                 {pages.map((page) => <NavbarLabel page={page} key={page} pageStateProps={pageStateProps}/>)}
