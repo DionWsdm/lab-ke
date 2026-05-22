@@ -6,9 +6,9 @@ export default function AdminLayout({ children }:
 }>) 
 {
     return  (
-        <div className="w-full">
+        <div className="flex flex-row w-full">
             <AdminNavbar />
-            <div className="flex flex-col gap-5 w-full h-screen">
+            <div className="flex flex-col gap-5 w-full items-center py-10 bg-supporting-gray">
                 {children}
             </div>
         </div>
