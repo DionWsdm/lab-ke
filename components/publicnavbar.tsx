@@ -1,25 +1,24 @@
 "use client"
-import Image from "next/image";
 import { useState } from "react";
-import { pageType, pages } from "@/interfaces/interface";
+import { PublicPageType, publicPages, PublicPageStateProps } from "@/interfaces/interface";
 import Link from "next/link";
-import { title } from "@/utils/util";
-import { pageStateProps } from "@/interfaces/interface";
+import { entitle } from "@/utils/util";
 import { Button } from "./ui/button";
 import { LogoText } from "./logo";
 
-function NavbarLabel({ page, pageStateProps }: { page: string, pageStateProps: pageStateProps })
+function NavbarLabel({ page, pageStateProps }: { page: string, pageStateProps: PublicPageStateProps })
 {
     const [currentPage, setCurrentPage] = pageStateProps;
     const target = page === "home" ? "/" : `/${page}`;
-    const pageName = title(page);
+    const pageName = entitle(page);
+    const publicPage = page as PublicPageType;
 
     const pElement = currentPage === page ? 
         <p className="text-base-primary font-semibold border-b-base-primary border-b-2">{pageName}</p> :
         <p className="text-text-primary font-medium">{pageName}</p>
 
     return (
-        <Link href={target} onClick={() => setCurrentPage(page)}>
+        <Link href={target} onClick={() => setCurrentPage(publicPage)}>
             {pElement}
         </Link>
     );
@@ -27,7 +26,7 @@ function NavbarLabel({ page, pageStateProps }: { page: string, pageStateProps: p
 
 export default function PublicNavbar()
 {
-    const pageStateProps: pageStateProps = useState<pageType>("home");
+    const pageStateProps: PublicPageStateProps = useState<PublicPageType>("home");
 
     return (
         <div className="absolute flex flex-row justify-between z-1 w-full h-20 px-20 items-center shadow-lg">
@@ -35,7 +34,7 @@ export default function PublicNavbar()
                 <LogoText width={120} height={62} />
             </div>
             <div className="flex flex-row gap-9">
-                {pages.map((page) => <NavbarLabel page={page} key={page} pageStateProps={pageStateProps}/>)}
+                {publicPages.map((publicPage) => <NavbarLabel page={publicPage} key={publicPage} pageStateProps={pageStateProps}/>)}
             </div>
             <Button className="px-6 py-2">
                 <p>Contact Us</p>

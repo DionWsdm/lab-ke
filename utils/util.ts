@@ -1,7 +1,7 @@
 "use client"
 import { usePathname } from "next/navigation";
 
-export function title(string: string)
+export function entitle(string: string)
 {
     let result = "";
     let capital = true;

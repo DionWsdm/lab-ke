@@ -17,7 +17,7 @@ export default function SignIn()
     }
 
     return (
-        <Card className="w-md items-center gap-10 m-auto shadow-lg border-base-tertiary border rounded-none py-10">
+        <Card className="w-md items-center gap-10 m-auto shadow-lg border-base-tertiary border rounded-none py-10 pt-20">
             <CardHeader className="flex flex-col gap-3 w-87.5 items-center">
                 <Logo width={80} height={80} />
                 <p className="text-2xl font-bold">Welcome Back</p>

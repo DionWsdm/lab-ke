@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server'
 
-export const isAuthenticated = false;
+export const isAuthenticated = true;
  
 export default function checkAdminAuthenticated(request: NextRequest) {
   const pathName = request.nextUrl.pathname;
