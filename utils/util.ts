@@ -1,5 +1,3 @@
-"use client"
-import { usePathname } from "next/navigation";
 
 export function entitle(string: string)
 {
@@ -14,4 +12,10 @@ export function entitle(string: string)
             capital = true;
     }
     return result;
+}
+
+export function getDateString(date: Date)
+{
+    let result = date.toUTCString();
+    return result.slice(0, result.length-12);
 }

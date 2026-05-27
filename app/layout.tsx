@@ -17,7 +17,7 @@ export default function RootLayout({
       lang="en"
       className={`${poppins.className} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col w-screen">
+      <body className="min-h-full flex flex-col w-screen overflow-x-hidden">
         {children}
       </body>
     </html>

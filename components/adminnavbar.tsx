@@ -1,5 +1,5 @@
 "use client"
-import { isAuthenticated } from "@/middleware";
+import { isAuthenticated } from "@/proxy";
 import { LogoText } from "./logo";
 import { adminPages, AdminPageStateProps, AdminPageType } from "@/interfaces/interface";
 import { useState } from "react";
@@ -44,7 +44,7 @@ function AuthenticatedAdminNavbar({ adminPageStateProps }: { adminPageStateProps
     const [currentPage, setCurrentPage] = adminPageStateProps;
     const currentPageTitle = currentPage.title;
     return (
-        <div className="flex flex-col gap-15 pt-10 items-center w-3xs shadow-lg border-base-tertiary border-r h-screen">
+        <div className="flex flex-col gap-15 pt-10 items-center w-3xs shadow-lg border-base-tertiary border-r min-h-screen">
             <div className="flex flex-col gap-1">
                 <LogoText width={120} height={180}/>
                 <p className="text-h5 text-base-primary">Admin Dashboard</p>

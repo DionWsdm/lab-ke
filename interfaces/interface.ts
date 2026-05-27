@@ -10,7 +10,7 @@ import {
 
 export const publicPages = ["home", "people", "activity", "calculator", "training"] as const;
 export type PublicPageType = typeof publicPages[number];
-export type PublicPageStateProps = [PublicPageType, Dispatch<SetStateAction<PublicPageType>>]
+export type PublicPageStateProps = [PublicPageType, Dispatch<SetStateAction<PublicPageType>>];
 
 export const adminPages = [
     {
@@ -39,4 +39,20 @@ export const adminPages = [
     },
 ] as const;
 export type AdminPageType = typeof adminPages[number];
-export type AdminPageStateProps = [AdminPageType, Dispatch<SetStateAction<AdminPageType>>]
+export type AdminPageStateProps = [AdminPageType, Dispatch<SetStateAction<AdminPageType>>];
+
+export type RecentActivityCategory = "news" | "event" | "training" | "research" | "team";
+export const recentActivityTimeRanges = ["Last 24 hours", "Last 7 days", "Last 30 days"] as const;
+export type RecentActivityTimeRange = typeof recentActivityTimeRanges[number];
+export interface RecentActivity {
+    category: RecentActivityCategory,
+    title: string,
+    description: string,
+    when: string,
+};
+
+export interface UpcomingEvent {
+    date: Date,
+    title: string,
+    description: string,
+}
