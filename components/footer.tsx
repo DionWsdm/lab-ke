@@ -96,7 +96,7 @@ function QuickLinks()
 export default function Footer()
 {
     return (
-        <div className="absolute flex flex-col justify-center bottom-0 border-t border-t-base-tertiary gap-10 w-full h-101.5 items-center">
+        <div className="flex flex-col justify-center bottom-0 border-t border-t-base-tertiary gap-10 w-full h-101.5 items-center">
             <div className="flex flex-row justify-between w-360">
                 <div className="flex flex-col gap-6 w-71">
                     <Logo width={80} height={80} />

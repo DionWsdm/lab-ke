@@ -143,7 +143,7 @@
 
 @layer utilities {
   .text-h1 {
-    @apply font-bold text-[72px]
+    @apply font-black text-[72px]
   }
   .text-h2 {
     @apply font-bold text-[56px]

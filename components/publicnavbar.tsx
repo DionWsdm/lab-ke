@@ -29,7 +29,7 @@ export default function PublicNavbar()
     const pageStateProps: PublicPageStateProps = useState<PublicPageType>("home");
 
     return (
-        <div className="absolute flex flex-row justify-between z-1 w-full h-20 px-20 items-center shadow-lg">
+        <div className="fixed flex flex-row justify-between z-1 w-full h-20 px-20 items-center shadow-lg bg-white">
             <div>
                 <LogoText width={120} height={62} />
             </div>

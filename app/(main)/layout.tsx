@@ -9,10 +9,12 @@ export default function MainLayout({
 }>)
 {
     return (
-        <>
+        <div>
             <PublicNavbar />
-            {children}
+            <div className="pt-20">
+                {children}
+            </div>
             <Footer />
-        </>
+        </div>
     )
 }
