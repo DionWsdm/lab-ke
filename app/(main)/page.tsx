@@ -10,7 +10,7 @@ export default function Home() {
     <div className="flex flex-col gap-20 items-center bg-zinc-50 font-sans dark:bg-black">
       <Hero />
       <Vision />
-      <Leadership />
+      {/* <Leadership /> */}
       <Area />
       <Gallery />
       <FunFact />
