@@ -12,7 +12,7 @@ export default function WhoAreWe()
         <div className="flex flex-col gap-20 w-7xl mt-10">
             <div className="flex flex-col">
                 <p className="text-h3">Who Are We</p>
-                <p className="text-b2 max-w-250">{pageDesc}</p>
+                <p className="text-b2 max-w-250 text-text-primary">{pageDesc}</p>
             </div>
             <About />
             <Achievements />
