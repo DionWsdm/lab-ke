@@ -1,10 +1,10 @@
 
 
-export default function People()
+export default function Dosen()
 {
     return (
         <div>
             
         </div>
-    )
+    );
 }

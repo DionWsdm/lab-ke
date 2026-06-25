@@ -9,7 +9,7 @@ import { LogoText } from "./logo";
 function NavbarLabel({ page, pageStateProps }: { page: string, pageStateProps: PublicPageStateProps })
 {
     const [currentPage, setCurrentPage] = pageStateProps;
-    const target = page === "home" ? "/" : `/${page}`;
+    const target = page === "home" ? "/" : `/${page.replaceAll(' ', '-')}`;
     const pageName = entitle(page);
     const publicPage = page as PublicPageType;
 

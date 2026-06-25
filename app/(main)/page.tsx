@@ -1,13 +1,13 @@
-import Area from "@/sections/public/area";
-import FunFact from "@/sections/public/funfact";
-import Gallery from "@/sections/public/gallery";
-import Hero from "@/sections/public/hero";
-import Leadership from "@/sections/public/leadership";
-import Vision from "@/sections/public/vision";
+import Area from "@/sections/public/home/area";
+import FunFact from "@/sections/public/home/funfact";
+import Gallery from "@/sections/public/home/gallery";
+import Hero from "@/sections/public/home/hero";
+import Leadership from "@/sections/public/home/leadership";
+import Vision from "@/sections/public/home/vision";
 
 export default function Home() {
   return (
-    <div className="flex flex-col gap-20 items-center bg-zinc-50 font-sans dark:bg-black">
+    <div className="flex flex-col gap-20 font-sans dark:bg-black">
       <Hero />
       <Vision />
       {/* <Leadership /> */}

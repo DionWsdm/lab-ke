@@ -11,7 +11,7 @@ export default function MainLayout({
     return (
         <div>
             <PublicNavbar />
-            <div className="pt-20">
+            <div className="flex flex-col items-center pt-20 bg-red-50/50">
                 {children}
             </div>
             <Footer />

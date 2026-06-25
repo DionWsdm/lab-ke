@@ -8,7 +8,7 @@ import {
     Users,
 } from "lucide-react";
 
-export const publicPages = ["home", "people", "activity", "calculator", "training"] as const;
+export const publicPages = ["home", "who are we", "activity", "calculator", "training"] as const;
 export type PublicPageType = typeof publicPages[number];
 export type PublicPageStateProps = [PublicPageType, Dispatch<SetStateAction<PublicPageType>>];
 
