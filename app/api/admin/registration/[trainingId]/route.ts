@@ -104,9 +104,9 @@ export async function PATCH(
     });
 
     if (status === "VERIFIED")
-        sendRegistVerified(updated.email, updated.training.title);
+        await sendRegistVerified(updated.email, updated.training.title);
     else
-        sendRegistRejected(updated.email, updated.training.title);
+        await sendRegistRejected(updated.email, updated.training.title);
 
     return NextResponse.json(updated);
   } catch (error) {
