@@ -19,3 +19,8 @@ export function getDateString(date: Date)
     let result = date.toUTCString();
     return result.slice(0, result.length-12);
 }
+
+export const currencyFormatter = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR'
+});

@@ -1,7 +1,8 @@
+"use client"
 import { Card } from "@/components/ui/card";
 import type { Training } from "@/interfaces/interface";
 import { useRef, useState, useEffect } from "react";
-import { getDateString } from "@/utils/util";
+import { currencyFormatter, getDateString } from "@/utils/util";
 import { useRegistrationStore } from "@/stores/registrationStore";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -9,23 +10,26 @@ import { Upload } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { getAvailableTrainings } from "@/app/(main)/training/training.api";
 
 function Training({ training, selectedTraining, onClick }: { training: Training, selectedTraining: string, onClick: () => void })
 {
     const { title, startDate } = training;
+
+    const startDateFix = new Date(startDate);
     const isSelected = title === selectedTraining;
 
     if (isSelected)
         return (
             <div className="flex flex-col p-3 justify-center bg-base-primary text-white hover:cursor-pointer" onClick={onClick}>
-                <p className="text-b5">Start: {startDate.toLocaleDateString().replaceAll('/', '-')}</p>
+                <p className="text-b5">Start: {startDateFix.toLocaleString("id-ID").replaceAll('/', '-')}</p>
                 <p className="text-b3">{title}</p>
             </div>
         );
     else
         return (
             <div className="flex flex-col p-3 justify-center bg-gray-100 border-l-base-primary border-l-4 hover:cursor-pointer" onClick={onClick}>
-                <p className="text-base-primary text-b5">Start: {startDate.toLocaleDateString().replaceAll('/', '-')}</p>
+                <p className="text-base-primary text-b5">Start: {startDateFix.toLocaleString("id-ID").replaceAll('/', '-')}</p>
                 <p className="font-medium text-b3">{title}</p>
             </div>
         );
@@ -47,11 +51,13 @@ function Availables({ trainings, selectedTrainingIndex, setSelectedTrainingIndex
 
 function Form({ training }: { training: Training })
 {
-    const { title, startDate, endDate, registrationStartDate, registrationEndDate, detailUrl, price } = training
+    const { title, startDate, eventDuration, regisStartDate, regisDuration, detailUrl, price } = training
     const { 
         fullName, setFullName, 
         university, setUniversity, 
-        department, setDepartment, 
+        faculty, setFaculty, 
+        major, setMajor,
+        phoneNumber, setPhoneNumber,
         program, setProgram,
         email, setEmail, 
         ktm, setKtm
@@ -60,16 +66,12 @@ function Form({ training }: { training: Training })
     const [submitted, setSubmitted] = useState(false);
     const [agreedToTerms, setAgreedToTerms] = useState(false);
 
-    useEffect(() => {
-            setProgram(training.title);
-        }, [training.title, setProgram]
-    );
-
     const inputRef = useRef<HTMLInputElement>(null);
 
     const router = useRouter();
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setProgram(training);
         setSubmitted(true);
 
         // Validasi manual untuk ktm dan terms
@@ -78,19 +80,28 @@ function Form({ training }: { training: Training })
         router.push(`/training/${training.id}/payment`);
     };
 
+    const startDateFix = new Date(startDate);
+    const regisStartDateFix = new Date(regisStartDate);
+
+    const endDate = new Date(startDate);
+    endDate.setDate(startDateFix.getDate() + eventDuration);
+
+    const regisEndDate = new Date(regisStartDate);
+    regisEndDate.setDate(regisStartDateFix.getDate() + eventDuration);
+
     return (
         <Card className="flex flex-col gap-10 w-full p-12">
             <div className="flex flex-col gap-3">
                 <div className="flex justify-between">
                     <p className="text-3xl font-semibold">{title} Registration Something Something</p>
                     <div className="flex flex-col gap-2 items-center">
-                        <p className="text-base-primary">Price: {price}</p>
+                        <p className="text-base-primary">Price: {currencyFormatter.format(price)}</p>
                         <a href={detailUrl} className="flex rounded-full bg-base-primary text-white font-semibold h-10 w-40 items-center justify-center hover:cursor-pointer hover:bg-black">See Details</a>
                     </div>
                 </div>
                 <div className="flex gap-4 items-center font-medium">
-                    <p className="text-[#013880]">Event Date: {getDateString(startDate)} - {getDateString(endDate)}</p>
-                    <p className="text-base-primary">Registration Date: {getDateString(registrationStartDate)} - {getDateString(registrationEndDate)}</p>
+                    <p className="text-[#013880]">Event Date: {getDateString(startDateFix)} - {getDateString(endDate)}</p>
+                    <p className="text-base-primary">Registration Date: {getDateString(regisStartDateFix)} - {getDateString(regisEndDate)}</p>
                 </div>
                 <div className="flex flex-col gap-1 text-text-primary">
                     <p>Please complete the form below to secure your spot in our upcoming training sessions.</p>
@@ -111,8 +122,18 @@ function Form({ training }: { training: Training })
                 </div>
                 <div className="flex flex-row gap-5 w-full">
                     <div className="flex flex-col gap-1 w-full">
-                        <Label htmlFor="department-input">Department <span className="text-base-primary">*</span></Label>
-                        <Input value={department} onChange={(e) => setDepartment(e.target.value)} id="department-input" type="text" placeholder="Electrical Engineering" required className="w-full h-14 bg-[#F8F9FA] rounded-none"/>
+                        <Label htmlFor="faculty-input">Faculty <span className="text-base-primary">*</span></Label>
+                        <Input value={faculty} onChange={(e) => setFaculty(e.target.value)} id="department-input" type="text" placeholder="Fakultas Teknik" required className="w-full h-14 bg-[#F8F9FA] rounded-none"/>
+                    </div>
+                    <div className="flex flex-col gap-1 w-full">
+                        <Label htmlFor="email-input">Major<span className="text-base-primary">*</span></Label>
+                        <Input value={major} id="email-input" onChange={(e) => setMajor(e.target.value)} type="text" placeholder="Teknik Elektro" required className="w-full h-14 bg-[#F8F9FA] rounded-none"/>
+                    </div>
+                </div>
+                <div className="flex flex-row gap-5 w-full">
+                    <div className="flex flex-col gap-1 w-full">
+                        <Label htmlFor="department-input">Phone Number (WhatsApp Number)<span className="text-base-primary">*</span></Label>
+                        <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} id="department-input" type="text" placeholder="081234567891" required className="w-full h-14 bg-[#F8F9FA] rounded-none"/>
                     </div>
                     <div className="flex flex-col gap-1 w-full">
                         <Label htmlFor="email-input">Email Address <span className="text-base-primary">*</span></Label>
@@ -181,49 +202,70 @@ function Form({ training }: { training: Training })
 }
 
 export default function TrainingForm()
-{
+{   
+    const [trainings, setTrainings] = useState<Training[]>([]);
     
-    const trainings: Training[] = [
-        {
-            id: "1",
-            startDate: new Date(),
-            title: "Power Converter Training",
-            endDate: new Date(),
-            registrationStartDate: new Date(),
-            registrationEndDate: new Date(),
-            detailUrl: "https://www.instagram.com/p/DRW1f77CVMR/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==",
-            price: "Rp150.000,00"
-        },
-        {
-            id: "2",
-            startDate: new Date(),
-            title: "Renewable Energy Integration Training",
-            endDate: new Date(),
-            registrationStartDate: new Date(),
-            registrationEndDate: new Date(),
-            detailUrl: "https://www.instagram.com/p/DRW1f77CVMR/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==",
-            price: "Rp150.000,00"
-        },
-        {
-            id: "3",
-            startDate: new Date(),
-            title: "Advanced Control Systems Training",
-            endDate: new Date(),
-            registrationStartDate: new Date(),
-            registrationEndDate: new Date(),
-            detailUrl: "https://www.instagram.com/p/DRW1f77CVMR/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==",
-            price: "Rp150.000,00"
+    useEffect(() => {
+        const loadTrainings = async () => {
+            const trainings = await getAvailableTrainings();
+            setTrainings(trainings);
         }
-    ]
+        console.log("trainings: "+trainings);
+        loadTrainings();
+    }, [])
+
+    // const trainings: Training[] = [
+    //     {
+    //         id: "1",
+    //         startDate: new Date(),
+    //         title: "Power Converter Training",
+    //         eventDuration: 10,
+    //         regisStartDate: new Date(),
+    //         regisDuration: 10,
+    //         detailUrl: "https://www.instagram.com/p/DRW1f77CVMR/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==",
+    //         price: 150000
+    //     },
+    //     {
+    //         id: "2",
+    //         startDate: new Date(),
+    //         title: "Renewable Energy Integration Training",
+    //         eventDuration: 10,
+    //         regisStartDate: new Date(),
+    //         regisDuration: 10,
+    //         detailUrl: "https://www.instagram.com/p/DRW1f77CVMR/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==",
+    //         price: 150000
+    //     },
+    //     {
+    //         id: "3",
+    //         startDate: new Date(),
+    //         title: "Advanced Control Systems Training",
+    //         eventDuration: 10,
+    //         regisStartDate: new Date(),
+    //         regisDuration: 10,
+    //         detailUrl: "https://www.instagram.com/p/DRW1f77CVMR/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==",
+    //         price: 150000
+    //     }
+    // ]
 
     const [selectedTrainingIndex, setSelectedTrainingIndex] = useState(0); 
     
-    return (
-        <div className="flex gap-5">
-            <div className="flex flex-col gap-5">
-                <Availables trainings={trainings} selectedTrainingIndex={selectedTrainingIndex} setSelectedTrainingIndex={setSelectedTrainingIndex}/>
+    if (!trainings.length)
+        return (
+            <div className="flex flex-col gap-5 w-7xl">
+                <p className="text-h4">Training Registration</p>
+                <p>Currently, there are no trainings available for registration.</p>
             </div>
-            <Form training={trainings[selectedTrainingIndex]}/>
-        </div>
-    );
+        );
+    else
+        return (
+            <div className="flex flex-col gap-5 w-7xl">
+                <p className="text-h4">Training Registration</p>
+                <div className="flex gap-5 w-full">
+                    <div className="flex flex-col gap-5">
+                        <Availables trainings={trainings} selectedTrainingIndex={selectedTrainingIndex} setSelectedTrainingIndex={setSelectedTrainingIndex}/>
+                    </div>
+                    <Form training={trainings[selectedTrainingIndex]}/>
+                </div>
+            </div>
+        );
 }

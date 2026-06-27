@@ -1,19 +1,36 @@
+import { Training } from "@/interfaces/interface";
 import { create } from "zustand";
+
+const emptyProgram = {
+    id: "",
+    title: "",
+    price: 250000,
+    startDate: new Date(),
+    eventDuration: 0,
+    regisStartDate: new Date(),
+    regisDuration: 0,
+    detailUrl: "",
+}
 
 interface RegistrationStore {
     fullName: string;
     university: string;
-    department: string;
+    faculty: string;
+    major: string,
     email: string;
-    program: string;
+    phoneNumber: string,
+
+    program: Training;
 
     ktm: File | null;
     paymentProof: File | null;
 
     setFullName: (value: string) => void;
     setUniversity: (value: string) => void;
-    setDepartment: (value: string) => void;
-    setProgram: (value: string) => void;
+    setFaculty: (value: string) => void;
+    setMajor: (value: string) => void;
+    setPhoneNumber: (value: string) => void;
+    setProgram: (value: Training) => void;
     setEmail: (value: string) => void;
 
     setKtm: (file: File | null) => void;
@@ -25,9 +42,12 @@ interface RegistrationStore {
 export const useRegistrationStore = create<RegistrationStore>((set) => ({
     fullName: "",
     university: "",
-    department: "",
-    program: "",
+    faculty: "",
     email: "",
+    major: "",
+    phoneNumber: "",
+
+    program: emptyProgram,
 
     ktm: null,
     paymentProof: null,
@@ -38,8 +58,14 @@ export const useRegistrationStore = create<RegistrationStore>((set) => ({
     setUniversity: (value) =>
         set({ university: value }),
 
-    setDepartment: (value) =>
-        set({ department: value }),
+    setFaculty: (value) =>
+        set({ faculty: value }),
+    
+    setMajor: (value) =>
+        set({ major: value }),
+
+    setPhoneNumber: (value) =>
+        set({ phoneNumber: value }),
 
     setProgram: (value) =>
         set({ program: value }),
@@ -57,8 +83,8 @@ export const useRegistrationStore = create<RegistrationStore>((set) => ({
         set({
             fullName: "",
             university: "",
-            department: "",
-            program: "",
+            faculty: "",
+            program: emptyProgram,
 
             ktm: null,
             paymentProof: null,

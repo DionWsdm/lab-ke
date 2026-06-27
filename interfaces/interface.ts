@@ -70,9 +70,9 @@ export interface Training {
     id: string,
     title: string,
     startDate: Date,
-    endDate: Date,
-    registrationStartDate: Date,
-    registrationEndDate: Date,
+    eventDuration: number
+    regisStartDate: Date,
+    regisDuration: number,
     detailUrl: string,
-    price: string,
+    price: number,
 }
