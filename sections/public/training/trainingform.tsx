@@ -57,7 +57,6 @@ function Form({ training }: { training: Training })
         ktm, setKtm
     } = useRegistrationStore();
     
-    // Tambahan: state untuk tracking apakah sudah pernah submit
     const [submitted, setSubmitted] = useState(false);
     const [agreedToTerms, setAgreedToTerms] = useState(false);
 
@@ -140,7 +139,7 @@ function Form({ training }: { training: Training })
                         <button
                             type="button"
                             onClick={() => inputRef.current?.click()}
-                            // Tambahan: border merah jika belum diisi setelah submit
+                            
                             className={`flex h-14 w-full items-center justify-center gap-2 border border-dashed bg-gray-100 ${
                                 submitted && !ktm ? "border-red-500 bg-red-50" : ""
                             }`}
@@ -149,7 +148,6 @@ function Form({ training }: { training: Training })
                             {ktm ? ktm.name : "Upload KTM"}
                         </button>
 
-                        {/* Pesan error KTM */}
                         {submitted && !ktm && (
                             <p className="text-sm text-red-500 mt-1">Student Identity Card is required.</p>
                         )}
@@ -160,10 +158,10 @@ function Form({ training }: { training: Training })
                         <Checkbox
                             id="terms-checkbox"
                             name="terms-checkbox"
-                            // Tambahan: controlled checkbox
+                            
                             checked={agreedToTerms}
                             onCheckedChange={(checked) => setAgreedToTerms(checked === true)}
-                            // Tambahan: border merah jika belum dicentang setelah submit
+                            
                             className={submitted && !agreedToTerms ? "border-red-500" : ""}
                         />
                         <Label htmlFor="terms-checkbox">
@@ -171,7 +169,7 @@ function Form({ training }: { training: Training })
                             <span className="text-base-primary">*</span>
                         </Label>
                     </div>
-                    {/* Pesan error terms */}
+                    
                     {submitted && !agreedToTerms && (
                         <p className="text-sm text-red-500 mt-1">You must agree to the Privacy Policy to continue.</p>
                     )}
