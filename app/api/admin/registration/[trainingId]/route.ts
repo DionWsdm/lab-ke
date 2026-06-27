@@ -1,0 +1,116 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { sendRegistVerified, sendRegistRejected } from "@/lib/emailer";
+
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ trainingId: string }> }
+) {
+  try {
+    const email = req.nextUrl.searchParams.get("email");
+
+    if (!email) {
+      return NextResponse.json({ error: "Query param 'email' is required" }, { status: 400 });
+    }
+
+    const { trainingId } = await params;
+
+    const registration = await prisma.registration.findUnique({
+      where: {
+        email_trainingId: {
+          email,
+          trainingId: trainingId,
+        },
+      },
+      include: {
+        training: {
+          select: {
+            id: true,
+            title: true,
+            location: true,
+            startDate: true,
+            price: true,
+          },
+        },
+      },
+    });
+
+    if (!registration) {
+      return NextResponse.json({ error: "Registration not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(registration);
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
+
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ trainingId: string }> }
+) {
+  try {
+    const { trainingId } = await params;
+    const email = req.nextUrl.searchParams.get("email");
+
+    if (!email) {
+      return NextResponse.json({ error: "Query param 'email' is required" }, { status: 400 });
+    }
+
+    const body = await req.json();
+    const { status } = body;
+
+    if (status !== "VERIFIED" && status !== "REJECTED") {
+      return NextResponse.json(
+        { error: "Invalid status. Must be 'VERIFIED' or 'REJECTED'." },
+        { status: 400 }
+      );
+    }
+
+    // Cek apakah registration ada
+    const existing = await prisma.registration.findUnique({
+      where: {
+        email_trainingId: { email, trainingId },
+      },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "Registration not found" }, { status: 404 });
+    }
+
+    // Tolak perubahan kalau sudah bukan PENDING
+    if (existing.isVerified !== "PENDING") {
+      return NextResponse.json(
+        {
+          error: `Status sudah final. Pendaftar ini sudah berstatus '${existing.isVerified}' dan tidak bisa diubah lagi.`,
+        },
+        { status: 409 } // 409 Conflict
+      );
+    }
+
+    const updated = await prisma.registration.update({
+      where: {
+        email_trainingId: { email, trainingId },
+      },
+      data: { isVerified: status },
+      include: {
+        training: {
+            select: {
+                title: true
+            }
+        }
+      }
+    });
+
+    if (status === "VERIFIED")
+        sendRegistVerified(updated.email, updated.training.title);
+    else
+        sendRegistRejected(updated.email, updated.training.title);
+
+    return NextResponse.json(updated);
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}

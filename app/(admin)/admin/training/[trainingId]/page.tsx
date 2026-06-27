@@ -1,0 +1,548 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  FlaskConical,
+  CalendarDays,
+  Clock,
+  MapPin,
+  Users,
+  ChevronLeft,
+  Loader2,
+  Phone,
+  GraduationCap,
+  Building2,
+  BookOpen,
+  ExternalLink,
+  ClockAlert,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  X,
+} from "lucide-react";
+
+type STATUS = "VERIFIED" | "PENDING" | "REJECTED";
+
+type Registrant = {
+  email: string;
+  phoneNumber: string;
+  faculty: string;
+  major: string;
+  university: string;
+  ktmUrl: string;
+  paymentProofUrl: string;
+  isVerified: STATUS;
+  createdAt: string;
+};
+
+type Training = {
+  id: string;
+  title: string;
+  price: number;
+  startDate: string;
+  eventDuration: number;
+  regisStartDate: string;
+  regisDuration: number;
+  location: string;
+  createdAt: string;
+  updatedAt: string;
+  regisration: Registrant[];
+};
+
+function formatDate(dateStr: string) {
+  return new Date(dateStr).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function formatPrice(price: number) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+  }).format(price);
+}
+
+function StatusBadge({ status }: { status: STATUS }) {
+  if (status === "VERIFIED")
+    return (
+      <Badge className="bg-green-100 text-green-700 border-green-200 hover:bg-green-100">
+        Verified
+      </Badge>
+    );
+  if (status === "REJECTED")
+    return (
+      <Badge className="bg-red-100 text-[#8B1A1A] border-red-200 hover:bg-red-100">
+        Rejected
+      </Badge>
+    );
+  return (
+    <Badge className="bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100">
+      Pending
+    </Badge>
+  );
+}
+
+// ── Modal ────────────────────────────────────────────────────────────────────
+
+type ModalType = "verify" | "reject";
+
+function ConfirmModal({
+  type,
+  email,
+  loading,
+  onConfirm,
+  onClose,
+}: {
+  type: ModalType;
+  email: string;
+  loading: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
+  const isVerify = type === "verify";
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center px-4"
+      onClick={onClose}
+    >
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+
+      {/* Card */}
+      <Card
+        className="relative z-10 w-full max-w-md border border-gray-200 shadow-xl bg-white"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <CardContent className="pt-6 pb-6 px-6">
+          {/* Close */}
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+
+          {/* Icon */}
+          <div
+            className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${
+              isVerify ? "bg-green-100" : "bg-red-100"
+            }`}
+          >
+            {isVerify ? (
+              <CheckCircle2 className="w-6 h-6 text-green-600" />
+            ) : (
+              <XCircle className="w-6 h-6 text-[#8B1A1A]" />
+            )}
+          </div>
+
+          {/* Title */}
+          <h3 className="text-base font-bold text-gray-900 text-center mb-2">
+            {isVerify ? "Konfirmasi Verifikasi" : "Konfirmasi Penolakan"}
+          </h3>
+
+          {/* Body */}
+          <p className="text-sm text-gray-500 text-center leading-relaxed mb-2">
+            {isVerify
+              ? "Yakin memverifikasi pendaftar ini?"
+              : "Yakin mereject pendaftar ini?"}
+          </p>
+          <p className="text-sm text-gray-500 text-center leading-relaxed mb-6">
+            Setelahnya, pendaftar{" "}
+            <span className="font-semibold text-gray-800">{email}</span> akan
+            menerima email notifikasi dan statusnya{" "}
+            <span className="font-semibold">tidak bisa lagi diubah</span>.
+          </p>
+
+          {/* Warning */}
+          <div className="flex items-start gap-2 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2.5 mb-5">
+            <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+            <p className="text-xs text-amber-700">
+              Tindakan ini bersifat permanen dan tidak dapat dibatalkan.
+            </p>
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-col gap-2">
+            {isVerify ? (
+              <Button
+                onClick={onConfirm}
+                disabled={loading}
+                className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold gap-2"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="w-4 h-4" />
+                )}
+                {loading ? "Memproses..." : "Yes, verify"}
+              </Button>
+            ) : (
+              <Button
+                onClick={onConfirm}
+                disabled={loading}
+                className="w-full bg-[#8B1A1A] hover:bg-[#6B1414] text-white font-semibold gap-2"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <XCircle className="w-4 h-4" />
+                )}
+                {loading ? "Memproses..." : "Yes, reject"}
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              onClick={onClose}
+              disabled={loading}
+              className="w-full border-gray-200 text-gray-600"
+            >
+              Batal
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// ── Registrant Card ──────────────────────────────────────────────────────────
+
+function RegistrantCard({
+  registrant,
+  trainingId,
+  onStatusChange,
+}: {
+  registrant: Registrant;
+  trainingId: string;
+  onStatusChange: (email: string, newStatus: STATUS) => void;
+}) {
+  const [modal, setModal] = useState<ModalType | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const isPending = registrant.isVerified === "PENDING";
+
+  const handleConfirm = async () => {
+    if (!modal) return;
+    setLoading(true);
+    try {
+      const newStatus: STATUS = modal === "verify" ? "VERIFIED" : "REJECTED";
+      const res = await fetch(
+        `/api/admin/registration/${trainingId}?email=${encodeURIComponent(registrant.email)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus }),
+          credentials: "include",
+        }
+      );
+      if (!res.ok) throw new Error("Failed");
+      onStatusChange(registrant.email, newStatus);
+      setModal(null);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      {modal && (
+        <ConfirmModal
+          type={modal}
+          email={registrant.email}
+          loading={loading}
+          onConfirm={handleConfirm}
+          onClose={() => !loading && setModal(null)}
+        />
+      )}
+
+      <Card className="bg-white border border-gray-200 shadow-sm hover:border-gray-300 transition-all py-0">
+        <CardContent className="pt-5 pb-4">
+          {/* Status badge — pojok kanan atas */}
+          <div className="flex justify-end mb-1">
+            <StatusBadge status={registrant.isVerified} />
+          </div>
+
+          {/* Email + Action Buttons */}
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-full bg-[#8B1A1A]/10 flex items-center justify-center shrink-0">
+                <span className="text-sm font-bold text-[#8B1A1A]">
+                  {registrant.email[0].toUpperCase()}
+                </span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-gray-900 truncate">
+                  {registrant.email}
+                </p>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Daftar {formatDate(registrant.createdAt)}
+                </p>
+              </div>
+            </div>
+
+            {/* Verify & Reject — hanya tampil kalau masih PENDING */}
+            {isPending && (
+              <div className="flex gap-2 shrink-0">
+                <Button
+                  size="sm"
+                  onClick={() => setModal("verify")}
+                  className="bg-green-600 hover:bg-green-700 text-white text-xs gap-1.5 h-8 px-3"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Verify
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => setModal("reject")}
+                  className="bg-[#8B1A1A] hover:bg-[#6B1414] text-white text-xs gap-1.5 h-8 px-3"
+                >
+                  <XCircle className="w-3.5 h-3.5" />
+                  Reject
+                </Button>
+              </div>
+            )}
+          </div>
+
+          {/* Info Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
+            <div className="flex items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+              <span className="text-xs text-gray-600">{registrant.phoneNumber}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Building2 className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+              <span className="text-xs text-gray-600 truncate">{registrant.university}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <GraduationCap className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+              <span className="text-xs text-gray-600 truncate">{registrant.faculty}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <BookOpen className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+              <span className="text-xs text-gray-600 truncate">{registrant.major}</span>
+            </div>
+          </div>
+
+          {/* Links */}
+          <div className="flex gap-2">
+            <a
+              href={registrant.ktmUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-xs text-[#8B1A1A] hover:underline font-medium"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Lihat KTM
+            </a>
+            <span className="text-gray-200">|</span>
+            <a
+              href={registrant.paymentProofUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-xs text-[#8B1A1A] hover:underline font-medium"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Lihat Bukti Bayar
+            </a>
+          </div>
+        </CardContent>
+      </Card>
+    </>
+  );
+}
+
+// ── Main Page ────────────────────────────────────────────────────────────────
+
+export default function AdminTrainingDetailPage() {
+  const { trainingId } = useParams<{ trainingId: string }>();
+  const router = useRouter();
+  const [training, setTraining] = useState<Training | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchTraining() {
+      try {
+        const res = await fetch(`/api/admin/training/${trainingId}`, {
+          credentials: "include",
+        });
+        if (!res.ok) throw new Error("Not found");
+        const data = await res.json();
+        setTraining(data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchTraining();
+  }, [trainingId]);
+
+  // Update status lokal tanpa refetch
+  const handleStatusChange = (email: string, newStatus: STATUS) => {
+    setTraining((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        regisration: prev.regisration.map((r) =>
+          r.email === email ? { ...r, isVerified: newStatus } : r
+        ),
+      };
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center gap-2 text-gray-400">
+        <Loader2 className="w-5 h-5 animate-spin" />
+        <span className="text-sm">Memuat data...</span>
+      </div>
+    );
+  }
+
+  if (!training) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 text-gray-400">
+        <FlaskConical className="w-10 h-10 opacity-30" />
+        <p className="text-sm">Training tidak ditemukan.</p>
+        <Button variant="outline" onClick={() => router.back()} className="mt-2">
+          Kembali
+        </Button>
+      </div>
+    );
+  }
+
+  const sortedRegistrants = [...training.regisration].sort((a, b) => {
+    if (a.isVerified === "PENDING" && b.isVerified !== "PENDING") return -1;
+    if (a.isVerified !== "PENDING" && b.isVerified === "PENDING") return 1;
+    return 0;
+  });
+
+  const pendingCount = training.regisration.filter((r) => r.isVerified === "PENDING").length;
+  const verifiedCount = training.regisration.filter((r) => r.isVerified === "VERIFIED").length;
+  const rejectedCount = training.regisration.filter((r) => r.isVerified === "REJECTED").length;
+
+  return (
+    <div className="min-h-screen">
+      <div className="max-w-7xl mx-auto px-6 py-12">
+        <button
+          onClick={() => router.back()}
+          className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-600 transition-colors mb-6"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          Kembali ke daftar training
+        </button>
+
+        <div className="flex items-start gap-4 mb-8">
+          <div className="w-12 h-12 rounded-xl bg-[#8B1A1A]/10 flex items-center justify-center shrink-0">
+            <FlaskConical className="w-6 h-6 text-[#8B1A1A]" />
+          </div>
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">{training.title}</h1>
+            <p className="text-[#C0392B] font-semibold mt-1">{formatPrice(training.price)}</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left */}
+          <div className="flex flex-col gap-6">
+            <Card className="border border-amber-200 bg-white shadow-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base text-gray-900">Detail Training</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {[
+                  { icon: CalendarDays, label: "Tanggal Mulai", value: formatDate(training.startDate) },
+                  { icon: Clock, label: "Durasi Event", value: `${training.eventDuration} hari` },
+                  { icon: MapPin, label: "Lokasi", value: training.location },
+                  { icon: CalendarDays, label: "Registrasi Dibuka", value: formatDate(training.regisStartDate) },
+                  { icon: Clock, label: "Durasi Registrasi", value: `${training.regisDuration} hari` },
+                ].map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="bg-gray-50 rounded-lg p-3 border border-gray-100">
+                    <div className="flex items-center gap-1.5 mb-1">
+                      <Icon className="w-3.5 h-3.5 text-gray-400" />
+                      <p className="text-xs text-gray-400">{label}</p>
+                    </div>
+                    <p className="text-sm font-semibold text-gray-800">{value}</p>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            <Card className="border border-gray-200 bg-white shadow-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base text-gray-900">
+                  <Users className="w-4 h-4" />
+                  Statistik Pendaftar
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span className="text-sm text-gray-500">Total</span>
+                  <span className="text-sm font-bold text-gray-900">{training.regisration.length} orang</span>
+                </div>
+                <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span className="text-sm text-gray-500 flex items-center gap-1.5">
+                    <ClockAlert className="w-3.5 h-3.5 text-amber-500" /> Pending
+                  </span>
+                  <span className="text-sm font-bold text-amber-600">{pendingCount}</span>
+                </div>
+                <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span className="text-sm text-gray-500 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-green-500 inline-block" /> Verified
+                  </span>
+                  <span className="text-sm font-bold text-green-600">{verifiedCount}</span>
+                </div>
+                <div className="flex justify-between items-center py-2">
+                  <span className="text-sm text-gray-500 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-red-400 inline-block" /> Rejected
+                  </span>
+                  <span className="text-sm font-bold text-[#8B1A1A]">{rejectedCount}</span>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right */}
+          <div className="lg:col-span-2 flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-gray-900">Daftar Pendaftar</h2>
+              {pendingCount > 0 && (
+                <Badge className="bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100">
+                  {pendingCount} menunggu verifikasi
+                </Badge>
+              )}
+            </div>
+
+            {sortedRegistrants.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-20 text-gray-400 gap-3 bg-white border border-gray-200 rounded-xl">
+                <Users className="w-8 h-8 opacity-30" />
+                <p className="text-sm">Belum ada pendaftar.</p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3">
+                {sortedRegistrants.map((registrant) => (
+                  <RegistrantCard
+                    key={registrant.email}
+                    registrant={registrant}
+                    trainingId={trainingId}
+                    onStatusChange={handleStatusChange}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

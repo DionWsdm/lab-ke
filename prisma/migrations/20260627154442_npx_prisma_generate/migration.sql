@@ -1,0 +1,5 @@
+-- CreateEnum
+CREATE TYPE "STATUS" AS ENUM ('VERIFIED', 'PENDING', 'REJECTED');
+
+-- AlterTable
+ALTER TABLE "Registration" ADD COLUMN     "isVerified" "STATUS" NOT NULL DEFAULT 'PENDING';

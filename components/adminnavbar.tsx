@@ -1,5 +1,4 @@
 "use client"
-import { isAuthenticated } from "@/proxy";
 import { LogoText } from "./logo";
 import { adminPages, AdminPageStateProps, AdminPageType } from "@/interfaces/interface";
 import { useState } from "react";
@@ -65,7 +64,7 @@ function AuthenticatedAdminNavbar({ adminPageStateProps }: { adminPageStateProps
     );
 }
 
-export default function AdminNavbar()
+export default function AdminNavbar({ isAuthenticated }: { isAuthenticated: boolean })
 {
     const adminPageStateProps = useState<AdminPageType>(adminPages[0]); 
     return isAuthenticated ? 

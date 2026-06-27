@@ -4,12 +4,7 @@ import { SessionData, sessionOptions } from "@/lib/session";
 import { cookies } from "next/headers";
 import { ratelimit } from "@/lib/ratelimit";
 
-const PROTECTED_ROUTES = ["/api/training", "/api/registration"];
-
-const PUBLIC_ROUTES: { path: string; method: string }[] = [
-  { path: "/api/training", method: "GET" },
-  { path: "/api/registration", method: "POST" },
-];
+const PROTECTED_ROUTES = ["/api/admin/news", "/api/admin/research", "/api/admin/team", "/api/admin/training"];
 
 export async function proxy(req: NextRequest) {
   // ── Rate Limiting ──────────────────────────────────────────
@@ -46,13 +41,6 @@ export async function proxy(req: NextRequest) {
   );
 
   if (!isProtected) return NextResponse.next();
-
-  const isPublic = PUBLIC_ROUTES.some(
-    ({ path, method }) =>
-      req.nextUrl.pathname.startsWith(path) && req.method === method
-  );
-
-  if (isPublic) return NextResponse.next();
 
   const cookieStore = await cookies();
   const session = await getIronSession<SessionData>(cookieStore, sessionOptions);
