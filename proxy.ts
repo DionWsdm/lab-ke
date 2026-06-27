@@ -4,7 +4,7 @@ import { SessionData, sessionOptions } from "@/lib/session";
 import { cookies } from "next/headers";
 import { ratelimit } from "@/lib/ratelimit";
 
-const PROTECTED_ROUTES = ["/api/admin/news", "/api/admin/research", "/api/admin/team", "/api/admin/training"];
+const PROTECTED_ROUTES = ["/api/admin", "/admin"];
 
 export async function proxy(req: NextRequest) {
   // ── Rate Limiting ──────────────────────────────────────────
@@ -46,12 +46,12 @@ export async function proxy(req: NextRequest) {
   const session = await getIronSession<SessionData>(cookieStore, sessionOptions);
 
   if (!session.isLoggedIn) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    return NextResponse.redirect(new URL("/login", req.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/api/:path*"],
+  matcher: ["/api/:path*", "/admin/:path*"],
 };
