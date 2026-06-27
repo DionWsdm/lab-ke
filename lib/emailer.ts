@@ -14,13 +14,17 @@ const transporter = nodemailer.createTransport({
 
 export async function notifAdminLogin(time: Date, ip: string)
 {
+    const formattedTime = time.toLocaleString("id-ID", {
+        timeZone: "Asia/Jakarta",
+    });
+
     await transporter.sendMail({
         from: process.env.SMTP_FROM,
         to: process.env.SMTP_FROM,
         subject: "Admin Login Detected",
         text: `
 An administrator has successfully logged into the Lab KE system.
-Time:${time.toLocaleString("id-ID")}
+Time:${formattedTime}
 IP Address:${ip}
 If this login was not expected, please investigate immediately.
         `
