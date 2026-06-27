@@ -56,3 +56,23 @@ export interface UpcomingEvent {
     title: string,
     description: string,
 }
+
+export interface Achievement {
+    title: string,
+    secondTitle: string,
+    location: string,
+    awards: string[],
+    desc: string,
+    year: number,
+}
+
+export interface Training {
+    id: string,
+    title: string,
+    startDate: Date,
+    endDate: Date,
+    registrationStartDate: Date,
+    registrationEndDate: Date,
+    detailUrl: string,
+    price: string,
+}
