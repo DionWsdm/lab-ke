@@ -1,7 +1,6 @@
 "use client"
 import { Card } from "@/components/ui/card";
 import { useRef, useState, useEffect } from "react";
-import { currencyFormatter, getDateString } from "@/utils/util";
 import { useRegistrationStore } from "@/stores/registrationStore";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -12,6 +11,15 @@ import { useRouter } from "next/navigation";
 import { getAvailableTrainings } from "@/app/(main)/training/training.api";
 import type { Training } from "@/interfaces/interface";
 import Image from "next/image";
+
+function getDateString(date: string | Date, type?: string): string {
+    const iso = typeof date === "string" ? date : date.toISOString();
+    const [datePart, timePart] = iso.split("T");
+    const [year, month, day] = datePart.split("-");
+    const [hour, minute] = type === "end" ? ["23", "59"] : timePart.replace("Z", "").split(":");
+    const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    return `${day} ${months[Number(month) - 1]} ${year}, ${hour}.${minute}`;
+}
 
 // ── About Section ────────────────────────────────────────────────────────────
 
@@ -177,7 +185,7 @@ function Form({ training }: { training: Training }) {
                 <div className="flex flex-wrap gap-3 items-center font-medium text-sm">
                     <div className="flex items-center gap-1.5 text-base-primary">
                         <CalendarDays className="w-4 h-4" />
-                        <p>Registration: {getDateString(regisStartDateFix)} – {getDateString(regisEndDate)}</p>
+                        <p>Registration: {getDateString(regisStartDateFix)} – {getDateString(regisEndDate, "end")}</p>
                     </div>
                     <div className="flex items-center gap-1.5 text-[#013880]">
                         <MapPin className="w-4 h-4" />
