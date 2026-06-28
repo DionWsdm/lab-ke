@@ -198,7 +198,7 @@ function Form({ training }: { training: Training }) {
                         <Input value={fullName} onChange={(e) => setFullName(e.target.value)} id="fullname-input" type="text" placeholder="John Doe" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
                     <div className="flex flex-col gap-1">
-                        <Label htmlFor="university-input">University <span className="text-base-primary">*</span></Label>
+                        <Label htmlFor="university-input">University / Institution<span className="text-base-primary">*</span></Label>
                         <Input value={university} id="university-input" onChange={(e) => setUniversity(e.target.value)} type="text" placeholder="Universitas Indonesia" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
                 </div>
@@ -206,11 +206,11 @@ function Form({ training }: { training: Training }) {
                 {/* Faculty + Major */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-1">
-                        <Label htmlFor="faculty-input">Faculty <span className="text-base-primary">*</span></Label>
+                        <Label htmlFor="faculty-input">Faculty (if you are not a student, please fill “–” in this field.)<span className="text-base-primary">*</span></Label>
                         <Input value={faculty} onChange={(e) => setFaculty(e.target.value)} id="faculty-input" type="text" placeholder="Fakultas Teknik" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
                     <div className="flex flex-col gap-1">
-                        <Label htmlFor="major-input">Major <span className="text-base-primary">*</span></Label>
+                        <Label htmlFor="major-input">Major (if you are not a student, please fill “–” in this field.)<span className="text-base-primary">*</span></Label>
                         <Input value={major} id="major-input" onChange={(e) => setMajor(e.target.value)} type="text" placeholder="Teknik Elektro" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
                 </div>
@@ -230,7 +230,7 @@ function Form({ training }: { training: Training }) {
                 {/* KTM Upload */}
                 <div className="flex flex-col gap-1">
                     <Label htmlFor="ktm-input">
-                        Student Identity Card (KTM) <span className="text-base-primary">*</span>
+                        Student Identity Card (KTM) / Employee ID Card / Other ID Card <span className="text-base-primary">*</span>
                     </Label>
                     <input
                         id="ktm-input"
@@ -251,7 +251,7 @@ function Form({ training }: { training: Training }) {
                         {ktm ? ktm.name : "Upload KTM"}
                     </button>
                     {submitted && !ktm && (
-                        <p className="text-sm text-red-500 mt-1">Student Identity Card is required.</p>
+                        <p className="text-sm text-red-500 mt-1">Identity Card is required.</p>
                     )}
                 </div>
 

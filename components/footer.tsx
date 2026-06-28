@@ -40,8 +40,8 @@ function Connect() {
 function Contact() {
     const contacts = [
         { icon: MapPin, desc: "Teknik Elektro, Institut Teknologi Sepuluh Nopember, Surabaya" },
-        { icon: Mail, desc: "contact@eecl-lab.edu" },
-        { icon: Phone, desc: "+1 (555) 0123-4567" },
+        { icon: Mail, desc: "energyconversionitscampus@gmail.com" },
+        { icon: Phone, desc: "+62 851-7333-091 (FAUZI)" },
     ];
 
     return (
