@@ -41,6 +41,19 @@ If this login was not expected, please investigate immediately.
     });
 }
 
+export async function notifyNewRegist(trainingTitle: string, trainingId: string, participantName: string, participantEmail: string)
+{
+  await transporter.sendMail({
+        from: process.env.SMTP_FROM,
+        to: process.env.SMTP_FROM,
+        subject: `New Registration for ${trainingTitle}`,
+        text: `
+Participant ${participantName} with email ${participantEmail} has registered for ${trainingTitle}.
+Please continue to verify his/her registration data at https://lab-ke.vercel.app/admin/training/${trainingId}
+        `
+  });
+}
+
 export async function sendRegistReceived(to: string, trainingTitle: string, participantName: string) {
   await transporter.sendMail({
     from: process.env.SMTP_FROM,

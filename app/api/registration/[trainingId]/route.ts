@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { createRegistrationSchema } from "@/lib/schemas/registration.schema";
 import { after, NextRequest, NextResponse } from "next/server";
 import { uploadToCloud } from "@/lib/cloudinary";
-import { sendRegistReceived } from "@/lib/emailer";
+import { notifyNewRegist, sendRegistReceived } from "@/lib/emailer";
 
 export async function POST(
   req: NextRequest,
@@ -73,6 +73,7 @@ export async function POST(
 
     after(async () => {
       await sendRegistReceived(parsed.email, training.title, parsed.fullName).catch(console.error);
+      await notifyNewRegist(training.title, training.id, parsed.fullName, parsed.email).catch(console.error);
     });
 
     return NextResponse.json({ success: true }, { status: 201 });
