@@ -69,10 +69,31 @@ export interface Achievement {
 export interface Training {
     id: string,
     title: string,
-    startDate: Date,
-    eventDuration: number
     regisStartDate: Date,
     regisDuration: number,
     detailUrl: string,
+    location: string,
+    priceFrom: number,
+    priceTo: number,
+    programs: Program[]
+}
+
+export interface Program {
+    number: number,
+    title: string,
     price: number,
+    startDate: Date,
+    endDate: Date,
+    groupUrl: string,
+}
+
+export interface TrainingSpecific {
+    id: string,
+    title: string,
+    regisStartDate: Date,
+    regisDuration: number,
+    detailUrl: string,
+    location: string,
+    priceFrom: number,
+    priceTo: number
 }

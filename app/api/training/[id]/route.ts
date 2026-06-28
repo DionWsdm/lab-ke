@@ -13,13 +13,24 @@ export async function GET(
 
     const training = await prisma.training.findUnique({
       where: { id: parsed.id },
+      include: {
+        programs: { orderBy: { number: "asc" } },
+      },
     });
 
     if (!training) {
-      return NextResponse.json({ message: "Training not found" }, { status: 404 });
+      return NextResponse.json({ error: "Training not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ data: training }, { status: 200 });
+    const allPrices = training.programs.map((p) => p.price);
+    
+    console.log(training.programs[0].startDate);
+    console.log(training.programs[0].startDate.toISOString());
+    return NextResponse.json({
+      ...training,
+      priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
+      priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
+    });
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
@@ -28,7 +39,7 @@ export async function GET(
       );
     }
 
-    console.error("[GET /api/training/[id]]", error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    console.error(error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

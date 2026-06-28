@@ -11,11 +11,13 @@ export const createRegistrationSchema = z.object({
   trainingId: z.string().uuid("Invalid training ID format"),
   email: z.string().email("Invalid email format"),
   phoneNumber: z.string().min(10, "Invalid phone number format").max(13, "Invalid phone number format"),
+  fullName: z.string().min(1, "Full name is required"),
   university: z.string().min(1, "University is required"),
   faculty: z.string().min(1, "Faculty is required"),
   major: z.string().min(1, "Major is required"),
   ktm: z.file().max(MAX_FILE_SIZE, "Maximum file size is 2 MB").mime(mimes),
-  paymentProof: z.file().max(MAX_FILE_SIZE, "Maximum file size is 2 MB").mime(mimes)
+  paymentProof: z.file().max(MAX_FILE_SIZE, "Maximum file size is 2 MB").mime(mimes),
+  programNumber: z.coerce.number().int().positive()
 });
 
 export type ListRegistrationQuery = z.infer<typeof listRegistrationSchema>;

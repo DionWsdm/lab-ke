@@ -1,271 +1,322 @@
 "use client"
 import { Card } from "@/components/ui/card";
-import type { Training } from "@/interfaces/interface";
 import { useRef, useState, useEffect } from "react";
 import { currencyFormatter, getDateString } from "@/utils/util";
 import { useRegistrationStore } from "@/stores/registrationStore";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Upload } from "lucide-react";
+import { Upload, MapPin, CalendarDays, BadgeCheck, FileUser, ChevronDown, ChevronUp } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { getAvailableTrainings } from "@/app/(main)/training/training.api";
+import type { Training } from "@/interfaces/interface";
+import Image from "next/image";
 
-function Training({ training, selectedTraining, onClick }: { training: Training, selectedTraining: string, onClick: () => void })
-{
-    const { title, startDate } = training;
+// ── About Section ────────────────────────────────────────────────────────────
 
-    const startDateFix = new Date(startDate);
-    const isSelected = title === selectedTraining;
-
-    if (isSelected)
-        return (
-            <div className="flex flex-col p-3 justify-center bg-base-primary text-white hover:cursor-pointer" onClick={onClick}>
-                <p className="text-b5">Start: {startDateFix.toLocaleString("id-ID").replaceAll('/', '-')}</p>
-                <p className="text-b3">{title}</p>
-            </div>
-        );
-    else
-        return (
-            <div className="flex flex-col p-3 justify-center bg-gray-100 border-l-base-primary border-l-4 hover:cursor-pointer" onClick={onClick}>
-                <p className="text-base-primary text-b5">Start: {startDateFix.toLocaleString("id-ID").replaceAll('/', '-')}</p>
-                <p className="font-medium text-b3">{title}</p>
-            </div>
-        );
-}
-
-function Availables({ trainings, selectedTrainingIndex, setSelectedTrainingIndex }: { trainings: Training[], selectedTrainingIndex: number, setSelectedTrainingIndex: (index: number) => void })
-{
+export function About() {
+    const desc = "The Electric Energy Conversion Laboratory (EECL) offers world-class training programs designed for professionals, graduate researchers, and industry partners. Our curriculum bridges the gap between theoretical power electronics and practical laboratory implementation."
     return (
-        <Card className="flex flex-col gap-4 p-6 shadow-lg">
-            <div className="flex items-center gap-2">
-                <p className="text-2xl font-semibold">Available Training & Seminars</p>
+        <div className="flex flex-col lg:flex-row gap-8 lg:gap-10 items-center">
+            {/* Text */}
+            <div className="flex flex-col gap-5 flex-1">
+                <p className="text-h3 spacing text-2xl sm:text-3xl lg:text-h3 font-bold leading-snug">
+                    Advanced Training & Research Seminars
+                </p>
+                <p className="text-text-primary text-b2 text-sm sm:text-base">{desc}</p>
+                <div className="flex flex-wrap gap-3 items-center text-b4 font-medium">
+                    <div className="flex gap-1 items-center text-base-primary">
+                        <BadgeCheck className="size-5" />
+                        <p>Certified Programs</p>
+                    </div>
+                    <div className="flex gap-1 items-center text-[#013880]">
+                        <FileUser className="size-5" />
+                        <p>Hands-on Lab Work</p>
+                    </div>
+                </div>
             </div>
-            <div className="flex flex-col gap-3">
-                {trainings.map((training, index) => <Training training={training} key={index} selectedTraining={trainings[selectedTrainingIndex].title} onClick={() => setSelectedTrainingIndex(index)}/>)}
+
+            {/* Image */}
+            <div className="w-full lg:w-auto shrink-0">
+                <Image
+                    src="/training.jpg"
+                    alt="training"
+                    width={1000}
+                    height={1000}
+                    className="w-full lg:w-120 max-h-64 lg:max-h-none object-cover object-center rounded-lg"
+                />
             </div>
-        </Card> 
+        </div>
     );
 }
 
-function Form({ training }: { training: Training })
-{
-    const { title, startDate, eventDuration, regisStartDate, regisDuration, detailUrl, price } = training
-    const { 
-        fullName, setFullName, 
-        university, setUniversity, 
-        faculty, setFaculty, 
+// ── Training Item ────────────────────────────────────────────────────────────
+
+function TrainingItem({ training, isSelected, onClick }: {
+    training: Training;
+    isSelected: boolean;
+    onClick: () => void;
+}) {
+    const regisEnd = new Date(training.regisStartDate);
+    regisEnd.setDate(regisEnd.getDate() + training.regisDuration);
+
+    if (isSelected)
+        return (
+            <div
+                className="flex flex-col p-3 justify-center bg-base-primary text-white hover:cursor-pointer"
+                onClick={onClick}
+            >
+                <p className="text-xs opacity-80">
+                    Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID")} – {regisEnd.toLocaleDateString("id-ID")}
+                </p>
+                <p className="text-sm font-semibold">{training.title}</p>
+            </div>
+        );
+
+    return (
+        <div
+            className="flex flex-col p-3 justify-center bg-gray-100 border-l-base-primary border-l-4 hover:cursor-pointer"
+            onClick={onClick}
+        >
+            <p className="text-base-primary text-xs">
+                Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID")} – {regisEnd.toLocaleDateString("id-ID")}
+            </p>
+            <p className="font-medium text-sm">{training.title}</p>
+        </div>
+    );
+}
+
+// ── Availables (sidebar) ─────────────────────────────────────────────────────
+
+function Availables({ trainings, selectedTrainingIndex, setSelectedTrainingIndex }: {
+    trainings: Training[];
+    selectedTrainingIndex: number;
+    setSelectedTrainingIndex: (index: number) => void;
+}) {
+    const [open, setOpen] = useState(false);
+
+    return (
+        <Card className="shadow-lg p-6 w-full lg:w-72 shrink-0">
+            {/* Header — di mobile bisa di-toggle */}
+            <button
+                className="flex items-center justify-between w-full lg:cursor-default"
+                onClick={() => setOpen((v) => !v)}
+                type="button"
+            >
+                <p className="text-lg sm:text-2xl font-semibold text-left">
+                    Available Training & Seminars
+                </p>
+                <span className="lg:hidden text-gray-400 shrink-0 ml-2">
+                    {open ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                </span>
+            </button>
+
+            {/* List — selalu tampil di desktop, toggle di mobile */}
+            <div className={`flex flex-col gap-3 mt-4 ${open ? "flex" : "hidden"} lg:flex`}>
+                {trainings.map((training, index) => (
+                    <TrainingItem
+                        key={index}
+                        training={training}
+                        isSelected={index === selectedTrainingIndex}
+                        onClick={() => {
+                            setSelectedTrainingIndex(index);
+                            setOpen(false); // tutup dropdown setelah pilih di mobile
+                        }}
+                    />
+                ))}
+            </div>
+        </Card>
+    );
+}
+
+// ── Form ─────────────────────────────────────────────────────────────────────
+
+function Form({ training }: { training: Training }) {
+    const { title, regisStartDate, regisDuration } = training;
+    const {
+        fullName, setFullName,
+        university, setUniversity,
+        faculty, setFaculty,
         major, setMajor,
+        setTraining,
         phoneNumber, setPhoneNumber,
-        program, setProgram,
-        email, setEmail, 
-        ktm, setKtm
+        email, setEmail,
+        ktm, setKtm,
     } = useRegistrationStore();
-    
+
+    useEffect(() => {
+        setTraining(training);
+    }, [training.id]);
+
     const [submitted, setSubmitted] = useState(false);
     const [agreedToTerms, setAgreedToTerms] = useState(false);
-
     const inputRef = useRef<HTMLInputElement>(null);
-
     const router = useRouter();
+
+    const regisStartDateFix = new Date(regisStartDate);
+    const regisEndDate = new Date(regisStartDate);
+    regisEndDate.setDate(regisStartDateFix.getDate() + regisDuration);
+
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setProgram(training);
         setSubmitted(true);
-
-        // Validasi manual untuk ktm dan terms
         if (!ktm || !agreedToTerms) return;
-
         router.push(`/training/${training.id}/payment`);
     };
 
-    const startDateFix = new Date(startDate);
-    const regisStartDateFix = new Date(regisStartDate);
-
-    const endDate = new Date(startDate);
-    endDate.setDate(startDateFix.getDate() + eventDuration);
-
-    const regisEndDate = new Date(regisStartDate);
-    regisEndDate.setDate(regisStartDateFix.getDate() + eventDuration);
-
     return (
-        <Card className="flex flex-col gap-10 w-full p-12">
+        <Card className="flex flex-col gap-8 w-full p-6 sm:p-10 lg:p-12">
+            {/* Header */}
             <div className="flex flex-col gap-3">
-                <div className="flex justify-between">
-                    <p className="text-3xl font-semibold">{title} Registration Something Something</p>
-                    <div className="flex flex-col gap-2 items-center">
-                        <p className="text-base-primary">Price: {currencyFormatter.format(price)}</p>
-                        <a href={detailUrl} className="flex rounded-full bg-base-primary text-white font-semibold h-10 w-40 items-center justify-center hover:cursor-pointer hover:bg-black">See Details</a>
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+                    <p className="text-xl sm:text-2xl lg:text-3xl font-semibold leading-snug">
+                        {title} Registration
+                    </p>
+                </div>
+                <div className="flex flex-wrap gap-3 items-center font-medium text-sm">
+                    <div className="flex items-center gap-1.5 text-base-primary">
+                        <CalendarDays className="w-4 h-4" />
+                        <p>Registration: {getDateString(regisStartDateFix)} – {getDateString(regisEndDate)}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[#013880]">
+                        <MapPin className="w-4 h-4" />
+                        <p>{training.location}</p>
                     </div>
                 </div>
-                <div className="flex gap-4 items-center font-medium">
-                    <p className="text-[#013880]">Event Date: {getDateString(startDateFix)} - {getDateString(endDate)}</p>
-                    <p className="text-base-primary">Registration Date: {getDateString(regisStartDateFix)} - {getDateString(regisEndDate)}</p>
-                </div>
-                <div className="flex flex-col gap-1 text-text-primary">
+                <div className="flex flex-col gap-1 text-text-primary text-sm">
                     <p>Please complete the form below to secure your spot in our upcoming training sessions.</p>
                     <p>Fields marked with <span className="text-base-primary">*</span> are mandatory.</p>
                 </div>
             </div>
 
             <form className="flex flex-col gap-5 w-full" onSubmit={handleSubmit}>
-                <div className="flex flex-row gap-5 w-full">
-                    <div className="flex flex-col gap-1 w-full">
+                {/* Full Name + University */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div className="flex flex-col gap-1">
                         <Label htmlFor="fullname-input">Full Name <span className="text-base-primary">*</span></Label>
-                        <Input value={fullName} onChange={(e) => setFullName(e.target.value)} id="fullname-input" type="text" placeholder="John Doe" required className="w-full h-14 bg-[#F8F9FA] rounded-none"/>
+                        <Input value={fullName} onChange={(e) => setFullName(e.target.value)} id="fullname-input" type="text" placeholder="John Doe" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
-                    <div className="flex flex-col gap-1 w-full">
+                    <div className="flex flex-col gap-1">
                         <Label htmlFor="university-input">University <span className="text-base-primary">*</span></Label>
-                        <Input value={university} id="university-input" onChange={(e) => setUniversity(e.target.value)} type="text" placeholder="Universitas Indonesia" required className="w-full h-14 bg-[#F8F9FA] rounded-none"/>
+                        <Input value={university} id="university-input" onChange={(e) => setUniversity(e.target.value)} type="text" placeholder="Universitas Indonesia" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
                 </div>
-                <div className="flex flex-row gap-5 w-full">
-                    <div className="flex flex-col gap-1 w-full">
+
+                {/* Faculty + Major */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div className="flex flex-col gap-1">
                         <Label htmlFor="faculty-input">Faculty <span className="text-base-primary">*</span></Label>
-                        <Input value={faculty} onChange={(e) => setFaculty(e.target.value)} id="department-input" type="text" placeholder="Fakultas Teknik" required className="w-full h-14 bg-[#F8F9FA] rounded-none"/>
+                        <Input value={faculty} onChange={(e) => setFaculty(e.target.value)} id="faculty-input" type="text" placeholder="Fakultas Teknik" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
-                    <div className="flex flex-col gap-1 w-full">
-                        <Label htmlFor="email-input">Major<span className="text-base-primary">*</span></Label>
-                        <Input value={major} id="email-input" onChange={(e) => setMajor(e.target.value)} type="text" placeholder="Teknik Elektro" required className="w-full h-14 bg-[#F8F9FA] rounded-none"/>
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="major-input">Major <span className="text-base-primary">*</span></Label>
+                        <Input value={major} id="major-input" onChange={(e) => setMajor(e.target.value)} type="text" placeholder="Teknik Elektro" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
                 </div>
-                <div className="flex flex-row gap-5 w-full">
-                    <div className="flex flex-col gap-1 w-full">
-                        <Label htmlFor="department-input">Phone Number (WhatsApp Number)<span className="text-base-primary">*</span></Label>
-                        <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} id="department-input" type="text" placeholder="081234567891" required className="w-full h-14 bg-[#F8F9FA] rounded-none"/>
+
+                {/* Phone + Email */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="phone-input">Phone Number (WhatsApp) <span className="text-base-primary">*</span></Label>
+                        <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} id="phone-input" type="text" placeholder="081234567891" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
-                    <div className="flex flex-col gap-1 w-full">
+                    <div className="flex flex-col gap-1">
                         <Label htmlFor="email-input">Email Address <span className="text-base-primary">*</span></Label>
-                        <Input value={email} id="email-input" onChange={(e) => setEmail(e.target.value)} type="email" placeholder="something@gmail.com" required className="w-full h-14 bg-[#F8F9FA] rounded-none"/>
+                        <Input value={email} id="email-input" onChange={(e) => setEmail(e.target.value)} type="email" placeholder="something@gmail.com" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
                 </div>
-                <div className="flex flex-row gap-5 w-full">
-                    <div className="flex flex-col gap-1 w-full">
-                        <Label htmlFor="ktm-input">
-                            Student Identity Card (Kartu Tanda Mahasiswa) <span className="text-base-primary">*</span>
-                        </Label>
 
-                        <input
-                            id="ktm-input"
-                            ref={inputRef}
-                            type="file"
-                            accept=".jpg,.jpeg,.png"
-                            className="hidden"
-                            onChange={(e) => {
-                                setKtm(e.target.files?.[0] ?? null);
-                            }}
-                        />
-
-                        <button
-                            type="button"
-                            onClick={() => inputRef.current?.click()}
-                            
-                            className={`flex h-14 w-full items-center justify-center gap-2 border border-dashed bg-gray-100 ${
-                                submitted && !ktm ? "border-red-500 bg-red-50" : ""
-                            }`}
-                        >
-                            <Upload className="size-5" />
-                            {ktm ? ktm.name : "Upload KTM"}
-                        </button>
-
-                        {submitted && !ktm && (
-                            <p className="text-sm text-red-500 mt-1">Student Identity Card is required.</p>
-                        )}
-                    </div>
-                </div>
+                {/* KTM Upload */}
                 <div className="flex flex-col gap-1">
-                    <div className="flex gap-2">
+                    <Label htmlFor="ktm-input">
+                        Student Identity Card (KTM) <span className="text-base-primary">*</span>
+                    </Label>
+                    <input
+                        id="ktm-input"
+                        ref={inputRef}
+                        type="file"
+                        accept=".jpg,.jpeg,.png"
+                        className="hidden"
+                        onChange={(e) => setKtm(e.target.files?.[0] ?? null)}
+                    />
+                    <button
+                        type="button"
+                        onClick={() => inputRef.current?.click()}
+                        className={`flex h-12 sm:h-14 w-full items-center justify-center gap-2 border border-dashed bg-gray-100 text-sm ${
+                            submitted && !ktm ? "border-red-500 bg-red-50" : ""
+                        }`}
+                    >
+                        <Upload className="size-4" />
+                        {ktm ? ktm.name : "Upload KTM"}
+                    </button>
+                    {submitted && !ktm && (
+                        <p className="text-sm text-red-500 mt-1">Student Identity Card is required.</p>
+                    )}
+                </div>
+
+                {/* Terms */}
+                <div className="flex flex-col gap-1">
+                    <div className="flex gap-2 items-start">
                         <Checkbox
                             id="terms-checkbox"
-                            name="terms-checkbox"
-                            
                             checked={agreedToTerms}
                             onCheckedChange={(checked) => setAgreedToTerms(checked === true)}
-                            
-                            className={submitted && !agreedToTerms ? "border-red-500" : ""}
+                            className={`mt-0.5 ${submitted && !agreedToTerms ? "border-red-500" : ""}`}
                         />
-                        <Label htmlFor="terms-checkbox">
+                        <Label htmlFor="terms-checkbox" className="text-sm leading-relaxed">
                             I agree to the EECL Privacy Policy regarding my personal data usage for registration.{" "}
                             <span className="text-base-primary">*</span>
                         </Label>
                     </div>
-                    
                     {submitted && !agreedToTerms && (
                         <p className="text-sm text-red-500 mt-1">You must agree to the Privacy Policy to continue.</p>
                     )}
                 </div>
-                <Button className="h-10 w-50 rounded-none" type="submit">Continue to Payment</Button>         
+
+                <Button className="h-10 w-full sm:w-50 rounded-none" type="submit">
+                    Continue to Payment
+                </Button>
             </form>
         </Card>
     );
 }
 
-export default function TrainingForm()
-{   
+// ── Main Export ───────────────────────────────────────────────────────────────
+
+export default function TrainingForm() {
     const [trainings, setTrainings] = useState<Training[]>([]);
-    
+    const [selectedTrainingIndex, setSelectedTrainingIndex] = useState(0);
+
     useEffect(() => {
         const loadTrainings = async () => {
-            const trainings = await getAvailableTrainings();
-            setTrainings(trainings);
-        }
-        console.log("trainings: "+trainings);
+            const data = await getAvailableTrainings();
+            setTrainings(data ?? []);
+        };
         loadTrainings();
-    }, [])
+    }, []);
 
-    // const trainings: Training[] = [
-    //     {
-    //         id: "1",
-    //         startDate: new Date(),
-    //         title: "Power Converter Training",
-    //         eventDuration: 10,
-    //         regisStartDate: new Date(),
-    //         regisDuration: 10,
-    //         detailUrl: "https://www.instagram.com/p/DRW1f77CVMR/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==",
-    //         price: 150000
-    //     },
-    //     {
-    //         id: "2",
-    //         startDate: new Date(),
-    //         title: "Renewable Energy Integration Training",
-    //         eventDuration: 10,
-    //         regisStartDate: new Date(),
-    //         regisDuration: 10,
-    //         detailUrl: "https://www.instagram.com/p/DRW1f77CVMR/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==",
-    //         price: 150000
-    //     },
-    //     {
-    //         id: "3",
-    //         startDate: new Date(),
-    //         title: "Advanced Control Systems Training",
-    //         eventDuration: 10,
-    //         regisStartDate: new Date(),
-    //         regisDuration: 10,
-    //         detailUrl: "https://www.instagram.com/p/DRW1f77CVMR/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==",
-    //         price: 150000
-    //     }
-    // ]
-
-    const [selectedTrainingIndex, setSelectedTrainingIndex] = useState(0); 
-    
     if (!trainings.length)
         return (
-            <div className="flex flex-col gap-5 w-7xl">
-                <p className="text-h4">Training Registration</p>
-                <p>Currently, there are no trainings available for registration.</p>
+            <div className="flex flex-col gap-5 w-full max-w-7xl">
+                <p className="text-h4 text-xl sm:text-2xl font-bold">Training Registration</p>
+                <p className="text-sm sm:text-base">Currently, there are no trainings available for registration.</p>
             </div>
         );
-    else
-        return (
-            <div className="flex flex-col gap-5 w-7xl">
-                <p className="text-h4">Training Registration</p>
-                <div className="flex gap-5 w-full">
-                    <div className="flex flex-col gap-5">
-                        <Availables trainings={trainings} selectedTrainingIndex={selectedTrainingIndex} setSelectedTrainingIndex={setSelectedTrainingIndex}/>
-                    </div>
-                    <Form training={trainings[selectedTrainingIndex]}/>
-                </div>
+
+    return (
+        <div className="flex flex-col gap-5 w-full max-w-7xl">
+            <p className="text-h4 text-xl sm:text-2xl font-bold">Training Registration</p>
+
+            {/* Mobile/Tablet: stack vertikal. Desktop: side by side */}
+            <div className="flex flex-col lg:flex-row gap-5 w-full items-start">
+                <Availables
+                    trainings={trainings}
+                    selectedTrainingIndex={selectedTrainingIndex}
+                    setSelectedTrainingIndex={setSelectedTrainingIndex}
+                />
+                <Form key={trainings[selectedTrainingIndex].id} training={trainings[selectedTrainingIndex]} />
             </div>
-        );
+        </div>
+    );
 }

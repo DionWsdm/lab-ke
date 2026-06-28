@@ -1,16 +1,36 @@
-import { prisma } from "@/lib/prisma";
+// app/api/training/route.ts
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
     const trainings = await prisma.training.findMany({
-      orderBy: { startDate: "desc" },
+      include: {
+        programs: {
+          orderBy: { title: "asc" }
+        },
+      },
+      orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({ data: trainings }, { status: 200 });
+    const result = trainings.map((t) => {
+      const allPrices = t.programs.map((m) => m.price);
+
+      return {
+        id: t.id,
+        title: t.title,
+        regisStartDate: t.regisStartDate,
+        regisDuration: t.regisDuration,
+        location: t.location,
+        priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
+        priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
+        programs: t.programs
+      };
+    });
+
+    return NextResponse.json(result);
   } catch (error) {
-    console.error("[GET /api/training]", error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    console.error(error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
-

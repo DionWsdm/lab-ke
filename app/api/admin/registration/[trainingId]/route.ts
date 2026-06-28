@@ -99,14 +99,15 @@ export async function PATCH(
             select: {
                 title: true
             }
-        }
+        },
+        program: true,
       }
     });
 
     if (status === "VERIFIED")
-        await sendRegistVerified(updated.email, updated.training.title);
+        await sendRegistVerified(updated.email, updated.training.title, updated.fullName, updated.program);
     else
-        await sendRegistRejected(updated.email, updated.training.title);
+        await sendRegistRejected(updated.email, updated.training.title, updated.fullName);
 
     return NextResponse.json(updated);
   } catch (error) {

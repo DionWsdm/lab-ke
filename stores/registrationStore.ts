@@ -1,15 +1,28 @@
-import { Training } from "@/interfaces/interface";
+import { Training, Program } from "@/interfaces/interface";
+import { number } from "zod";
 import { create } from "zustand";
 
-const emptyProgram = {
+const emptyTraining = {
     id: "",
     title: "",
-    price: 250000,
     startDate: new Date(),
     eventDuration: 0,
     regisStartDate: new Date(),
     regisDuration: 0,
     detailUrl: "",
+    location: "",
+    priceFrom: 0,
+    priceTo: 0,
+    programs: []
+}
+
+const emptyProgram: Program = {
+    number: 0,
+    title: "",
+    price: 0,
+    startDate: new Date(),
+    endDate: new Date(),
+    groupUrl: ""
 }
 
 interface RegistrationStore {
@@ -20,21 +33,25 @@ interface RegistrationStore {
     email: string;
     phoneNumber: string,
 
-    program: Training;
+    training: Training;
 
     ktm: File | null;
     paymentProof: File | null;
+
+    selectedProgram: Program;
 
     setFullName: (value: string) => void;
     setUniversity: (value: string) => void;
     setFaculty: (value: string) => void;
     setMajor: (value: string) => void;
     setPhoneNumber: (value: string) => void;
-    setProgram: (value: Training) => void;
+    setTraining: (value: Training) => void;
     setEmail: (value: string) => void;
 
     setKtm: (file: File | null) => void;
     setPaymentProof: (file: File | null) => void;
+
+    setSelectedProgram: (program: Program) => void;
 
     clear: () => void;
 }
@@ -46,8 +63,9 @@ export const useRegistrationStore = create<RegistrationStore>((set) => ({
     email: "",
     major: "",
     phoneNumber: "",
+    selectedProgram: emptyProgram,
 
-    program: emptyProgram,
+    training: emptyTraining,
 
     ktm: null,
     paymentProof: null,
@@ -67,8 +85,8 @@ export const useRegistrationStore = create<RegistrationStore>((set) => ({
     setPhoneNumber: (value) =>
         set({ phoneNumber: value }),
 
-    setProgram: (value) =>
-        set({ program: value }),
+    setTraining: (value) =>
+        set({ training: value }),
 
     setEmail: (value) => 
         set({ email: value }),
@@ -79,12 +97,21 @@ export const useRegistrationStore = create<RegistrationStore>((set) => ({
     setPaymentProof: (file) =>
         set({ paymentProof: file }),
 
+    setSelectedProgram: (program) => set({
+        selectedProgram: program,
+    }),
+
+
     clear: () =>
         set({
             fullName: "",
             university: "",
             faculty: "",
-            program: emptyProgram,
+            email: "",
+            major: "",
+            phoneNumber: "",
+            selectedProgram: emptyProgram,
+            training: emptyTraining,
 
             ktm: null,
             paymentProof: null,

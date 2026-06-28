@@ -14,10 +14,37 @@ export function entitle(string: string)
     return result;
 }
 
-export function getDateString(date: Date)
-{
-    let result = date.toUTCString();
-    return result.slice(0, result.length-12);
+export function getDateString(date: Date): string {
+
+    // console.log(date);
+    // console.log(typeof date);
+
+    // const d = new Date(date);
+
+    // console.log(d.toISOString());
+
+    // console.log( 
+    //     d.toLocaleString("id-ID", {
+    //         timeZone: "Asia/Jakarta",
+    //         hour12: false,
+    //     })
+    // );
+    const d = new Date(date)
+    console.log("INPUT:", date);
+    console.log("ISO:", d.toISOString());
+    console.log("LOCAL:", d.toString());
+    const result = d.toLocaleString("id-ID", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+        });
+
+    console.log("result: "+result)
+    return result;
 }
 
 export const currencyFormatter = new Intl.NumberFormat('id-ID', {

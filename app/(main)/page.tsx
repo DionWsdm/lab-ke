@@ -1,3 +1,4 @@
+import UnderMaintenance from "@/components/under-maintenance";
 import Area from "@/sections/public/home/area";
 import FunFact from "@/sections/public/home/funfact";
 import Gallery from "@/sections/public/home/gallery";
@@ -7,13 +8,14 @@ import Vision from "@/sections/public/home/vision";
 
 export default function Home() {
   return (
-    <div className="flex flex-col gap-20 font-sans dark:bg-black">
-      <Hero />
-      <Vision />
-      {/* <Leadership /> */}
-      <Area />
-      <Gallery />
-      <FunFact />
-    </div>
+    // <div className="flex flex-col gap-20 font-sans dark:bg-black">
+    //   {/* <Hero />
+    //   <Vision />
+    //   <Area />
+    //   <Gallery />
+    //   <FunFact /> */}
+      
+    // </div>
+    <UnderMaintenance />
   );
 }

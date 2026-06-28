@@ -12,19 +12,36 @@ datasource db {
   provider = "postgresql"
 }
 
-model Training {
-  id String @id @db.Uuid @default(uuid())
+model Program {
+  number Int
   title String
+  trainingId String @db.Uuid
   price Int
   startDate DateTime
-  eventDuration Int @db.SmallInt
+  endDate DateTime
+  groupUrl String
+  createdAt DateTime @default(now())
+
+  training Training @relation(fields: [trainingId], references: [id])
+
+  registrations Registration[]
+
+  @@id([number, trainingId])
+}
+
+model Training {
+  id String @id @db.Uuid @default(uuid())
+
+  title String
   regisStartDate DateTime
   regisDuration Int @db.SmallInt
   location String @default("Online")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   regisration Registration[]
+  programs Program[]
 }
 
 enum STATUS {
@@ -37,6 +54,7 @@ model Registration {
   trainingId String @db.Uuid
   email String @db.VarChar(200)
   phoneNumber String @db.VarChar(13)
+  fullName String @db.VarChar(255)
   faculty String @db.VarChar(255)
   major String @db.VarChar(255)
   university String @db.VarChar(255)
@@ -44,7 +62,9 @@ model Registration {
   paymentProofUrl String
   isVerified STATUS @default(PENDING)
   createdAt DateTime @default(now())
-
+  programNumber Int
+  
+  program Program @relation(fields: [programNumber, trainingId], references: [number, trainingId])
   training Training @relation(fields: [trainingId], references: [id])
 
   @@id([email, trainingId])

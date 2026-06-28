@@ -141,9 +141,6 @@ export default function Training() {
                           {training.title}
                         </CardTitle>
                         <div className="flex gap-5">
-                            <p className="text-sm font-semibold text-[#C0392B] mt-0.5">
-                                {formatPrice(training.price)}
-                            </p>
                             <div className="flex items-center gap-1">
                                 <MapPin className="size-3"/>
                                 <p className="text-sm text-text-primary">{training.location}</p>
