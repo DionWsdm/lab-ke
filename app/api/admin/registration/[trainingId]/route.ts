@@ -28,7 +28,6 @@ export async function GET(
             id: true,
             title: true,
             location: true,
-            startDate: true,
             price: true,
           },
         },
