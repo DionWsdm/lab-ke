@@ -218,11 +218,13 @@ The Energy Conversion Laboratory offers an exclusive online training program des
                 {/* Faculty + Major */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-1">
-                        <Label htmlFor="faculty-input">Faculty (if you are not a student, please fill “–” in this field.)<span className="text-base-primary">*</span></Label>
+                        <Label htmlFor="faculty-input">Faculty<span className="text-base-primary">*</span></Label>
+                        <p>(if you are not a student, please fill “–” in this field.)</p>
                         <Input value={faculty} onChange={(e) => setFaculty(e.target.value)} id="faculty-input" type="text" placeholder="Fakultas Teknik" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
                     <div className="flex flex-col gap-1">
-                        <Label htmlFor="major-input">Major (if you are not a student, please fill “–” in this field.)<span className="text-base-primary">*</span></Label>
+                        <Label htmlFor="major-input">Major<span className="text-base-primary">*</span></Label>
+                        <p>(if you are not a student, please fill “–” in this field.)</p>
                         <Input value={major} id="major-input" onChange={(e) => setMajor(e.target.value)} type="text" placeholder="Teknik Elektro" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
                     </div>
                 </div>
