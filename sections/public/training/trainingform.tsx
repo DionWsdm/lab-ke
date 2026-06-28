@@ -184,6 +184,10 @@ function Form({ training }: { training: Training }) {
                         <p>{training.location}</p>
                     </div>
                 </div>
+                <div className="flex flex-wrap gap-3 items-center font-medium text-sm">
+                    Energy Conversion PVsyst Training 2026
+The Energy Conversion Laboratory offers an exclusive online training program designed for professionals, researchers, and solar engineers to master PV system simulation using PVsyst software. Held on July 18–19, 2026, this intensive program covers On-Grid, Off-Grid, and Pumping PV systems through hands-on mini-projects. Participants will receive a certificate, comprehensive modules, and full training recordings, alongside exclusive consultation sessions to bridge the gap between theory and practical industry implementation.
+                </div>
                 <div className="flex flex-col gap-1 text-text-primary text-sm">
                     <p>Please complete the form below to secure your spot in our upcoming training sessions.</p>
                     <p>Fields marked with <span className="text-base-primary">*</span> are mandatory.</p>
