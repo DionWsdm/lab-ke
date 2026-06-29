@@ -104,7 +104,7 @@ export default function RegistrationSubmittedPage() {
               </p>
 
               {/* Admin */}
-              <div className="flex items-center justify-between border border-gray-100 rounded-lg p-3 bg-gray-50">
+              <div className="flex items-center justify-between border border-gray-100 rounded-lg p-3 bg-gray-50 gap-5">
                 <div className="flex items-center gap-2">
                   <UserCircle className="w-4 h-4 text-gray-400 shrink-0" />
                   <div>
@@ -113,13 +113,13 @@ export default function RegistrationSubmittedPage() {
                     </p>
                   </div>
                 </div>
-                <a href="mailto:admin@eecl-lab.edu" className="text-xs text-[#8B1A1A] font-medium hover:underline"> 
-                  admin@eecl-lab.edu
+                <a href="mailto:energyconversionitscampus@gmail.com" className="text-xs text-[#8B1A1A] font-medium hover:underline"> 
+                  Click Here!
                 </a>
               </div>
 
               {/* Hotline */}
-              <div className="flex items-center justify-between border border-gray-100 rounded-lg p-3 bg-gray-50">
+              <div className="flex items-center justify-between border border-gray-100 rounded-lg p-3 bg-gray-50 gap-5">
                 <div className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-gray-400 shrink-0" />
                   <div>
@@ -129,10 +129,10 @@ export default function RegistrationSubmittedPage() {
                   </div>
                 </div>
                 <a
-                  href="tel:+62123456789"
-                  className="text-xs text-[#8B1A1A] font-medium hover:underline"
+                  href="https://wa.me/628517333091"
+                  className="text-xs text-[#8B1A1A] font-medium hover:underline text-right"
                 >
-                  +62 123-456-789
+                  +62 851-7333-091 (FAUZI)
                 </a>
               </div>
             </CardContent>
