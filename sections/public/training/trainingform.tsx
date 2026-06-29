@@ -173,6 +173,9 @@ function Form({ training }: { training: Training }) {
         router.push(`/training/${training.id}/payment`);
     };
 
+    const desc = "The Energy Conversion Laboratory proudly presents an exclusive online training program designed for professionals, researchers, students, and solar engineers who want to master photovoltaic (PV) system simulation using PVsyst. Scheduled for July 18–19, 2026, this intensive two-day training covers the fundamentals of PV systems, On-Grid, Off-Grid, and Solar Pumping PV systems through interactive lectures and hands-on mini projects guided by experienced instructors.";
+    const benefits = ["Certificate of Completion", "Comprehensive Training Modules", "Full Zoom Training Recordings (Replay Access)", "Hands-on Mini Project", "Exclusive Consultation Sessions"];
+
     return (
         <Card className="flex flex-col gap-8 w-full p-6 sm:p-10 lg:p-12">
             {/* Header */}
@@ -192,9 +195,12 @@ function Form({ training }: { training: Training }) {
                         <p>{training.location}</p>
                     </div>
                 </div>
-                <div className="flex flex-wrap gap-3 items-center font-medium text-sm">
-                    Energy Conversion PVsyst Training 2026
-The Energy Conversion Laboratory offers an exclusive online training program designed for professionals, researchers, and solar engineers to master PV system simulation using PVsyst software. Held on July 18–19, 2026, this intensive program covers On-Grid, Off-Grid, and Pumping PV systems through hands-on mini-projects. Participants will receive a certificate, comprehensive modules, and full training recordings, alongside exclusive consultation sessions to bridge the gap between theory and practical industry implementation.
+                <div className="flex flex-wrap gap-3 items-center font-medium text-sm text-justify">
+                    {desc}
+                </div>
+                <div className="flex flex-col font-medium text-sm text-justify">
+                    <p>Participants will receive:</p>
+                    {benefits.map((benefit, index) => <p className="text-base-primary">{index+1}. {benefit}</p>)}
                 </div>
                 <div className="flex flex-col gap-1 text-text-primary text-sm">
                     <p>Please complete the form below to secure your spot in our upcoming training sessions.</p>
