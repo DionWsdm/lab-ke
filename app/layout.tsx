@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { poppins } from "@/utils/font";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
   title: "Lab KE Website",
@@ -19,6 +20,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col w-screen overflow-x-hidden">
         {children}
+        <Analytics />
       </body>
     </html>
   );
