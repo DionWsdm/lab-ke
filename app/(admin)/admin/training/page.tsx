@@ -168,10 +168,10 @@ export default function Training() {
                     <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
                       <div className="flex items-center gap-1.5 mb-1">
                         <Clock className="w-3.5 h-3.5 text-gray-400" />
-                        <p className="text-xs text-gray-400">Durasi</p>
+                        <p className="text-xs text-gray-400">Durasi Registrasi</p>
                       </div>
                       <p className="text-xs font-semibold text-gray-800">
-                        {training.eventDuration} hari
+                        {training.regisDuration} hari
                       </p>
                     </div>
 
@@ -179,7 +179,7 @@ export default function Training() {
                     <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
                       <div className="flex items-center gap-1.5 mb-1">
                         <CalendarDays className="w-3.5 h-3.5 text-gray-400" />
-                        <p className="text-xs text-gray-400">Regis Dibuka</p>
+                        <p className="text-xs text-gray-400">Registrasi Dibuka</p>
                       </div>
                       <p className="text-xs font-semibold text-gray-800">
                         {formatDate(training.regisStartDate)}

@@ -12,9 +12,8 @@ export async function GET(
   try {
     const email = req.nextUrl.searchParams.get("email");
 
-    if (!email) {
+    if (!email)
       return NextResponse.json({ error: "Query param 'email' is required" }, { status: 400 });
-    }
 
     const { trainingId } = await params;
 
@@ -55,9 +54,8 @@ export async function PATCH(
     const { trainingId } = await params;
     const email = req.nextUrl.searchParams.get("email");
 
-    if (!email) {
+    if (!email)
       return NextResponse.json({ error: "Query param 'email' is required" }, { status: 400 });
-    }
 
     const body = await req.json();
     const parsed = updateRegistrationSchema.parse(body);
@@ -117,10 +115,14 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ trainingId: string, email: string }>}
+  { params }: { params: Promise<{ trainingId: string }>}
 ) {
   try {
-    const { trainingId, email } = await params;
+    const { trainingId } = await params;
+    const email = req.nextUrl.searchParams.get("email");
+    if (!email)
+      return NextResponse.json({ error: "Query param 'email' is required" }, { status: 400 });
+
     const email_trainingId = { email, trainingId }
 
     await prisma.registration.findUniqueOrThrow({
