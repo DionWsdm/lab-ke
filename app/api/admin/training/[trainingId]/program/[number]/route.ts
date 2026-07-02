@@ -1,0 +1,77 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
+import { updateModuleSchema } from "@/lib/schemas/module.schema";
+import { ZodError } from "zod";
+
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ trainingId: string, number: number }> }
+) {
+  try {
+    const body = await req.json();
+    const parsed = updateModuleSchema.parse(body);
+
+    const { trainingId, number } = await params;
+    const number_trainingId = { number, trainingId };
+
+    const program = await prisma.program.findUniqueOrThrow({
+        where: { number_trainingId }
+    });
+
+    const updatedProgram = await prisma.program.update({
+        where: { number_trainingId },
+        data: {
+            title: parsed.title || program.title,
+            price: parsed.price || program.price,
+            startDate: parsed.startDate ? new Date(parsed.startDate) : program.startDate,
+            endDate: parsed.startDate ? new Date(parsed.startDate) : program.startDate,
+            groupUrl: parsed.groupUrl || program.groupUrl,
+        }
+    });
+
+    return NextResponse.json(updatedProgram, { status: 204 })
+  } catch (error) {
+        console.log(error);
+
+        if (error instanceof ZodError)
+            return NextResponse.json(
+                { message: "Validation error", errors: error.flatten().fieldErrors },
+                { status: 422 }
+            );
+
+        if (error instanceof PrismaClientKnownRequestError)
+            if (error.code === "P2025")
+                return NextResponse.json({ error: "Program not found!" }, { status: 404 })
+
+        return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ trainingId: string, number: number }> }
+) {
+    try {
+        const { trainingId, number } = await params;
+        const number_trainingId = { number, trainingId };
+
+        await prisma.program.findUniqueOrThrow({
+            where: { number_trainingId }
+        });
+
+        await prisma.program.delete({
+            where: { number_trainingId }
+        });
+
+        return NextResponse.json({}, { status: 204 })
+    } catch (error) {
+        console.log(error);
+
+        if (error instanceof PrismaClientKnownRequestError)
+            if (error.code === "P2025")
+                return NextResponse.json({ error: "Program not found!" }, { status: 404 })
+
+        return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    }
+}

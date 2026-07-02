@@ -20,5 +20,10 @@ export const createRegistrationSchema = z.object({
   programNumber: z.coerce.number().int().positive()
 });
 
+export const updateRegistrationSchema = z.object({
+  status: z.enum(["VERIFIED", "REJECTED"], "Status must be either VERIFIED or REJECTED.")
+});
+
 export type ListRegistrationQuery = z.infer<typeof listRegistrationSchema>;
 export type CreateRegistrationInput = z.infer<typeof createRegistrationSchema>;
+export type UpdateRegistrationInput = z.infer<typeof updateRegistrationSchema>;

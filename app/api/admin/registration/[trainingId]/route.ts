@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendRegistVerified, sendRegistRejected } from "@/lib/emailer";
+import { updateRegistrationSchema } from "@/lib/schemas/registration.schema";
+import { ZodError } from "zod";
+import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 
 export async function GET(
   req: NextRequest,
@@ -57,33 +60,19 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    const { status } = body;
-
-    if (status !== "VERIFIED" && status !== "REJECTED") {
-      return NextResponse.json(
-        { error: "Invalid status. Must be 'VERIFIED' or 'REJECTED'." },
-        { status: 400 }
-      );
-    }
-
-    // Cek apakah registration ada
-    const existing = await prisma.registration.findUnique({
+    const parsed = updateRegistrationSchema.parse(body);
+    const { status } = parsed;
+    
+    const existing = await prisma.registration.findUniqueOrThrow({
       where: {
         email_trainingId: { email, trainingId },
       },
     });
 
-    if (!existing) {
-      return NextResponse.json({ error: "Registration not found" }, { status: 404 });
-    }
-
-    // Tolak perubahan kalau sudah bukan PENDING
     if (existing.isVerified !== "PENDING") {
       return NextResponse.json(
-        {
-          error: `Status sudah final. Pendaftar ini sudah berstatus '${existing.isVerified}' dan tidak bisa diubah lagi.`,
-        },
-        { status: 409 } // 409 Conflict
+        { error: `Status sudah final. Pendaftar ini sudah berstatus '${existing.isVerified}' dan tidak bisa diubah lagi.` },
+        { status: 409 }
       );
     }
 
@@ -110,6 +99,45 @@ export async function PATCH(
     return NextResponse.json(updated);
   } catch (error) {
     console.error(error);
+
+    if (error instanceof ZodError) {
+      return NextResponse.json(
+        { message: "Validation error", errors: error.flatten().fieldErrors },
+        { status: 422 }
+      );
+    }
+
+    if (error instanceof PrismaClientKnownRequestError)
+      if (error.code === "P2025")
+        return NextResponse.json({ error: "Registration not found! " }, { status: 404 })
+        
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ trainingId: string, email: string }>}
+) {
+  try {
+    const { trainingId, email } = await params;
+    const email_trainingId = { email, trainingId }
+
+    await prisma.registration.findUniqueOrThrow({
+      where: { email_trainingId }
+    })
+
+    await prisma.registration.delete({
+      where: { email_trainingId }
+    })
+
+  } catch (error) {
+    console.log(error);
+
+    if (error instanceof PrismaClientKnownRequestError)
+      if (error.code === "P2025")
+        return NextResponse.json({ error: "Registration not found!" }, { status: 404 })
+
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

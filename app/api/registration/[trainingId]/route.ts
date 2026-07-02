@@ -3,6 +3,7 @@ import { createRegistrationSchema } from "@/lib/schemas/registration.schema";
 import { after, NextRequest, NextResponse } from "next/server";
 import { uploadToCloud } from "@/lib/cloudinary";
 import { notifyNewRegist, sendRegistReceived } from "@/lib/emailer";
+import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 
 export async function POST(
   req: NextRequest,
@@ -27,15 +28,11 @@ export async function POST(
     const input = { trainingId, ...registrationData }
     const parsed = createRegistrationSchema.parse(input);
 
-    // Validasi training ada
-    const training = await prisma.training.findUnique({
+    const training = await prisma.training.findUniqueOrThrow({
       where: { id: trainingId },
     });
-    if (!training) {
-      return NextResponse.json({ error: "Training not found" }, { status: 404 });
-    }
 
-    const program = await prisma.program.findUnique({
+    await prisma.program.findUniqueOrThrow({
       where: {
         number_trainingId: {
           number: parsed.programNumber,
@@ -43,17 +40,12 @@ export async function POST(
         },
       },
     });
-    if (!program) {
-      return NextResponse.json({ error: "Program not found" }, { status: 404 });
-    }
 
-    // Upload file
     const [ktmUrl, paymentProofUrl] = await Promise.all([
       uploadToCloud(parsed.ktm, `registrations/${trainingId}/ktm`),
       uploadToCloud(parsed.paymentProof, `registrations/${trainingId}/payment`),
     ]);
 
-    // Simpan ke DB dalam satu transaksi
     await prisma.$transaction([
       prisma.registration.create({
         data: {
@@ -79,6 +71,11 @@ export async function POST(
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error(error);
+
+    if (error instanceof PrismaClientKnownRequestError)
+      if (error.code === "P2025")
+        return NextResponse.json({ error: "Training or program not found!" }, { status: 404 });
+
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

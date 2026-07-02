@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createModuleSchema } from "@/lib/schemas/module.schema";
 import { ZodError } from "zod";
+import { PrismaClientKnownRequestError } from "@/app/generated/prisma/internal/prismaNamespace";
 
 export async function POST(
   req: NextRequest,
@@ -10,27 +11,15 @@ export async function POST(
   try {
     const { trainingId } = await params;
 
-    // Validasi training ada
-    const training = await prisma.training.findUnique({
+    await prisma.training.findUniqueOrThrow({
       where: { id: trainingId },
     });
-    if (!training) {
-      return NextResponse.json({ error: "Training not found" }, { status: 404 });
-    }
 
-    // Validasi body
     const body = await req.json();
-    const parsed = createModuleSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Validation error", details: parsed.error.flatten().fieldErrors },
-        { status: 422 }
-      );
-    }
+    const parsed = createModuleSchema.parse(body);
 
-    const { title, price, startDate, endDate, groupUrl } = parsed.data;
-
-    // Hitung nomor incremental berikutnya
+    const { title, price, startDate, endDate, groupUrl } = parsed;
+    
     const lastProgram = await prisma.program.findFirst({
       where: { trainingId },
       orderBy: { number: "desc" },
@@ -52,6 +41,8 @@ export async function POST(
 
     return NextResponse.json(program, { status: 201 });
   } catch (error) {
+    console.error(error);
+
     if (error instanceof ZodError) {
         return NextResponse.json(
           { message: "Validation error", errors: error.flatten().fieldErrors },
@@ -59,7 +50,10 @@ export async function POST(
         );
     }
 
-    console.error(error);
+    if (error instanceof PrismaClientKnownRequestError)
+      if (error.code === "P2025")
+        return NextResponse.json({ error: "Training not found" }, { status: 404 });
+
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
