@@ -50,10 +50,14 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ trainingId: string, number: number }> }
+  { params }: { params: Promise<{ trainingId: string, number: string }> }
 ) {
     try {
-        const { trainingId, number } = await params;
+        const validParams = await params;
+        
+        const { trainingId } = validParams;
+        const number = Number(validParams.number);
+
         const number_trainingId = { number, trainingId };
 
         await prisma.program.findUniqueOrThrow({

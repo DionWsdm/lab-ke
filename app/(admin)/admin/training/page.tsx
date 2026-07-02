@@ -153,28 +153,6 @@ export default function Training() {
 
                 <CardContent>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {/* Tanggal Mulai */}
-                    <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
-                      <div className="flex items-center gap-1.5 mb-1">
-                        <CalendarDays className="w-3.5 h-3.5 text-gray-400" />
-                        <p className="text-xs text-gray-400">Mulai</p>
-                      </div>
-                      <p className="text-xs font-semibold text-gray-800">
-                        {formatDate(training.startDate)}
-                      </p>
-                    </div>
-
-                    {/* Durasi Event */}
-                    <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
-                      <div className="flex items-center gap-1.5 mb-1">
-                        <Clock className="w-3.5 h-3.5 text-gray-400" />
-                        <p className="text-xs text-gray-400">Durasi Registrasi</p>
-                      </div>
-                      <p className="text-xs font-semibold text-gray-800">
-                        {training.regisDuration} hari
-                      </p>
-                    </div>
-
                     {/* Registrasi Dibuka */}
                     <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
                       <div className="flex items-center gap-1.5 mb-1">
@@ -183,6 +161,17 @@ export default function Training() {
                       </div>
                       <p className="text-xs font-semibold text-gray-800">
                         {formatDate(training.regisStartDate)}
+                      </p>
+                    </div>
+
+                    {/* Durasi Registrasi */}
+                    <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
+                      <div className="flex items-center gap-1.5 mb-1">
+                        <Clock className="w-3.5 h-3.5 text-gray-400" />
+                        <p className="text-xs text-gray-400">Durasi Registrasi</p>
+                      </div>
+                      <p className="text-xs font-semibold text-gray-800">
+                        {training.regisDuration} hari
                       </p>
                     </div>
 
