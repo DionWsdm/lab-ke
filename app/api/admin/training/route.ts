@@ -54,6 +54,8 @@ export async function POST(req: NextRequest) {
         location: parsed.location ? parsed.location : "Online",
         regisStartDate: new Date(parsed.regisStartDate),
         regisDuration: parsed.regisDuration,
+        description: parsed.description,
+        benefits: parsed.benefits,
       },
     });
 

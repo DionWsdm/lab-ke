@@ -1,4 +1,4 @@
-import { useRegistrationStore } from "@/stores/registrationStore";
+
 
 export async function submitRegistration(trainingId: string, formData: FormData)
 {

@@ -36,6 +36,8 @@ model Training {
   regisStartDate DateTime
   regisDuration Int @db.SmallInt
   location String @default("Online")
+  description String?
+  benefits String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

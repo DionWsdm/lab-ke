@@ -24,6 +24,8 @@ export async function GET() {
         location: t.location,
         priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
         priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
+        description: t.description,
+        benefits: t.benefits,
         programs: t.programs
       };
     });

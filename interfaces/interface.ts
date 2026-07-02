@@ -75,7 +75,9 @@ export interface Training {
     location: string,
     priceFrom: number,
     priceTo: number,
-    programs: Program[]
+    description?: string,
+    benefits?: string,
+    programs: Program[],
 }
 
 export interface Program {

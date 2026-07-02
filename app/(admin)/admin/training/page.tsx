@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +14,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import CreateTrainingDialog from "@/components/create-training-dialog";
 
 type Training = {
   id: string;
@@ -92,8 +92,10 @@ export default function Training() {
           </div>
         </div>
 
+        <CreateTrainingDialog />
+
         {/* Search */}
-        <div className="relative mb-6">
+        <div className="relative mb-6 mt-6">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
             placeholder="Cari training..."
