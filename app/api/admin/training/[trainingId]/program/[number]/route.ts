@@ -6,13 +6,17 @@ import { ZodError } from "zod";
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ trainingId: string, number: number }> }
+  { params }: { params: Promise<{ trainingId: string, number: string }> }
 ) {
   try {
     const body = await req.json();
     const parsed = updateModuleSchema.parse(body);
 
-    const { trainingId, number } = await params;
+    const validParams = await params;
+
+    const { trainingId } = validParams;
+    const number = Number(validParams.number);
+
     const number_trainingId = { number, trainingId };
 
     const program = await prisma.program.findUniqueOrThrow({
@@ -54,7 +58,7 @@ export async function DELETE(
 ) {
     try {
         const validParams = await params;
-        
+
         const { trainingId } = validParams;
         const number = Number(validParams.number);
 
