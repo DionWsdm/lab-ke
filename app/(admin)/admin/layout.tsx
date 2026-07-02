@@ -1,22 +1,22 @@
-import AdminNavbar from "@/components/adminnavbar";
+// app/(admin)/admin/layout.tsx
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
+import AdminNavbar from "@/components/adminnavbar";
 
-export default async function AdminLayout({ children }: 
-    Readonly<{
-    children: React.ReactNode;
-}>) 
-{
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
     const session = await getSession();
-    
-    console.log(session.isLoggedIn);
-    
-    return  (
-        <div className="flex flex-row w-full">
-            <AdminNavbar isAuthenticated={session.isLoggedIn}/>
-            <div className="flex flex-col gap-5 w-full items-center py-10 bg-supporting-gray">
+
+    if (!session.isLoggedIn) {
+        redirect("/admin/login");
+    }
+
+    return (
+        <div className="flex min-h-screen bg-[#FAF7F4]">
+            <AdminNavbar isAuthenticated={session.isLoggedIn} />
+            
+            <main className="flex-1 pt-16 lg:pt-0 min-w-0 overflow-x-hidden">
                 {children}
-            </div>
+            </main>
         </div>
     );
 }

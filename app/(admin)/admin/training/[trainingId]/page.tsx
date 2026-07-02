@@ -320,147 +320,141 @@ export default function AdminTrainingDetailPage() {
   const rejectedCount = training.regisration.filter((r) => r.isVerified === "REJECTED").length;
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-7xl mx-auto px-6 py-12">
-        <button
-          onClick={() => router.back()}
-          className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-600 transition-colors mb-6"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Kembali ke daftar training
-        </button>
+        <div className="min-h-screen">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 lg:py-12">
+                {/* Back button */}
+                <button
+                    onClick={() => router.back()}
+                    className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-600 transition-colors mb-6"
+                >
+                    <ChevronLeft className="w-4 h-4" />
+                    Kembali ke daftar training
+                </button>
 
-        <div className="flex items-start gap-4 mb-8">
-          <div className="w-12 h-12 rounded-xl bg-[#8B1A1A]/10 flex items-center justify-center shrink-0">
-            <FlaskConical className="w-6 h-6 text-[#8B1A1A]" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">{training.title}</h1>
-            <p className="text-[#C0392B] font-semibold mt-1">
-              {training.priceFrom === training.priceTo
-                ? formatPrice(training.priceFrom)
-                : `${formatPrice(training.priceFrom)} – ${formatPrice(training.priceTo)}`}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left */}
-          <div className="flex flex-col gap-6">
-            {/* Detail Training */}
-            <Card className="border border-amber-200 bg-white shadow-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base text-gray-900">Detail Training</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {[
-                  { icon: CalendarDays, label: "Registrasi Dibuka", value: formatDate(training.regisStartDate) },
-                  { icon: Clock, label: "Durasi Registrasi", value: `${training.regisDuration} hari` },
-                  { icon: MapPin, label: "Lokasi", value: training.location },
-                ].map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="bg-gray-50 rounded-lg p-3 border border-gray-100">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <Icon className="w-3.5 h-3.5 text-gray-400" />
-                      <p className="text-xs text-gray-400">{label}</p>
+                {/* Header */}
+                <div className="flex items-start gap-3 sm:gap-4 mb-6 sm:mb-8">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#8B1A1A]/10 flex items-center justify-center shrink-0">
+                        <FlaskConical className="w-5 h-5 sm:w-6 sm:h-6 text-[#8B1A1A]" />
                     </div>
-                    <p className="text-sm font-semibold text-gray-800">{value}</p>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-
-            {/* Daftar Program */}
-            <Card className="border border-gray-200 bg-white shadow-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base text-gray-900">
-                  <LayoutList className="w-4 h-4" />
-                  Program Tersedia
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {training.programs.map((program) => (
-                  <div key={program.number} className="bg-gray-50 rounded-lg p-3 border border-gray-100">
-                    <div className="flex items-center justify-between mb-1">
-                      <p className="text-xs font-semibold text-gray-800">{program.title}</p>
-                      <p className="text-xs font-semibold text-[#8B1A1A]">{formatPrice(program.price)}</p>
+                    <div>
+                        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 leading-snug">
+                            {training.title}
+                        </h1>
+                        <p className="text-[#C0392B] font-semibold mt-1 text-sm sm:text-base">
+                            {training.priceFrom === training.priceTo
+                                ? formatPrice(training.priceFrom)
+                                : `${formatPrice(training.priceFrom)} – ${formatPrice(training.priceTo)}`}
+                        </p>
                     </div>
-                    <p className="text-xs text-gray-400">
-                      {formatDate(program.startDate)} – {formatDate(program.endDate)}
-                    </p>
-                  </div>
-                ))}
-                {training.programs.length === 0 && (
-                  <p className="text-xs text-gray-400 text-center py-2">Belum ada program.</p>
-                )}
-              </CardContent>
-            </Card>
+                </div>
 
-            {/* Statistik */}
-            <Card className="border border-gray-200 bg-white shadow-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base text-gray-900">
-                  <Users className="w-4 h-4" />
-                  Statistik Pendaftar
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-sm text-gray-500">Total</span>
-                  <span className="text-sm font-bold text-gray-900">{training.regisration.length} orang</span>
-                </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-sm text-gray-500 flex items-center gap-1.5">
-                    <ClockAlert className="w-3.5 h-3.5 text-amber-500" /> Pending
-                  </span>
-                  <span className="text-sm font-bold text-amber-600">{pendingCount}</span>
-                </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-sm text-gray-500 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-green-500 inline-block" /> Verified
-                  </span>
-                  <span className="text-sm font-bold text-green-600">{verifiedCount}</span>
-                </div>
-                <div className="flex justify-between items-center py-2">
-                  <span className="text-sm text-gray-500 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-red-400 inline-block" /> Rejected
-                  </span>
-                  <span className="text-sm font-bold text-[#8B1A1A]">{rejectedCount}</span>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                {/* Grid — mobile stack, desktop 3 col */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+                    {/* Left sidebar — di mobile tampil di bawah daftar pendaftar */}
+                    <div className="order-2 lg:order-1 flex flex-col gap-4 sm:gap-6">
+                        {/* Detail Training */}
+                        <Card className="border border-amber-200 bg-white shadow-sm">
+                            <CardHeader className="pb-3">
+                                <CardTitle className="text-base text-gray-900">Detail Training</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                                {[
+                                    { icon: CalendarDays, label: "Registrasi Dibuka", value: formatDate(training.regisStartDate) },
+                                    { icon: Clock, label: "Durasi Registrasi", value: `${training.regisDuration} hari` },
+                                    { icon: MapPin, label: "Lokasi", value: training.location },
+                                ].map(({ icon: Icon, label, value }) => (
+                                    <div key={label} className="bg-gray-50 rounded-lg p-3 border border-gray-100">
+                                        <div className="flex items-center gap-1.5 mb-1">
+                                            <Icon className="w-3.5 h-3.5 text-gray-400" />
+                                            <p className="text-xs text-gray-400">{label}</p>
+                                        </div>
+                                        <p className="text-sm font-semibold text-gray-800">{value}</p>
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
 
-          {/* Right */}
-          <div className="lg:col-span-2 flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-gray-900">Daftar Pendaftar</h2>
-              {pendingCount > 0 && (
-                <Badge className="bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100">
-                  {pendingCount} menunggu verifikasi
-                </Badge>
-              )}
+                        {/* Program Tersedia */}
+                        <Card className="border border-gray-200 bg-white shadow-sm">
+                            <CardHeader className="pb-3">
+                                <CardTitle className="flex items-center gap-2 text-base text-gray-900">
+                                    <LayoutList className="w-4 h-4" />
+                                    Program Tersedia
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-2">
+                                {training.programs.map((program) => (
+                                    <div key={program.number} className="bg-gray-50 rounded-lg p-3 border border-gray-100">
+                                        <div className="flex items-center justify-between mb-1">
+                                            <p className="text-xs font-semibold text-gray-800">{program.title}</p>
+                                            <p className="text-xs font-semibold text-[#8B1A1A] shrink-0 ml-2">{formatPrice(program.price)}</p>
+                                        </div>
+                                        <p className="text-xs text-gray-400">
+                                            {formatDate(program.startDate)} – {formatDate(program.endDate)}
+                                        </p>
+                                    </div>
+                                ))}
+                                {training.programs.length === 0 && (
+                                    <p className="text-xs text-gray-400 text-center py-2">Belum ada program.</p>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        {/* Statistik */}
+                        <Card className="border border-gray-200 bg-white shadow-sm">
+                            <CardHeader className="pb-3">
+                                <CardTitle className="flex items-center gap-2 text-base text-gray-900">
+                                    <Users className="w-4 h-4" />
+                                    Statistik Pendaftar
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-2">
+                                {[
+                                    { label: "Total", value: `${training.regisration.length} orang`, color: "text-gray-900" },
+                                    { label: "Pending", value: pendingCount, color: "text-amber-600" },
+                                    { label: "Verified", value: verifiedCount, color: "text-green-600" },
+                                    { label: "Rejected", value: rejectedCount, color: "text-[#8B1A1A]" },
+                                ].map(({ label, value, color }, i, arr) => (
+                                    <div key={label} className={`flex justify-between items-center py-2 ${i < arr.length - 1 ? "border-b border-gray-100" : ""}`}>
+                                        <span className="text-sm text-gray-500">{label}</span>
+                                        <span className={`text-sm font-bold ${color}`}>{value}</span>
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    </div>
+
+                    {/* Right — daftar pendaftar */}
+                    <div className="order-1 lg:order-2 lg:col-span-2 flex flex-col gap-4">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-base sm:text-lg font-bold text-gray-900">Daftar Pendaftar</h2>
+                            {pendingCount > 0 && (
+                                <Badge className="bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100 text-xs">
+                                    {pendingCount} menunggu verifikasi
+                                </Badge>
+                            )}
+                        </div>
+
+                        {sortedRegistrants.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center py-16 sm:py-20 text-gray-400 gap-3 bg-white border border-gray-200 rounded-xl">
+                                <Users className="w-8 h-8 opacity-30" />
+                                <p className="text-sm">Belum ada pendaftar.</p>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col gap-3">
+                                {sortedRegistrants.map((registrant) => (
+                                    <RegistrantCard
+                                        key={registrant.email}
+                                        registrant={registrant}
+                                        trainingId={trainingId}
+                                        onStatusChange={handleStatusChange}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
             </div>
-
-            {sortedRegistrants.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-gray-400 gap-3 bg-white border border-gray-200 rounded-xl">
-                <Users className="w-8 h-8 opacity-30" />
-                <p className="text-sm">Belum ada pendaftar.</p>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {sortedRegistrants.map((registrant) => (
-                  <RegistrantCard
-                    key={registrant.email}
-                    registrant={registrant}
-                    trainingId={trainingId}
-                    onStatusChange={handleStatusChange}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
         </div>
-      </div>
-    </div>
-  );
+    );
 }
