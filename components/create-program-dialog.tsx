@@ -64,11 +64,11 @@ export default function CreateProgramDialog({ trainingId, trainingTitle }: { tra
                     <Input value={price} onChange={(e) => setPrice(e.target.value)} id="price-input" type="number" placeholder="100000" required/>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <Label htmlFor="startDate-input">Start Date <span className="text-base-primary">*</span></Label>
+                    <Label htmlFor="startDate-input">Start Date (WIB)<span className="text-base-primary">*</span></Label>
                     <Input value={startDate} onChange={(e) => setStartDate(e.target.value)} id="startDate-input" type="datetime-local" required/>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <Label htmlFor="endDate-input">End Date <span className="text-base-primary">*</span></Label>
+                    <Label htmlFor="endDate-input">End Date (WIB)<span className="text-base-primary">*</span></Label>
                     <Input value={endDate} onChange={(e) => setEndDate(e.target.value)} id="endDate-input" type="datetime-local" required/>
                 </div>
                 <div className="flex flex-col gap-1 mb-6">

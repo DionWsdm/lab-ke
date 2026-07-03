@@ -66,7 +66,7 @@ export default function CreateTrainingDialog()
                     <Input value={location} onChange={(e) => setLocation(e.target.value)} id="location-input" type="text" placeholder="Surabaya" required/>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <Label htmlFor="date-input">Registration Start Date <span className="text-base-primary">*</span></Label>
+                    <Label htmlFor="date-input">Registration Start Date<span className="text-base-primary">*</span></Label>
                     <Input value={date} onChange={(e) => setDate(e.target.value)} id="date-input" type="date" required/>
                 </div>
                 <div className="flex flex-col gap-1">

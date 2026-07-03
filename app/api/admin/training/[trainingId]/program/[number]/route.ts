@@ -29,12 +29,12 @@ export async function PATCH(
             title: parsed.title || program.title,
             price: parsed.price || program.price,
             startDate: parsed.startDate ? new Date(parsed.startDate) : program.startDate,
-            endDate: parsed.startDate ? new Date(parsed.startDate) : program.startDate,
+            endDate: parsed.endDate ? new Date(parsed.endDate) : program.endDate,
             groupUrl: parsed.groupUrl || program.groupUrl,
         }
     });
 
-    return NextResponse.json(updatedProgram, { status: 204 })
+    return NextResponse.json(updatedProgram)
   } catch (error) {
         console.log(error);
 

@@ -12,6 +12,7 @@ import {
   AlertTriangle, X, LayoutList,
 } from "lucide-react";
 import CreateProgramDialog from "@/components/create-program-dialog";
+import EditProgramDialog from "@/components/edit-program-dialog";
 
 type STATUS = "VERIFIED" | "PENDING" | "REJECTED";
 
@@ -386,8 +387,11 @@ export default function AdminTrainingDetailPage() {
                             </CardHeader>
                             <CardContent className="space-y-2">
                                 {training.programs.map((program) => (
-                                    <div key={program.number} className="bg-gray-50 rounded-lg p-3 border border-gray-100">
-                                        <div className="flex items-center justify-between mb-1">
+                                    <div key={program.number} className="flex flex-col bg-gray-50 rounded-lg p-3 border border-gray-100 gap-1">
+                                        <div className="flex flex-row gap-1">
+                                          <EditProgramDialog trainingId={trainingId} trainingTitle={training.title} programNumber={program.number} module={program}/>
+                                        </div>
+                                        <div className="flex items-center justify-between">
                                             <p className="text-xs font-semibold text-gray-800">{program.title}</p>
                                             <p className="text-xs font-semibold text-[#8B1A1A] shrink-0 ml-2">{formatPrice(program.price)}</p>
                                         </div>
