@@ -3,7 +3,6 @@ import { Button } from "./ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
-import { Textarea } from "./ui/textarea";
 
 async function submitProgram(trainingId: string, title: string, price: number, startDate: Date, endDate: Date, groupUrl: string)
 {
@@ -33,9 +32,9 @@ export default function CreateProgramDialog({ trainingId, trainingTitle }: { tra
   const [endDate, setEndDate] = useState("");
   const [groupUrl, setGroupUrl] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    submitProgram(trainingId, title, Number(price), new Date(startDate), new Date(endDate), groupUrl);
+    await submitProgram(trainingId, title, Number(price), new Date(startDate), new Date(endDate), groupUrl);
     window.location.reload()
   };
 
