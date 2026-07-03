@@ -34,7 +34,7 @@ export async function PATCH(
         }
     });
 
-    return NextResponse.json(updatedProgram)
+    return new NextResponse(null, { status: 204 })
   } catch (error) {
         console.log(error);
 
@@ -72,7 +72,7 @@ export async function DELETE(
             where: { number_trainingId }
         });
 
-        return NextResponse.json({}, { status: 204 })
+        return new NextResponse(null, { status: 204 })
     } catch (error) {
         console.log(error);
 

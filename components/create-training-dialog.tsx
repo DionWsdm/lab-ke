@@ -4,6 +4,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
+import { useRouter } from "next/navigation";
 
 async function submitTraining(title: string, location: string, regisStartDate: Date, regisDuration: number, description: string, benefits: string)
 {
@@ -35,9 +36,10 @@ export default function CreateTrainingDialog()
   const [benefits, setBenefits] = useState("");
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const router = useRouter();
     e.preventDefault();
     submitTraining(title, location, new Date(date), Number(duration), description, benefits);
-    window.location.reload()
+    router.push(`/admin/training`)
   };
 
   return (

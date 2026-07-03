@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import CreateProgramDialog from "@/components/create-program-dialog";
 import EditProgramDialog from "@/components/edit-program-dialog";
+import DeleteProgramDialog from "@/components/delete-program-dialog";
 
 type STATUS = "VERIFIED" | "PENDING" | "REJECTED";
 
@@ -390,6 +391,7 @@ export default function AdminTrainingDetailPage() {
                                     <div key={program.number} className="flex flex-col bg-gray-50 rounded-lg p-3 border border-gray-100 gap-1">
                                         <div className="flex flex-row gap-1">
                                           <EditProgramDialog trainingId={trainingId} trainingTitle={training.title} programNumber={program.number} module={program}/>
+                                          <DeleteProgramDialog trainingId={trainingId} trainingTitle={training.title} programNumber={program.number} programTitle={program.title}/>
                                         </div>
                                         <div className="flex items-center justify-between">
                                             <p className="text-xs font-semibold text-gray-800">{program.title}</p>

@@ -22,7 +22,7 @@ model Program {
   groupUrl String
   createdAt DateTime @default(now())
 
-  training Training @relation(fields: [trainingId], references: [id])
+  training Training @relation(fields: [trainingId], references: [id], onDelete: Cascade)
 
   registrations Registration[]
 
@@ -66,8 +66,8 @@ model Registration {
   createdAt DateTime @default(now())
   programNumber Int
   
-  program Program @relation(fields: [programNumber, trainingId], references: [number, trainingId])
-  training Training @relation(fields: [trainingId], references: [id])
+  program Program @relation(fields: [programNumber, trainingId], references: [number, trainingId], onDelete: Cascade)
+  training Training @relation(fields: [trainingId], references: [id], onDelete: Cascade)
 
   @@id([email, trainingId])
 }

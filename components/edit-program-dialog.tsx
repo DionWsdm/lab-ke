@@ -5,6 +5,7 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { useState } from "react";
 import { UpdateModuleInput } from "@/lib/schemas/module.schema";
+import { useRouter } from "next/navigation";
 
 function toDateTimeLocal(date: string | Date) {
     const validDate = new Date(date);
@@ -15,8 +16,6 @@ function toDateTimeLocal(date: string | Date) {
 async function editProgram(trainingId: string, programNumber: number, title: string, price: number, startDate: Date, endDate: Date, groupUrl: string)
 {
     try {
-        console.log("startDate: "+startDate);
-        console.log("endDate: "+endDate);
         const ENDPOINT_API_URL = `/api/admin/training/${trainingId}/program/${programNumber}`;
         const payload = { title, price, location, startDate, endDate, groupUrl };
 
@@ -42,9 +41,10 @@ export default function EditProgramDialog( { trainingId, trainingTitle, programN
     const [groupUrl, setGroupUrl] = useState(module.groupUrl || "");
     
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        const router = useRouter();
         e.preventDefault();
         await editProgram(trainingId, programNumber, title, Number(price), new Date(startDate), new Date(endDate), groupUrl);
-        window.location.reload()
+        router.push(`/admin/training/${trainingId}`);
     };
       
     return (
