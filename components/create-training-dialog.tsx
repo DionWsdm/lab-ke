@@ -5,10 +5,10 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
 
-async function submitTraining(title: string, location: string, regisStartDate: string, regisDuration: number, description: string, benefits: string)
+async function submitTraining(title: string, location: string, regisStartDate: Date, regisDuration: number, description: string, benefits: string)
 {
     try {
-        const ENDPOINT_API_URL = `/api/admin/training`
+        const ENDPOINT_API_URL = `/api/admin/training`;
         const payload = { title, location, regisStartDate, regisDuration, description, benefits };
 
         const res = await fetch(ENDPOINT_API_URL, {
@@ -25,17 +25,19 @@ async function submitTraining(title: string, location: string, regisStartDate: s
 }
 
 
-export default function CreateTrainingDialog() {
+export default function CreateTrainingDialog() 
+{
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
   const [date, setDate] = useState("");
-  const [duration, setDuration] = useState<number>(0);
+  const [duration, setDuration] = useState("");
   const [description, setDescription] = useState("");
   const [benefits, setBenefits] = useState("");
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    submitTraining(title, location, date, duration, description, benefits);
+    submitTraining(title, location, new Date(date), Number(duration), description, benefits);
+    window.location.reload()
   };
 
   return (
@@ -49,7 +51,7 @@ export default function CreateTrainingDialog() {
           <form onSubmit={handleSubmit}>
             <DialogHeader>
                 <DialogTitle>New Training</DialogTitle>
-                <DialogDescription>
+                <DialogDescription className="mb-2">
                 Create new training here. Click "Create" when you're
                 done.
                 </DialogDescription>
@@ -69,13 +71,13 @@ export default function CreateTrainingDialog() {
                 </div>
                 <div className="flex flex-col gap-1">
                     <Label htmlFor="duration-input">Registration Duration (Days) <span className="text-base-primary">*</span></Label>
-                    <Input value={duration} onChange={(e) => setDuration(Number(e.target.value))} id="duration-input" type="number" placeholder="10" required/>
+                    <Input value={duration} onChange={(e) => setDuration(e.target.value)} id="duration-input" type="number" placeholder="10" required/>
                 </div>
                 <div className="flex flex-col gap-1">
                     <Label htmlFor="description-input">Description</Label>
                     <Textarea value={description} onChange={(e) => setDescription(e.target.value)} id="description-input" placeholder="Program description..."/>
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1 mb-5">
                     <Label htmlFor="benefits-input">Benefits (pisahkan dengan tanda '~')</Label>
                     <Textarea value={benefits} onChange={(e) => setBenefits(e.target.value)} id="benefits-input" placeholder="Benefits1 ~ Benefits2 ~ ..."/>
                 </div>

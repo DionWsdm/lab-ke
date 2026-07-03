@@ -11,6 +11,7 @@ import {
   BookOpen, ExternalLink, ClockAlert, CheckCircle2, XCircle,
   AlertTriangle, X, LayoutList,
 } from "lucide-react";
+import CreateProgramDialog from "@/components/create-program-dialog";
 
 type STATUS = "VERIFIED" | "PENDING" | "REJECTED";
 
@@ -376,11 +377,12 @@ export default function AdminTrainingDetailPage() {
 
                         {/* Program Tersedia */}
                         <Card className="border border-gray-200 bg-white shadow-sm">
-                            <CardHeader className="pb-3">
+                            <CardHeader className="flex justify-between pb-3 items-center">
                                 <CardTitle className="flex items-center gap-2 text-base text-gray-900">
                                     <LayoutList className="w-4 h-4" />
                                     Program Tersedia
                                 </CardTitle>
+                                <CreateProgramDialog trainingId={training.id} trainingTitle={training.title}/>
                             </CardHeader>
                             <CardContent className="space-y-2">
                                 {training.programs.map((program) => (
