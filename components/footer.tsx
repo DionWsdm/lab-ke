@@ -41,7 +41,7 @@ function Contact() {
     const contacts = [
         { icon: MapPin, desc: "Teknik Elektro, Institut Teknologi Sepuluh Nopember, Surabaya" },
         { icon: Mail, desc: "energyconversionitscampus@gmail.com" },
-        { icon: Phone, desc: "+62 851-7333-091 (FAUZI)" },
+        { icon: Phone, desc: "+62 851-7333-0913 (FAUZI)" },
     ];
 
     return (
