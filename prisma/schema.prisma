@@ -71,3 +71,9 @@ model Registration {
 
   @@id([email, trainingId])
 }
+
+model Gallery {
+  id Int @id @default(autoincrement())
+  imageUrl String
+  title String @db.VarChar(255)
+}

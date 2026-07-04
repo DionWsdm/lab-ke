@@ -1,0 +1,35 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createPictureSchema } from "@/lib/schemas/gallery.schema";
+import { ZodError } from "zod";
+import { prisma } from "@/lib/prisma";
+import { uploadToCloud } from "@/lib/cloudinary";
+
+
+export async function POST(req: NextRequest)
+{
+    try {
+        const body = await req.json();
+        const parsed = createPictureSchema.parse(body);
+
+        const imageUrl = await uploadToCloud(parsed.image, "gallery");
+
+        const picture = await prisma.gallery.create({
+            data: {
+                imageUrl,
+                title: parsed.title
+            }
+        })
+        
+        return NextResponse.json(picture, { status: 201 });
+    } catch (error) {
+        console.log(error);
+
+        if (error instanceof ZodError)
+            return NextResponse.json(
+                { message: "Validation error", errors: error.flatten().fieldErrors },
+                { status: 422 }
+            );
+        
+        return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    }
+}

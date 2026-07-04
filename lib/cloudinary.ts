@@ -1,4 +1,6 @@
 import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
+import { error } from 'console';
+import { resolve } from 'path';
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -8,11 +10,9 @@ cloudinary.config({
 
 export async function uploadToCloud(file: File, type: string) {
   try {
-    // Konversi File ke buffer
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // Upload ke Cloudinary
     const result = await new Promise((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
@@ -34,6 +34,19 @@ export async function uploadToCloud(file: File, type: string) {
 
   } catch (error) {
     throw error;
+  }
+}
+
+export async function deleteFromCloud(fileUrl: string)
+{
+  try {
+    await cloudinary.uploader
+      .destroy(fileUrl, {
+        resource_type: 'auto',
+        invalidate: true,
+      }).then(result => console.log(result));
+  } catch (error) {
+      throw (error);
   }
 }
 

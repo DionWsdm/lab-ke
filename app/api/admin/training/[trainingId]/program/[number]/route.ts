@@ -64,10 +64,6 @@ export async function DELETE(
 
         const number_trainingId = { number, trainingId };
 
-        await prisma.program.findUniqueOrThrow({
-            where: { number_trainingId }
-        });
-
         await prisma.program.delete({
             where: { number_trainingId }
         });
