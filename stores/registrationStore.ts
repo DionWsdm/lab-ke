@@ -8,7 +8,7 @@ const emptyTraining = {
     startDate: new Date(),
     eventDuration: 0,
     regisStartDate: new Date(),
-    regisDuration: 0,
+    regisEndDate: new Date(),
     detailUrl: "",
     location: "",
     priceFrom: 0,
