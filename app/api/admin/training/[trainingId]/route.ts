@@ -42,3 +42,27 @@ export async function GET(
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ trainingId: string }> }
+) {
+  try {
+    const { trainingId } = await params;
+
+    await prisma.training.delete({
+      where: { id: trainingId }
+    })
+    
+    return new NextResponse(null, { status: 204 });
+    
+  } catch (error) {
+    console.log(error);
+
+    if (error instanceof PrismaClientKnownRequestError)
+      if (error.code === "P2025")
+        return NextResponse.json({ error: "Training not found" }, { status: 404 });
+
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
