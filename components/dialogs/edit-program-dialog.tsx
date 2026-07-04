@@ -1,17 +1,12 @@
 "use client"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import { useState } from "react";
 import { UpdateModuleInput } from "@/lib/schemas/module.schema";
 import { useRouter } from "next/navigation";
-
-function toDateTimeLocal(date: string | Date) {
-    const validDate = new Date(date);
-    validDate.setHours(validDate.getHours() + 7);
-    return validDate.toISOString().slice(0, 16);
-}
+import { toDateTimeLocal } from "@/utils/util";
 
 async function editProgram(trainingId: string, programNumber: number, title: string, price: number, startDate: Date, endDate: Date, groupUrl: string)
 {
@@ -41,10 +36,9 @@ export default function EditProgramDialog( { trainingId, trainingTitle, programN
     const [groupUrl, setGroupUrl] = useState(module.groupUrl || "");
     
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        const router = useRouter();
         e.preventDefault();
         await editProgram(trainingId, programNumber, title, Number(price), new Date(startDate), new Date(endDate), groupUrl);
-        router.push(`/admin/training/${trainingId}`);
+        window.location.reload()
     };
       
     return (

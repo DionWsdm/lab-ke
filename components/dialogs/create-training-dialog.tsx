@@ -1,16 +1,16 @@
 import { useState } from "react";
-import { Button } from "./ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
-import { Textarea } from "./ui/textarea";
+import { Button } from "../ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Textarea } from "../ui/textarea";
 import { useRouter } from "next/navigation";
 
-async function submitTraining(title: string, location: string, regisStartDate: Date, regisDuration: number, description: string, benefits: string)
+async function submitTraining(title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string)
 {
     try {
         const ENDPOINT_API_URL = `/api/admin/training`;
-        const payload = { title, location, regisStartDate, regisDuration, description, benefits };
+        const payload = { title, location, regisStartDate, regisEndDate, description, benefits };
 
         const res = await fetch(ENDPOINT_API_URL, {
             method: 'POST',
@@ -30,16 +30,15 @@ export default function CreateTrainingDialog()
 {
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
-  const [date, setDate] = useState("");
-  const [duration, setDuration] = useState("");
+  const [regisStartDate, setRegisStartDate] = useState("");
+  const [regisEndDate, setRegisEndDate] = useState("");
   const [description, setDescription] = useState("");
   const [benefits, setBenefits] = useState("");
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    const router = useRouter();
+  
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    submitTraining(title, location, new Date(date), Number(duration), description, benefits);
-    router.push(`/admin/training`)
+    await submitTraining(title, location, new Date(regisStartDate), new Date(regisEndDate), description, benefits);
+    window.location.reload();
   };
 
   return (
@@ -68,12 +67,12 @@ export default function CreateTrainingDialog()
                     <Input value={location} onChange={(e) => setLocation(e.target.value)} id="location-input" type="text" placeholder="Surabaya" required/>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <Label htmlFor="date-input">Registration Start Date<span className="text-base-primary">*</span></Label>
-                    <Input value={date} onChange={(e) => setDate(e.target.value)} id="date-input" type="date" required/>
+                    <Label htmlFor="regisStartDate-input">Registration Start Date (WIB)<span className="text-base-primary">*</span></Label>
+                    <Input value={regisStartDate} onChange={(e) => setRegisStartDate(e.target.value)} id="regisStartDate-input" type="datetime-local" required/>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <Label htmlFor="duration-input">Registration Duration (Days) <span className="text-base-primary">*</span></Label>
-                    <Input value={duration} onChange={(e) => setDuration(e.target.value)} id="duration-input" type="number" placeholder="10" required/>
+                    <Label htmlFor="regisEndDate-input">Registration End Date (WIB)<span className="text-base-primary">*</span></Label>
+                    <Input value={regisEndDate} onChange={(e) => setRegisEndDate(e.target.value)} id="regisEndDate-input" type="datetime-local" required/>
                 </div>
                 <div className="flex flex-col gap-1">
                     <Label htmlFor="description-input">Description</Label>

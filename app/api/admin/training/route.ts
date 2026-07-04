@@ -27,7 +27,7 @@ export async function GET() {
         id: t.id,
         title: t.title,
         regisStartDate: t.regisStartDate,
-        regisDuration: t.regisDuration,
+        regisEndDate: t.regisEndDate,
         location: t.location,
         priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
         priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
         title: parsed.title,
         location: parsed.location ? parsed.location : "Online",
         regisStartDate: new Date(parsed.regisStartDate),
-        regisDuration: parsed.regisDuration,
+        regisEndDate: parsed.regisEndDate,
         description: parsed.description,
         benefits: parsed.benefits,
       },
@@ -61,6 +61,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ data: training }, { status: 201 });
   } catch (error) {
+    console.error("[POST /api/training]", error);
+    
     if (error instanceof ZodError) {
       return NextResponse.json(
         { message: "Validation error", errors: error.flatten().fieldErrors },
@@ -68,7 +70,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    console.error("[POST /api/training]", error);
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }

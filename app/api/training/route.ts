@@ -20,7 +20,7 @@ export async function GET() {
         id: t.id,
         title: t.title,
         regisStartDate: t.regisStartDate,
-        regisDuration: t.regisDuration,
+        regisEndDate: t.regisEndDate,
         location: t.location,
         priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
         priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,

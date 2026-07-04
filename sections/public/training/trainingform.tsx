@@ -12,13 +12,14 @@ import { getAvailableTrainings } from "@/app/(main)/training/training.api";
 import type { Training } from "@/interfaces/interface";
 import Image from "next/image";
 
-function getDateString(date: string | Date, type?: string): string {
-    const iso = typeof date === "string" ? date : date.toISOString();
-    const [datePart, timePart] = iso.split("T");
-    const [year, month, day] = datePart.split("-");
-    const [hour, minute] = type === "end" ? ["23", "59"] : timePart.replace("Z", "").split(":");
-    const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-    return `${day} ${months[Number(month) - 1]} ${year}, ${hour}.${minute}`;
+function formatDate(dateStr: string | Date) {
+  return new Date(dateStr).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).replace(" at", ",");
 }
 
 // ── About Section ────────────────────────────────────────────────────────────
@@ -66,9 +67,6 @@ function TrainingItem({ training, isSelected, onClick }: {
     isSelected: boolean;
     onClick: () => void;
 }) {
-    const regisEnd = new Date(training.regisStartDate);
-    regisEnd.setDate(regisEnd.getDate() + training.regisDuration);
-
     if (isSelected)
         return (
             <div
@@ -76,7 +74,7 @@ function TrainingItem({ training, isSelected, onClick }: {
                 onClick={onClick}
             >
                 <p className="text-xs opacity-80">
-                    Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID")} – {regisEnd.toLocaleDateString("id-ID")}
+                    Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID")} – {new Date(training.regisEndDate).toLocaleDateString("id-ID")}
                 </p>
                 <p className="text-sm font-semibold">{training.title}</p>
             </div>
@@ -88,7 +86,7 @@ function TrainingItem({ training, isSelected, onClick }: {
             onClick={onClick}
         >
             <p className="text-base-primary text-xs">
-                Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID")} – {regisEnd.toLocaleDateString("id-ID")}
+                Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID")} – {new Date(training.regisEndDate).toLocaleDateString("id-ID")}
             </p>
             <p className="font-medium text-sm">{training.title}</p>
         </div>
@@ -141,7 +139,7 @@ function Availables({ trainings, selectedTrainingIndex, setSelectedTrainingIndex
 // ── Form ─────────────────────────────────────────────────────────────────────
 
 function Form({ training }: { training: Training }) {
-    const { title, regisStartDate, regisDuration } = training;
+    const { title, regisStartDate, regisEndDate } = training;
     const {
         fullName, setFullName,
         university, setUniversity,
@@ -163,8 +161,6 @@ function Form({ training }: { training: Training }) {
     const router = useRouter();
 
     const regisStartDateFix = new Date(regisStartDate);
-    const regisEndDate = new Date(regisStartDate);
-    regisEndDate.setDate(regisStartDateFix.getDate() + regisDuration);
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -187,7 +183,7 @@ function Form({ training }: { training: Training }) {
                 <div className="flex flex-wrap gap-3 items-center font-medium text-sm">
                     <div className="flex items-center gap-1.5 text-base-primary">
                         <CalendarDays className="w-4 h-4" />
-                        <p>Registration: {getDateString(regisStartDateFix)} – {getDateString(regisEndDate, "end")}</p>
+                        <p>Registration: {formatDate(regisStartDateFix)} – {formatDate(regisEndDate)}</p>
                     </div>
                     <div className="flex items-center gap-1.5 text-[#013880]">
                         <MapPin className="w-4 h-4" />
@@ -310,9 +306,18 @@ export default function TrainingForm() {
     useEffect(() => {
         const loadTrainings = async () => {
             const data = await getAvailableTrainings();
-            setTrainings(data ?? []);
+
+            const filtered = data.filter((training) => {
+                const nowTime = new Date().getTime();
+                const startDate = new Date(training.regisStartDate);
+                const endDate = new Date(training.regisEndDate);
+                return nowTime > startDate.getTime() && nowTime < endDate.getTime();
+            })
+
+            setTrainings(filtered ?? []);
         };
         loadTrainings();
+        console.log(trainings);
     }, []);
 
     if (!trainings.length)

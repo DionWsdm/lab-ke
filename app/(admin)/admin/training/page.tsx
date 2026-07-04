@@ -14,7 +14,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import CreateTrainingDialog from "@/components/create-training-dialog";
+import CreateTrainingDialog from "@/components/dialogs/create-training-dialog";
 
 type Training = {
   id: string;
@@ -23,7 +23,7 @@ type Training = {
   startDate: string;
   eventDuration: number;
   regisStartDate: string;
-  regisDuration: number;
+  regisEndDate: string;
   totalRegistrants: number;
   pendingRegistrants: number;
   location: string,
@@ -170,10 +170,10 @@ export default function Training() {
                     <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
                       <div className="flex items-center gap-1.5 mb-1">
                         <Clock className="w-3.5 h-3.5 text-gray-400" />
-                        <p className="text-xs text-gray-400">Durasi Registrasi</p>
+                        <p className="text-xs text-gray-400">Registrasi Ditutup</p>
                       </div>
                       <p className="text-xs font-semibold text-gray-800">
-                        {training.regisDuration} hari
+                        {formatDate(training.regisEndDate)}
                       </p>
                     </div>
 

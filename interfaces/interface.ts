@@ -70,7 +70,7 @@ export interface Training {
     id: string,
     title: string,
     regisStartDate: Date,
-    regisDuration: number,
+    regisEndDate: Date,
     detailUrl: string,
     location: string,
     priceFrom: number,

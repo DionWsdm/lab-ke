@@ -1,10 +1,11 @@
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Button } from "./ui/button";
+import { Button } from "../ui/button";
+import { useRouter } from "next/navigation";
 
-async function deleteProgram(trainingId: string, programNumber: number)
+async function deleteTraining(trainingId: string)
 {
     try {
-        const ENDPOINT_API_URL = `/api/admin/training/${trainingId}/program/${programNumber}`;
+        const ENDPOINT_API_URL = `/api/admin/training/${trainingId}`;
 
         const res = await fetch(ENDPOINT_API_URL, {
             method: 'DELETE',
@@ -18,12 +19,14 @@ async function deleteProgram(trainingId: string, programNumber: number)
     }
 }
 
-export default function DeleteProgramDialog({ trainingId, trainingTitle, programNumber, programTitle }: { trainingId: string, trainingTitle: string, programNumber: number, programTitle: string })
+export default function DeleteTrainingDialog({ trainingId, trainingTitle }: { trainingId: string, trainingTitle: string })
 {
+    const router = useRouter();
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
-        await deleteProgram(trainingId, programNumber);
-        window.location.reload();
+        deleteTraining(trainingId);
+        router.push(`/admin/training`);
     };
 
     return (
@@ -36,12 +39,12 @@ export default function DeleteProgramDialog({ trainingId, trainingTitle, program
             <DialogContent>
             <form onSubmit={handleSubmit}>
                 <DialogHeader>
-                    <DialogTitle>Delete Program - {trainingTitle}</DialogTitle>
+                    <DialogTitle>Delete Training - {trainingTitle}</DialogTitle>
                     <DialogDescription className="flex flex-col gap-1 mb-2">
-                        Are you sure you want to delete program {programTitle} in {trainingTitle}?
+                        Are you sure you want to delete {trainingTitle}?
                         <div className="flex flex-col gap-1 text-red-600">
                             <p>WARNING:</p>
-                            <p>MENGHAPUS PROGRAM INI AKAN MENGHAPUS SELURUH DATA PESERTA YANG MENGIKUTI PROGRAM INI DAN AKSI TIDAK DAPAT DIBATALKAN SETELAHNYA!</p>
+                            <p>MENGHAPUS TRAINING INI AKAN MENGHAPUS SELURUH DATA PESERTA YANG MENGIKUTI TRAINING INI DAN AKSI TIDAK DAPAT DIBATALKAN SETELAHNYA!</p>
                         </div>
                     </DialogDescription>
                 </DialogHeader>

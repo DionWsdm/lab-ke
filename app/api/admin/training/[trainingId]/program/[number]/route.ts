@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 import { updateModuleSchema } from "@/lib/schemas/module.schema";
 import { ZodError } from "zod";
+import { deleteFromCloud } from "@/lib/cloudinary";
 
 export async function PATCH(
   req: NextRequest,
@@ -64,8 +65,21 @@ export async function DELETE(
 
         const number_trainingId = { number, trainingId };
 
-        await prisma.program.delete({
-            where: { number_trainingId }
+        const program = await prisma.program.delete({
+            where: { number_trainingId },
+            include: {
+                registrations: {
+                    select: {
+                        ktmUrl: true,
+                        paymentProofUrl: true,
+                    }
+                }
+            }
+        });
+
+        program.registrations.forEach(async (registration) => {
+            await deleteFromCloud(registration.ktmUrl);
+            await deleteFromCloud(registration.paymentProofUrl);
         });
 
         return new NextResponse(null, { status: 204 })

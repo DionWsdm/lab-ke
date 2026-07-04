@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import {
   FlaskConical, CalendarDays, Clock, MapPin, Users,
   ChevronLeft, Loader2, Phone, GraduationCap, Building2,
-  BookOpen, ExternalLink, ClockAlert, CheckCircle2, XCircle,
+  BookOpen, ExternalLink, CheckCircle2, XCircle,
   AlertTriangle, X, LayoutList,
 } from "lucide-react";
-import CreateProgramDialog from "@/components/create-program-dialog";
-import EditProgramDialog from "@/components/edit-program-dialog";
-import DeleteProgramDialog from "@/components/delete-program-dialog";
+import CreateProgramDialog from "@/components/dialogs/create-program-dialog";
+import EditProgramDialog from "@/components/dialogs/edit-program-dialog";
+import DeleteProgramDialog from "@/components/dialogs/delete-program-dialog";
+import EditTrainingDialog from "@/components/dialogs/edit-training-dialog";
+import DeleteTrainingDialog from "@/components/dialogs/delete-training-dialog";
 
 type STATUS = "VERIFIED" | "PENDING" | "REJECTED";
 
@@ -47,7 +48,7 @@ type Training = {
   priceFrom: number;
   priceTo: number;
   regisStartDate: string;
-  regisDuration: number;
+  regisEndDate: string;
   location: string;
   createdAt: string;
   updatedAt: string;
@@ -60,7 +61,9 @@ function formatDate(dateStr: string) {
     day: "numeric",
     month: "long",
     year: "numeric",
-  });
+    hour: "2-digit",
+    minute: "2-digit",
+  }).replace("pukul", ",");
 }
 
 function formatPrice(price: number) {
@@ -335,20 +338,26 @@ export default function AdminTrainingDetailPage() {
                 </button>
 
                 {/* Header */}
-                <div className="flex items-start gap-3 sm:gap-4 mb-6 sm:mb-8">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#8B1A1A]/10 flex items-center justify-center shrink-0">
-                        <FlaskConical className="w-5 h-5 sm:w-6 sm:h-6 text-[#8B1A1A]" />
-                    </div>
-                    <div>
-                        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 leading-snug">
-                            {training.title}
-                        </h1>
-                        <p className="text-[#C0392B] font-semibold mt-1 text-sm sm:text-base">
-                            {training.priceFrom === training.priceTo
-                                ? formatPrice(training.priceFrom)
-                                : `${formatPrice(training.priceFrom)} – ${formatPrice(training.priceTo)}`}
-                        </p>
-                    </div>
+                <div className="flex justify-between">
+                  <div className="flex items-start gap-3 sm:gap-4 mb-6 sm:mb-8">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#8B1A1A]/10 flex items-center justify-center shrink-0">
+                          <FlaskConical className="w-5 h-5 sm:w-6 sm:h-6 text-[#8B1A1A]" />
+                      </div>
+                      <div>
+                          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 leading-snug">
+                              {training.title}
+                          </h1>
+                          <p className="text-[#C0392B] font-semibold mt-1 text-sm sm:text-base">
+                              {training.priceFrom === training.priceTo
+                                  ? formatPrice(training.priceFrom)
+                                  : `${formatPrice(training.priceFrom)} – ${formatPrice(training.priceTo)}`}
+                          </p>
+                      </div>
+                  </div>
+                  <div className="flex flex-col">
+                    <EditTrainingDialog trainingId={trainingId} trainingTitle={training.title} trainingInput={training}/>
+                    <DeleteTrainingDialog trainingId={trainingId} trainingTitle={training.title}/>
+                  </div>
                 </div>
 
                 {/* Grid — mobile stack, desktop 3 col */}
@@ -363,7 +372,7 @@ export default function AdminTrainingDetailPage() {
                             <CardContent className="space-y-3">
                                 {[
                                     { icon: CalendarDays, label: "Registrasi Dibuka", value: formatDate(training.regisStartDate) },
-                                    { icon: Clock, label: "Durasi Registrasi", value: `${training.regisDuration} hari` },
+                                    { icon: Clock, label: "Registrasi Ditutup", value: formatDate(training.regisEndDate) },
                                     { icon: MapPin, label: "Lokasi", value: training.location },
                                 ].map(({ icon: Icon, label, value }) => (
                                     <div key={label} className="bg-gray-50 rounded-lg p-3 border border-gray-100">

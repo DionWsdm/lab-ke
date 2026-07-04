@@ -34,7 +34,7 @@ model Training {
 
   title String
   regisStartDate DateTime
-  regisDuration Int @db.SmallInt
+  regisEndDate DateTime?
   location String @default("Online")
   description String?
   benefits String?

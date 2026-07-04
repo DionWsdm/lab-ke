@@ -2,6 +2,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PrismaClientKnownRequestError } from "@/app/generated/prisma/internal/prismaNamespace";
+import { deleteFromCloud } from "@/lib/cloudinary";
+import { updateTrainingSchema } from "@/lib/schemas/training.schema";
+import { ZodError } from "zod";
 
 export async function GET(
   _req: NextRequest,
@@ -43,6 +46,40 @@ export async function GET(
   }
 }
 
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ trainingId: string }>}
+) {
+  try {
+    const { trainingId } = await params;
+    const body = await req.json();
+    const parsed = updateTrainingSchema.parse(body);
+
+    await prisma.training.update({
+      where: { id: trainingId },
+      data: parsed
+    })
+
+    return new NextResponse(null, { status: 204 });
+
+  } catch (error) {
+    console.log(error);
+
+    if (error instanceof ZodError) {
+      return NextResponse.json(
+        { message: "Validation error", errors: error.flatten().fieldErrors },
+        { status: 422 }
+      );
+    }
+
+    if (error instanceof PrismaClientKnownRequestError)
+      if (error.code === "P2025")
+        return NextResponse.json({ error: "Training not found" }, { status: 404 });
+
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
+
 export async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ trainingId: string }> }
@@ -50,12 +87,25 @@ export async function DELETE(
   try {
     const { trainingId } = await params;
 
-    await prisma.training.delete({
-      where: { id: trainingId }
+    const training = await prisma.training.delete({
+      where: { id: trainingId },
+      include: {
+        regisration: {
+          select: {
+            ktmUrl: true,
+            paymentProofUrl: true,
+          }
+        }
+      }
+    });
+
+    training.regisration.forEach(async (registration) => {
+      await deleteFromCloud(registration.ktmUrl);
+      await deleteFromCloud(registration.paymentProofUrl);
     })
     
     return new NextResponse(null, { status: 204 });
-    
+
   } catch (error) {
     console.log(error);
 

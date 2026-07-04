@@ -51,3 +51,9 @@ export const currencyFormatter = new Intl.NumberFormat('id-ID', {
   style: 'currency',
   currency: 'IDR'
 });
+
+export function toDateTimeLocal(date: string | Date) {
+    const validDate = new Date(date);
+    validDate.setHours(validDate.getHours() + 7);
+    return validDate.toISOString().slice(0, 16);
+}
