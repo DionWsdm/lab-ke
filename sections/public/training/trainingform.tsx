@@ -322,15 +322,15 @@ export default function TrainingForm() {
         console.log(trainings);
     }, []);
 
-    if (!trainings.length)
+    console.log("loading: "+loading);
+
+    if (!trainings.length && !loading)
         return (
             <div className="flex flex-col gap-5 w-full max-w-7xl">
                 <p className="text-h4 text-xl sm:text-2xl font-bold">Training Registration</p>
                 <p className="text-sm sm:text-base">Currently, there are no trainings available for registration.</p>
             </div>
         );
-
-    console.log("loading: "+loading);
 
     return (
         <div className="flex flex-col gap-5 w-full max-w-7xl">
