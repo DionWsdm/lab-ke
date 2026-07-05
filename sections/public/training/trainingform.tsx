@@ -4,7 +4,7 @@ import { useRef, useState, useEffect } from "react";
 import { useRegistrationStore } from "@/stores/registrationStore";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Upload, MapPin, CalendarDays, BadgeCheck, FileUser, ChevronDown, ChevronUp } from "lucide-react";
+import { Upload, MapPin, CalendarDays, BadgeCheck, FileUser, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -302,6 +302,7 @@ function Form({ training }: { training: Training }) {
 export default function TrainingForm() {
     const [trainings, setTrainings] = useState<Training[]>([]);
     const [selectedTrainingIndex, setSelectedTrainingIndex] = useState(0);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const loadTrainings = async () => {
@@ -315,6 +316,7 @@ export default function TrainingForm() {
             })
 
             setTrainings(filtered ?? []);
+            setLoading(false);
         };
         loadTrainings();
         console.log(trainings);
@@ -328,19 +330,29 @@ export default function TrainingForm() {
             </div>
         );
 
+    console.log("loading: "+loading);
+
     return (
         <div className="flex flex-col gap-5 w-full max-w-7xl">
             <p className="text-h4 text-xl sm:text-2xl font-bold">Training Registration</p>
-
-            {/* Mobile/Tablet: stack vertikal. Desktop: side by side */}
-            <div className="flex flex-col lg:flex-row gap-5 w-full items-start">
-                <Availables
-                    trainings={trainings}
-                    selectedTrainingIndex={selectedTrainingIndex}
-                    setSelectedTrainingIndex={setSelectedTrainingIndex}
-                />
-                <Form key={trainings[selectedTrainingIndex].id} training={trainings[selectedTrainingIndex]} />
-            </div>
+            {loading ?
+                (
+                    <div className="flex items-center justify-center py-24 text-gray-400 gap-2">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span className="text-sm">Memuat data...</span>
+                    </div>
+                ) : (
+                <div className="flex flex-col lg:flex-row gap-5 w-full items-start">
+                    <Availables
+                        trainings={trainings}
+                        selectedTrainingIndex={selectedTrainingIndex}
+                        setSelectedTrainingIndex={setSelectedTrainingIndex}
+                    />
+                    <Form key={trainings[selectedTrainingIndex].id} training={trainings[selectedTrainingIndex]} />
+                </div>
+        
+                )
+            }
         </div>
     );
 }
