@@ -4,6 +4,19 @@ import { ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
 import { uploadToCloud } from "@/lib/cloudinary";
 
+export async function GET()
+{
+    try {
+        const pictures = await prisma.gallery.findMany();
+
+        return NextResponse.json(pictures, { status: 200 });
+    } catch (error) {
+        console.log(error);
+
+        return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    }
+}
+
 
 export async function POST(req: NextRequest)
 {
