@@ -40,6 +40,7 @@ type Registrant = {
   createdAt: string;
   programNumber: number;
   program: Program;
+  price: number;
 };
 
 type Training = {
@@ -220,7 +221,7 @@ function RegistrantCard({ registrant, trainingId, onStatusChange }: {
               </div>
             </div>
             <p className="text-xs font-semibold text-[#8B1A1A]">
-              {formatPrice(registrant.program.price)}
+              {formatPrice(registrant.price)}
             </p>
           </div>
 

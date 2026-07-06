@@ -2,7 +2,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
-import { useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { FileText, Upload } from "lucide-react";
 
 export default function CreateGalleryDialog()
@@ -14,23 +14,51 @@ export default function CreateGalleryDialog()
     const [isDragging, setIsDragging] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
+    const submitImage = async () => {
+        try {
+            const ENDPOINT_API_URL = `/api/admin/gallery`;
+
+            if (!image) {
+                alert("image are required!");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("title", title);
+            formData.append("image", image);
+
+            const res = await fetch(ENDPOINT_API_URL, {
+                method: 'POST',
+                body: formData,
+                credentials: 'include',
+            })
+
+            return res;
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    }
+
     const handleFileChange = (file: File | null) => {
         if (!file) return;
-        const allowed = ["image/png", "image/jpeg", "application/pdf"];
+        const allowed = ["image/png", "image/jpeg"];
         if (!allowed.includes(file.type)) {
-            alert("Only PNG, JPG, or PDF files are allowed (max 2MB).");
+            alert("Only PNG, JPG files are allowed (max 5MB).");
             return;
         }
-        if (file.size > 2 * 1024 * 1024) {
-            alert("File size exceeds 2MB.");
+        if (file.size > 5 * 1024 * 1024) {
+            alert("File size exceeds 5MB.");
             return;
         }
         setImage(file);
         setFileName(file.name);
     };
 
-    const handleSubmit = async () => {
-
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        await submitImage();
+        window.location.reload();
     }
 
     return (
@@ -66,7 +94,7 @@ export default function CreateGalleryDialog()
                                     setIsDragging(false);
                                     handleFileChange(e.dataTransfer.files[0] ?? null);
                                 }}
-                                className={`border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors min-h-[120px] ${
+                                className={`border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors min-h-30 ${
                                     isDragging
                                         ? "border-[#C0392B] bg-red-50"
                                         : "border-gray-200 hover:border-gray-300 bg-gray-50"
@@ -85,7 +113,7 @@ export default function CreateGalleryDialog()
                                         <p className="text-xs text-gray-500 text-center">
                                             Click to upload or drag and drop
                                             <br />
-                                            <span className="text-gray-400">PNG, JPG or PDF (MAX. 2MB)</span>
+                                            <span className="text-gray-400">PNG, JPG or PDF (MAX. 5MB)</span>
                                         </p>
                                     </>
                                 )}
@@ -99,6 +127,7 @@ export default function CreateGalleryDialog()
                             className="hidden"
                             id="image-input"
                             onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
+                            required
                         />
                     </div>
                     <DialogFooter className="mt-6">

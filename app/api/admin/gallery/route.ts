@@ -21,8 +21,14 @@ export async function GET()
 export async function POST(req: NextRequest)
 {
     try {
-        const body = await req.json();
-        const parsed = createPictureSchema.parse(body);
+         const formData = await req.formData();
+
+        const galleryImageData = { 
+            title: formData.get("title"), 
+            image: formData.get("image"),
+        }
+
+        const parsed = createPictureSchema.parse(galleryImageData);
 
         const imageUrl = await uploadToCloud(parsed.image, "gallery");
 

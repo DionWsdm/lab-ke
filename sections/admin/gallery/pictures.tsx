@@ -49,8 +49,8 @@ export default function Pictures()
             {loading ? 
                 <Loading /> :
                 <div className="flex flex-wrap w-full">
-                    {pictures.map((picture) => 
-                        <Image src={picture.imageUrl} alt={picture.title} className="h-100 rounded-lg"/>
+                    {pictures.map((picture, index) => 
+                        <Image src={picture.imageUrl} alt={picture.title} width={1000} height={1000} className="h-100 rounded-lg object-cover" key={index}/>
                     )}
                 </div>
             }   

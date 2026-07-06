@@ -65,6 +65,7 @@ model Registration {
   isVerified STATUS @default(PENDING)
   createdAt DateTime @default(now())
   programNumber Int
+  price Int
   
   program Program @relation(fields: [programNumber, trainingId], references: [number, trainingId], onDelete: Cascade)
   training Training @relation(fields: [trainingId], references: [id], onDelete: Cascade)

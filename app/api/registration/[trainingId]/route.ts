@@ -32,7 +32,7 @@ export async function POST(
       where: { id: trainingId },
     });
 
-    await prisma.program.findUniqueOrThrow({
+    const program = await prisma.program.findUniqueOrThrow({
       where: {
         number_trainingId: {
           number: parsed.programNumber,
@@ -58,7 +58,8 @@ export async function POST(
           major: parsed.major,
           ktmUrl,
           paymentProofUrl,
-          programNumber: parsed.programNumber
+          programNumber: parsed.programNumber,
+          price: program.price
         },
       }),
     ]);
