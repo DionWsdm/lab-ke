@@ -6,6 +6,7 @@ import {
     Calendar,
     Newspaper,
     Users,
+    GalleryHorizontal,
 } from "lucide-react";
 
 export const publicPages = ["home", "who are we", "activity", "calculator", "training"] as const;
@@ -17,6 +18,10 @@ export const adminPages = [
         icon: LayoutDashboard, 
         title: "dashboard"
     }, 
+    {
+        icon: GalleryHorizontal,
+        title: "gallery",
+    },
     {
         icon: UserPen, 
         title: "training"
@@ -98,4 +103,11 @@ export interface TrainingSpecific {
     location: string,
     priceFrom: number,
     priceTo: number
+}
+
+export interface GalleryImage {
+    id: number,
+    imageUrl: string,
+    title: string,
+
 }

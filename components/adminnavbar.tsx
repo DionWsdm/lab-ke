@@ -74,7 +74,7 @@ function AuthenticatedAdminNavbar({ adminPageStateProps }: { adminPageStateProps
                 flex flex-col gap-10 pt-6 items-center
                 transition-transform duration-300 ease-in-out
                 w-64 sm:w-72
-                lg:relative lg:translate-x-0 lg:w-3xs lg:min-h-screen lg:shrink-0
+                lg:sticky lg:translate-x-0 lg:w-3xs lg:min-h-screen lg:shrink-0
                 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
                 lg:flex
             `}>

@@ -71,7 +71,7 @@ export default function FunFact()
             </div>
             <div className="flex flex-row gap-10">
                 {
-                    funfacts.map((funfact, index) => <FlipCard category={funfact.category} title={funfact.title} content={funfact.content} key={index}/>)
+                  funfacts.map((funfact, index) => <FlipCard category={funfact.category} title={funfact.title} content={funfact.content} key={index}/>)
                 }
             </div>
         </div>

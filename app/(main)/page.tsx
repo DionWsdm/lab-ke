@@ -8,14 +8,14 @@ import Vision from "@/sections/public/home/vision";
 
 export default function Home() {
   return (
-    // <div className="flex flex-col gap-20 font-sans dark:bg-black">
-    //   {/* <Hero />
-    //   <Vision />
-    //   <Area />
-    //   <Gallery />
-    //   <FunFact /> */}
+    <div className="flex flex-col gap-20 font-sans dark:bg-black">
+      <Hero />
+      <Vision />
+      <Area />
+      <Gallery />
+      <FunFact />
       
-    // </div>
-    <UnderMaintenance />
+    </div>
+    // <UnderMaintenance />
   );
 }

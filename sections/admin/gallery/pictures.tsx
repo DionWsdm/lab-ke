@@ -1,41 +1,37 @@
-"use client";
-import { Loading } from "@/components/ui/loading";
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import CreateGalleryDialog from "@/components/dialogs/create-gallery-dialog";
+import { serverFetch } from "@/lib/utils";
+import { GalleryImage } from "@/interfaces/interface";
+import { Button } from "@/components/ui/button";
 
-type Picture = {
-    id: number,
-    imageUrl: string,
-    title: string,
+function ImageCard({ src, title } : { src: string, title: string })
+{
+    return (
+        <div className="relative">
+            <Image 
+                src={src} 
+                alt={title} 
+                width={1000} 
+                height={1000} 
+                className="absolute h-40 max-w-xs md:h-70 md:max-w-2xl lg:h-100 lg:max-w-4xl xl:max-w-7xl rounded-lg object-cover"
+            />
+            <div className="relative">
+                <div className="flex items-center gap-4">
+                    <p className="text-h4 text-base-primary">{title}</p>
+                    <Button className="bg-green-700 hover:bg-green-800">Edit</Button>
+                    <Button>Delete</Button>
+                </div>
+            </div>
+        </div>
+    );
 }
 
-export default function Pictures()
+
+export default async function Pictures()
 {
-    const [pictures, setPictures] = useState<Picture[]>([]);
-    const [loading, setLoading] = useState(true);
+    const pictures: GalleryImage[] = await serverFetch("/api/gallery");
 
-    const fetchPictures = async () => 
-    {
-        try {
-            const res = await fetch("/api/admin/gallery", {
-                credentials: "include",
-                });
-
-            const data = await res.json();
-            setPictures(data);
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    }
-
-    useEffect(() => {
-        fetchPictures();
-    }, []);
-
-    if (!pictures.length && !loading)
+    if (!pictures.length)
         return (
             <div className="flex flex-col gap-5">
                 <CreateGalleryDialog />
@@ -46,14 +42,11 @@ export default function Pictures()
     return (
         <div className="flex flex-col gap-5 w-7xl">
             <CreateGalleryDialog />
-            {loading ? 
-                <Loading /> :
-                <div className="flex flex-wrap w-full">
-                    {pictures.map((picture, index) => 
-                        <Image src={picture.imageUrl} alt={picture.title} width={1000} height={1000} className="h-100 rounded-lg object-cover" key={index}/>
-                    )}
-                </div>
-            }   
+            <div className="flex flex-wrap w-full">
+                {pictures.map((picture, index) => 
+                    <ImageCard src={picture.imageUrl} title={picture.title} key={index} />
+                )}
+            </div>
         </div>
     );
 }

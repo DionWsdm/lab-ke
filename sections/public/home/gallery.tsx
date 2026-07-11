@@ -1,17 +1,20 @@
+import { serverFetch } from "@/lib/utils";
 import Image from "next/image";
+import { GalleryImage } from "@/interfaces/interface";
 
-export default function Gallery()
+export default async function Gallery()
 {
-    const images = ["gallery1.png", "gallery2.png", "gallery3.png", "gallery4.png"];
+    const galleryImages: GalleryImage[] = await serverFetch("/api/gallery");
 
     const GalleryImages = () => {
-        const upperImages = [];
-        for (let ii = 0; ii < images.length; ii++)
+        const imagesElement = [];
+        for (let ii = 0; ii < galleryImages.length; ii++)
         {
-            const image = <Image src={"/"+images[ii]} alt={images[ii]} width={700} height={50} key={ii} className="h-70 w-auto object-cover"/>
-            upperImages.push(image);
+            const galleryImage = galleryImages[ii];
+            const image = <Image src={galleryImage.imageUrl} alt={galleryImage.title} width={700} height={50} key={ii} className="h-70 w-auto object-cover"/>
+            imagesElement.push(image);
         }
-        return upperImages;
+        return imagesElement;
     }
 
     return (
