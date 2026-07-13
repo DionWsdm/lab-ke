@@ -126,6 +126,20 @@ export interface TrainingSpecific {
   regisration: Registrant[];
 };
 
+export interface TrainingStore {
+    id: string,
+    title: string,
+    regisStartDate: Date,
+    regisEndDate: Date,
+    detailUrl: string,
+    location: string,
+    priceFrom: number,
+    priceTo: number,
+    description?: string,
+    benefits?: string,
+    programs: Program[],
+}
+
 export interface GalleryImage {
     id: number,
     imageUrl: string,

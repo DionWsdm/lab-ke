@@ -1,4 +1,4 @@
-import { Training } from "@/interfaces/interface";
+import { Training, TrainingStore } from "@/interfaces/interface";
 
 export async function getTraining(trainingId: string)
 {
@@ -35,7 +35,7 @@ export async function getAvailableTrainings()
         }
 
         const json = await res.json();
-        const data = json as Training[];
+        const data = json as TrainingStore[];
 
         return data;
 

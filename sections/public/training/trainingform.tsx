@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { getAvailableTrainings } from "@/app/(main)/training/training.api";
-import type { Training } from "@/interfaces/interface";
+import type { Training, TrainingStore } from "@/interfaces/interface";
 import Image from "next/image";
 
 function formatDate(dateStr: string | Date) {
@@ -63,7 +63,7 @@ export function About() {
 // ── Training Item ────────────────────────────────────────────────────────────
 
 function TrainingItem({ training, isSelected, onClick }: {
-    training: Training;
+    training: TrainingStore;
     isSelected: boolean;
     onClick: () => void;
 }) {
@@ -96,7 +96,7 @@ function TrainingItem({ training, isSelected, onClick }: {
 // ── Availables (sidebar) ─────────────────────────────────────────────────────
 
 function Availables({ trainings, selectedTrainingIndex, setSelectedTrainingIndex }: {
-    trainings: Training[];
+    trainings: TrainingStore[];
     selectedTrainingIndex: number;
     setSelectedTrainingIndex: (index: number) => void;
 }) {
@@ -138,7 +138,7 @@ function Availables({ trainings, selectedTrainingIndex, setSelectedTrainingIndex
 
 // ── Form ─────────────────────────────────────────────────────────────────────
 
-function Form({ training }: { training: Training }) {
+function Form({ training }: { training: TrainingStore }) {
     const { title, regisStartDate, regisEndDate } = training;
     const {
         fullName, setFullName,
@@ -300,7 +300,7 @@ function Form({ training }: { training: Training }) {
 // ── Main Export ───────────────────────────────────────────────────────────────
 
 export default function TrainingForm() {
-    const [trainings, setTrainings] = useState<Training[]>([]);
+    const [trainings, setTrainings] = useState<TrainingStore[]>([]);
     const [selectedTrainingIndex, setSelectedTrainingIndex] = useState(0);
     const [loading, setLoading] = useState(true);
 
@@ -320,7 +320,7 @@ export default function TrainingForm() {
         };
         loadTrainings();
     }, []);
-    
+
     if (!trainings.length && !loading)
         return (
             <div className="flex flex-col gap-5 w-full max-w-7xl">

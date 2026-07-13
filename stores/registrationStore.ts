@@ -1,4 +1,4 @@
-import { Training, Program } from "@/interfaces/interface";
+import { Training, Program, TrainingStore } from "@/interfaces/interface";
 import { number } from "zod";
 import { create } from "zustand";
 
@@ -33,7 +33,7 @@ interface RegistrationStore {
     email: string;
     phoneNumber: string,
 
-    training: Training;
+    training: TrainingStore;
 
     ktm: File | null;
     paymentProof: File | null;
@@ -45,7 +45,7 @@ interface RegistrationStore {
     setFaculty: (value: string) => void;
     setMajor: (value: string) => void;
     setPhoneNumber: (value: string) => void;
-    setTraining: (value: Training) => void;
+    setTraining: (value: TrainingStore) => void;
     setEmail: (value: string) => void;
 
     setKtm: (file: File | null) => void;
