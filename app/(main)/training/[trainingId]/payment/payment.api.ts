@@ -10,8 +10,7 @@ export async function submitRegistration(trainingId: string, formData: FormData)
             body: formData,
             credentials: 'include',
         })
-
-        console.log(res);
+        
         return res;
 
     } catch (error) {

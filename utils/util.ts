@@ -30,9 +30,6 @@ export function getDateString(date: Date): string {
     //     })
     // );
     const d = new Date(date)
-    console.log("INPUT:", date);
-    console.log("ISO:", d.toISOString());
-    console.log("LOCAL:", d.toString());
     const result = d.toLocaleString("id-ID", {
             day: "2-digit",
             month: "short",
@@ -43,7 +40,6 @@ export function getDateString(date: Date): string {
             hour12: false,
         });
 
-    console.log("result: "+result)
     return result;
 }
 
@@ -52,8 +48,36 @@ export const currencyFormatter = new Intl.NumberFormat('id-ID', {
   currency: 'IDR'
 });
 
-export function toDateTimeLocal(date: string | Date) {
-    const validDate = new Date(date);
-    validDate.setHours(validDate.getHours() + 7);
-    return validDate.toISOString().slice(0, 16);
+export function toDateTimeLocal(date: string | Date | null | undefined): string {
+    console.log("date: "+date);
+
+    if (!date) 
+        return ""; 
+
+    const d = new Date(date);
+
+    if (isNaN(d.getTime())) 
+        return "";
+    
+    d.setHours(d.getHours() + 7);
+
+    return d.toISOString().slice(0, 16); 
+}
+
+export function formatDate(dateStr: string | Date) {
+  return new Date(dateStr).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).replace("pukul", ",");
+}
+
+export function formatPrice(price: number) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+  }).format(price);
 }

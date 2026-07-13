@@ -14,9 +14,6 @@ export async function getTraining(trainingId: string)
         const json = await res.json();
         const data = json as Training;
 
-        console.log("json: "+json)
-        console.log(data)
-
         return data;
 
     } catch (error) {
@@ -39,9 +36,6 @@ export async function getAvailableTrainings()
 
         const json = await res.json();
         const data = json as Training[];
-
-        console.log("json: "+json)
-        console.log(data)
 
         return data;
 

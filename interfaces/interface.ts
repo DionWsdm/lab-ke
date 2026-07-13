@@ -71,20 +71,6 @@ export interface Achievement {
     year: number,
 }
 
-export interface Training {
-    id: string,
-    title: string,
-    regisStartDate: Date,
-    regisEndDate: Date,
-    detailUrl: string,
-    location: string,
-    priceFrom: number,
-    priceTo: number,
-    description?: string,
-    benefits?: string,
-    programs: Program[],
-}
-
 export interface Program {
     number: number,
     title: string,
@@ -94,16 +80,51 @@ export interface Program {
     groupUrl: string,
 }
 
-export interface TrainingSpecific {
+export type REGISTRATION_STATUS = "VERIFIED" | "PENDING" | "REJECTED";
+
+export interface Registrant {
+  email: string;
+  phoneNumber: string;
+  fullName: string,
+  faculty: string;
+  major: string;
+  university: string;
+  ktmUrl: string;
+  paymentProofUrl: string;
+  isVerified: REGISTRATION_STATUS;
+  createdAt: Date;
+  programNumber: number;
+  program: Program;
+  price: number;
+};
+
+export interface Training {
     id: string,
     title: string,
     regisStartDate: Date,
-    regisDuration: number,
-    detailUrl: string,
+    regisEndDate: Date,
     location: string,
     priceFrom: number,
-    priceTo: number
+    priceTo: number,
+    totalRegistrants: number;
+    pendingRegistrants: number;
+    description?: string;
+    benefits?: string;
 }
+
+export interface TrainingSpecific {
+  id: string;
+  title: string;
+  priceFrom: number;
+  priceTo: number;
+  regisStartDate: Date;
+  regisEndDate: Date;
+  location: string;
+  createdAt: Date;
+  updatedAt: Date;
+  programs: Program[];
+  regisration: Registrant[];
+};
 
 export interface GalleryImage {
     id: number,

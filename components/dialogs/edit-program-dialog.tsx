@@ -1,11 +1,9 @@
-"use client"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { useState } from "react";
 import { UpdateModuleInput } from "@/lib/schemas/module.schema";
-import { useRouter } from "next/navigation";
 import { toDateTimeLocal } from "@/utils/util";
 
 async function editProgram(trainingId: string, programNumber: number, title: string, price: number, startDate: Date, endDate: Date, groupUrl: string)
@@ -29,10 +27,12 @@ async function editProgram(trainingId: string, programNumber: number, title: str
 
 export default function EditProgramDialog( { trainingId, trainingTitle, programNumber, module } : { trainingId: string, trainingTitle: string, programNumber: number, module: UpdateModuleInput }) 
 {
+    console.log("startDate: "+module.startDate);
+    console.log("endDate: "+module.endDate);
     const [title, setTitle] = useState(module.title || "");
     const [price, setPrice] = useState(""+module.price);
-    const [startDate, setStartDate] = useState(toDateTimeLocal(module.startDate!));
-    const [endDate, setEndDate] = useState(toDateTimeLocal(module.endDate!));
+    const [startDate, setStartDate] = useState(toDateTimeLocal(module.startDate));
+    const [endDate, setEndDate] = useState(toDateTimeLocal(module.endDate));
     const [groupUrl, setGroupUrl] = useState(module.groupUrl || "");
     
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

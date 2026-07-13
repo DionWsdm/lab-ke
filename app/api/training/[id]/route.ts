@@ -23,9 +23,7 @@ export async function GET(
     }
 
     const allPrices = training.programs.map((p) => p.price);
-    
-    console.log(training.programs[0].startDate);
-    console.log(training.programs[0].startDate.toISOString());
+
     return NextResponse.json({
       ...training,
       priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,

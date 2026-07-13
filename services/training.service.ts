@@ -2,5 +2,77 @@ import { prisma } from "@/lib/prisma";
 
 export async function getTrainings()
 {
-    return await prisma.training.findMany();
+    const trainings = await prisma.training.findMany({
+      include: {
+        programs: true,
+        _count: { select: { regisration: true } },
+        regisration: {
+          where: { isVerified: "PENDING" },
+          select: { email: true },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    
+    const result = trainings.map((t) => {
+      const allPrices = [
+        ...t.programs.map((m) => m.price),
+      ];
+
+      return {
+        id: t.id,
+        title: t.title,
+        regisStartDate: t.regisStartDate,
+        regisEndDate: t.regisEndDate,
+        location: t.location,
+        priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
+        priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
+        totalRegistrants: t._count.regisration,
+        pendingRegistrants: t.regisration.length,
+      };
+    });
+    
+    return result;
+}
+
+export async function getTrainingById(id: string)
+{
+    const training = await prisma.training.findUniqueOrThrow({
+      where: { id },
+      include: {
+        programs: { orderBy: { number: "asc" } },
+      },
+    });
+    
+    const allPrices = training.programs.map((p) => p.price);
+
+    return {
+      ...training,
+      priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
+      priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
+    };
+}
+
+export async function GetTrainingByIdAdmin(id: string)
+{
+    const training = await prisma.training.findUniqueOrThrow({
+      where: { id },
+      include: {
+        programs: { orderBy: { number: "asc" } },
+        regisration: {
+          orderBy: { createdAt: "desc" },
+          include: {
+            program: true
+          }
+        },
+      },
+    });
+
+    const allPrices = [...training.programs.map((m) => m.price)];
+
+    return {
+      ...training,
+      priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
+      priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
+    };
 }

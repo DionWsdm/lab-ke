@@ -319,11 +319,8 @@ export default function TrainingForm() {
             setLoading(false);
         };
         loadTrainings();
-        console.log(trainings);
     }, []);
-
-    console.log("loading: "+loading);
-
+    
     if (!trainings.length && !loading)
         return (
             <div className="flex flex-col gap-5 w-full max-w-7xl">

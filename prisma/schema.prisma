@@ -34,7 +34,7 @@ model Training {
 
   title String
   regisStartDate DateTime
-  regisEndDate DateTime?
+  regisEndDate DateTime
   location String @default("Online")
   description String?
   benefits String?
