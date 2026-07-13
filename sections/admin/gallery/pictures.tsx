@@ -1,8 +1,8 @@
 import Image from "next/image";
 import CreateGalleryDialog from "@/components/dialogs/create-gallery-dialog";
-import { serverFetch } from "@/lib/utils";
 import { GalleryImage } from "@/interfaces/interface";
 import { Button } from "@/components/ui/button";
+import { getGalleryImages } from "@/services/gallery.service";
 
 function ImageCard({ src, title } : { src: string, title: string })
 {
@@ -29,7 +29,7 @@ function ImageCard({ src, title } : { src: string, title: string })
 
 export default async function Pictures()
 {
-    const pictures: GalleryImage[] = await serverFetch("/api/gallery");
+    const pictures: GalleryImage[] = await getGalleryImages();
 
     if (!pictures.length)
         return (

@@ -1,10 +1,10 @@
-import { serverFetch } from "@/lib/utils";
 import Image from "next/image";
 import { GalleryImage } from "@/interfaces/interface";
+import { getGalleryImages } from "@/services/gallery.service";
 
 export default async function Gallery()
 {
-    const galleryImages: GalleryImage[] = await serverFetch("/api/gallery");
+    const galleryImages: GalleryImage[] = await getGalleryImages();
 
     const GalleryImages = () => {
         const imagesElement = [];
