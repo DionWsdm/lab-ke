@@ -1,4 +1,3 @@
-// app/(admin)/admin/layout.tsx
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import AdminNavbar from "@/components/adminnavbar";

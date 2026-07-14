@@ -1,4 +1,3 @@
-// app/(main)/training/page.tsx
 import About from "@/sections/public/training/about";
 import TrainingForm from "@/sections/public/training/trainingform";
 

@@ -56,7 +56,6 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                 Kembali ke daftar training
             </button>
 
-            {/* Header */}
             <div className="flex justify-between">
             <div className="flex items-start gap-3 sm:gap-4 mb-6 sm:mb-8">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#8B1A1A]/10 flex items-center justify-center shrink-0">
@@ -140,7 +139,6 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                                 </CardContent>
                             </Card>
 
-                            {/* Statistik */}
                             <Card className="border border-gray-200 bg-white shadow-sm">
                                 <CardHeader className="pb-3">
                                     <CardTitle className="flex items-center gap-2 text-base text-gray-900">
@@ -164,7 +162,6 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                             </Card>
                         </div>
 
-                        {/* Right — daftar pendaftar */}
                         <div className="order-1 lg:order-2 lg:col-span-2 flex flex-col gap-4">
                             <div className="flex items-center justify-between">
                                 <h2 className="text-base sm:text-lg font-bold text-gray-900">Daftar Pendaftar</h2>
