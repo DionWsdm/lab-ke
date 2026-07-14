@@ -39,7 +39,6 @@ export default function RegistrationSubmittedPage() {
   
   return (
     <div className="min-h-screen flex flex-col items-center px-6 py-16">
-      {/* Hero */}
       <div className="flex flex-col items-center text-center mb-5">
         <div className="w-20 h-20 rounded-2xl border-2 border-gray-200 bg-white flex items-center justify-center mb-6 shadow-sm">
           <CheckCircle className="w-10 h-10 text-[#8B1A1A]" />
@@ -55,12 +54,9 @@ export default function RegistrationSubmittedPage() {
         <p className="text-base-primary font-semibold">If you do not receive any email from us within 48 hours, please contact the person listed below.</p>
       </div>
 
-      {/* Divider */}
       <div className="w-full max-w-4xl border-t border-amber-700/30 mb-10" />
 
-      {/* Cards Grid */}
       <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
-        {/* Next Steps */}
         <Card className="lg:col-span-2 border border-gray-200 bg-white shadow-sm">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-gray-900 text-lg">
@@ -87,9 +83,7 @@ export default function RegistrationSubmittedPage() {
           </CardContent>
         </Card>
 
-        {/* Right Column */}
         <div className="flex flex-col gap-4">
-          {/* Contact Support */}
           <Card className="border border-gray-200 bg-white shadow-sm">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-[#1E3A5F] text-base">
@@ -103,7 +97,6 @@ export default function RegistrationSubmittedPage() {
                 Contact our administrative team:
               </p>
 
-              {/* Admin */}
               <div className="flex items-center justify-between border border-gray-100 rounded-lg p-3 bg-gray-50 gap-5">
                 <div className="flex items-center gap-2">
                   <UserCircle className="w-4 h-4 text-gray-400 shrink-0" />
@@ -118,7 +111,6 @@ export default function RegistrationSubmittedPage() {
                 </a>
               </div>
 
-              {/* Hotline */}
               <div className="flex items-center justify-between border border-gray-100 rounded-lg p-3 bg-gray-50 gap-5">
                 <div className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-gray-400 shrink-0" />
@@ -140,7 +132,6 @@ export default function RegistrationSubmittedPage() {
         </div>
       </div>
 
-      {/* Back to Home */}
       <Button
         onClick={() => router.push("/")}
         className="bg-[#8B1A1A] hover:bg-[#6B1414] text-white px-10 py-6 rounded-lg text-base font-semibold gap-2"

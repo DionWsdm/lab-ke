@@ -45,11 +45,11 @@ export default function CreateGalleryDialog()
         if (!file) return;
         const allowed = ["image/png", "image/jpeg"];
         if (!allowed.includes(file.type)) {
-            alert("Only PNG, JPG files are allowed (max 5MB).");
+            alert("Only PNG, JPG files are allowed (max 4MB).");
             return;
         }
-        if (file.size > 5 * 1024 * 1024) {
-            alert("File size exceeds 5MB.");
+        if (file.size > 4 * 1024 * 1024) {
+            alert("File size exceeds 4MB.");
             return;
         }
         setImage(file);

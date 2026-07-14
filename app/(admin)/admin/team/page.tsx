@@ -1,10 +1,7 @@
+import UnderMaintenance from "@/components/under-maintenance";
 
 
 export default function Team()
 {
-    return (
-        <div>
-
-        </div>
-    );
+    return <UnderMaintenance />
 }

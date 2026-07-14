@@ -20,6 +20,7 @@ function AdminNavbarLabel({ adminPage, current = false, onClick }: {
         <Link
             href={href}
             onClick={onClick}
+            prefetch={false}
             className={
                 current
                     ? `${base} bg-red-100 border-base-primary border-l-3`

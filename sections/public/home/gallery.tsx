@@ -6,6 +6,9 @@ export default async function Gallery()
 {
     const galleryImages: GalleryImage[] = await getGalleryImages();
 
+    console.log("galleryImages: ");
+    console.log(galleryImages);
+
     const GalleryImages = () => {
         const imagesElement = [];
         for (let ii = 0; ii < galleryImages.length; ii++)
