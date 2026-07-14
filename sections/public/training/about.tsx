@@ -13,14 +13,11 @@ import { getAvailableTrainings } from "@/app/(main)/training/training.api";
 import type { Training } from "@/interfaces/interface";
 import Image from "next/image";
 
-// ── About Section ────────────────────────────────────────────────────────────
-
 export default function About() {
     const desc = "The Electric Energy Conversion Laboratory offers world-class training programs designed for professionals, graduate researchers, and industry partners. Our curriculum bridges the gap between theoretical power electronics and practical laboratory implementation."
 
     return (
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-10 items-center">
-            {/* Text */}
             <div className="flex flex-col gap-5 flex-1">
                 <p className="text-h3 spacing text-2xl sm:text-3xl lg:text-h3 font-bold leading-snug">
                     Advanced Training & Research Seminars
@@ -38,7 +35,6 @@ export default function About() {
                 </div>
             </div>
 
-            {/* Image */}
             <div className="w-full lg:w-auto shrink-0">
                 <Image
                     src="/training.jpg"

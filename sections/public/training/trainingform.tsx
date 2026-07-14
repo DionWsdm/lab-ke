@@ -22,13 +22,10 @@ function formatDate(dateStr: string | Date) {
   }).replace(" at", ",");
 }
 
-// ── About Section ────────────────────────────────────────────────────────────
-
 export function About() {
     const desc = "The Electric Energy Conversion Laboratory (EECL) offers world-class training programs designed for professionals, graduate researchers, and industry partners. Our curriculum bridges the gap between theoretical power electronics and practical laboratory implementation."
     return (
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-10 items-center">
-            {/* Text */}
             <div className="flex flex-col gap-5 flex-1">
                 <p className="text-h3 spacing text-2xl sm:text-3xl lg:text-h3 font-bold leading-snug">
                     Advanced Training & Research Seminars
@@ -46,7 +43,6 @@ export function About() {
                 </div>
             </div>
 
-            {/* Image */}
             <div className="w-full lg:w-auto shrink-0">
                 <Image
                     src="/training.jpg"
@@ -59,8 +55,6 @@ export function About() {
         </div>
     );
 }
-
-// ── Training Item ────────────────────────────────────────────────────────────
 
 function TrainingItem({ training, isSelected, onClick }: {
     training: TrainingStore;
@@ -93,8 +87,6 @@ function TrainingItem({ training, isSelected, onClick }: {
     );
 }
 
-// ── Availables (sidebar) ─────────────────────────────────────────────────────
-
 function Availables({ trainings, selectedTrainingIndex, setSelectedTrainingIndex }: {
     trainings: TrainingStore[];
     selectedTrainingIndex: number;
@@ -104,7 +96,6 @@ function Availables({ trainings, selectedTrainingIndex, setSelectedTrainingIndex
 
     return (
         <Card className="shadow-lg p-6 w-full lg:w-72 shrink-0">
-            {/* Header — di mobile bisa di-toggle */}
             <button
                 className="flex items-center justify-between w-full lg:cursor-default"
                 onClick={() => setOpen((v) => !v)}
@@ -118,7 +109,6 @@ function Availables({ trainings, selectedTrainingIndex, setSelectedTrainingIndex
                 </span>
             </button>
 
-            {/* List — selalu tampil di desktop, toggle di mobile */}
             <div className={`flex flex-col gap-3 mt-4 ${open ? "flex" : "hidden"} lg:flex`}>
                 {trainings.map((training, index) => (
                     <TrainingItem
@@ -127,7 +117,7 @@ function Availables({ trainings, selectedTrainingIndex, setSelectedTrainingIndex
                         isSelected={index === selectedTrainingIndex}
                         onClick={() => {
                             setSelectedTrainingIndex(index);
-                            setOpen(false); // tutup dropdown setelah pilih di mobile
+                            setOpen(false); 
                         }}
                     />
                 ))}
@@ -135,8 +125,6 @@ function Availables({ trainings, selectedTrainingIndex, setSelectedTrainingIndex
         </Card>
     );
 }
-
-// ── Form ─────────────────────────────────────────────────────────────────────
 
 function Form({ training }: { training: TrainingStore }) {
     const { title, regisStartDate, regisEndDate } = training;
@@ -173,7 +161,6 @@ function Form({ training }: { training: TrainingStore }) {
 
     return (
         <Card className="flex flex-col gap-8 w-full p-6 sm:p-10 lg:p-12">
-            {/* Header */}
             <div className="flex flex-col gap-3">
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
                     <p className="text-xl sm:text-2xl lg:text-3xl font-semibold leading-snug">
@@ -204,7 +191,6 @@ function Form({ training }: { training: TrainingStore }) {
             </div>
 
             <form className="flex flex-col gap-5 w-full" onSubmit={handleSubmit}>
-                {/* Full Name + University */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-1">
                         <Label htmlFor="fullname-input">Full Name <span className="text-base-primary">*</span></Label>
@@ -216,7 +202,6 @@ function Form({ training }: { training: TrainingStore }) {
                     </div>
                 </div>
 
-                {/* Faculty + Major */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-1">
                         <Label htmlFor="faculty-input">Faculty<span className="text-base-primary">*</span></Label>
@@ -230,7 +215,6 @@ function Form({ training }: { training: TrainingStore }) {
                     </div>
                 </div>
 
-                {/* Phone + Email */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-1">
                         <Label htmlFor="phone-input">Phone Number (WhatsApp) <span className="text-base-primary">*</span></Label>
@@ -242,7 +226,6 @@ function Form({ training }: { training: TrainingStore }) {
                     </div>
                 </div>
 
-                {/* KTM Upload */}
                 <div className="flex flex-col gap-1">
                     <Label htmlFor="ktm-input">
                         Student Identity Card (KTM) / Employee ID Card / Other ID Card <span className="text-base-primary">*</span>
@@ -270,7 +253,6 @@ function Form({ training }: { training: TrainingStore }) {
                     )}
                 </div>
 
-                {/* Terms */}
                 <div className="flex flex-col gap-1">
                     <div className="flex gap-2 items-start">
                         <Checkbox
@@ -296,8 +278,6 @@ function Form({ training }: { training: TrainingStore }) {
         </Card>
     );
 }
-
-// ── Main Export ───────────────────────────────────────────────────────────────
 
 export default function TrainingForm() {
     const [trainings, setTrainings] = useState<TrainingStore[]>([]);

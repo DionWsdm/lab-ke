@@ -7,13 +7,10 @@ import { ratelimit } from "@/lib/ratelimit";
 const PROTECTED_ROUTES = ["/api/admin", "/admin"];
 
 export async function proxy(req: NextRequest) {
-  // ── Rate Limiting ──────────────────────────────────────────
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
     req.headers.get("x-real-ip") ??
     "anonymous";
-
-    console.log("IP detected:", ip);
 
   const { success, limit, remaining, reset } = await ratelimit.limit(ip);
 
@@ -21,7 +18,7 @@ export async function proxy(req: NextRequest) {
     return NextResponse.json(
       {
         message: "Too many requests, please try again later.",
-        retryAfter: Math.ceil((reset - Date.now()) / 1000), // detik sampai reset
+        retryAfter: Math.ceil((reset - Date.now()) / 1000),
       },
       {
         status: 429,
@@ -35,7 +32,6 @@ export async function proxy(req: NextRequest) {
     );
   }
 
-  // ── Auth Check ─────────────────────────────────────────────
   const isProtected = PROTECTED_ROUTES.some((route) =>
     req.nextUrl.pathname.startsWith(route)
   );

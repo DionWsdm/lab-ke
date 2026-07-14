@@ -3,29 +3,26 @@ import CreateGalleryDialog from "@/components/dialogs/create-gallery-dialog";
 import { GalleryImage } from "@/interfaces/interface";
 import { Button } from "@/components/ui/button";
 import { getGalleryImages } from "@/services/gallery.service";
+import DeleteGalleryDialog from "@/components/dialogs/delete-gallery-dialog";
 
-function ImageCard({ src, title } : { src: string, title: string })
-{
+function ImageCard({ id, src, title }: { id: number, src: string, title: string }) {
     return (
-        <div className="relative">
-            <Image 
-                src={src} 
-                alt={title} 
-                width={1000} 
-                height={1000} 
-                className="absolute h-40 max-w-xs md:h-70 md:max-w-2xl lg:h-100 lg:max-w-4xl xl:max-w-7xl rounded-lg object-cover"
-            />
-            <div className="relative">
-                <div className="flex items-center gap-4">
-                    <p className="text-h4 text-base-primary">{title}</p>
-                    <Button className="bg-green-700 hover:bg-green-800">Edit</Button>
-                    <Button>Delete</Button>
-                </div>
+        <div className="flex flex-col gap-3">
+            <div className="relative w-64 h-40 md:w-80 md:h-52 lg:w-96 lg:h-64 rounded-lg overflow-hidden">
+                <Image
+                    src={src}
+                    alt={title}
+                    fill
+                    className="object-cover"
+                />
+            </div>
+            <div className="flex items-center gap-3">
+                <p className="font-semibold text-base-primary">{title}</p>
+                <DeleteGalleryDialog imageId={id} imageTitle={title} />
             </div>
         </div>
     );
 }
-
 
 export default async function Pictures()
 {
@@ -42,9 +39,9 @@ export default async function Pictures()
     return (
         <div className="flex flex-col gap-5 w-7xl">
             <CreateGalleryDialog />
-            <div className="flex flex-wrap w-full">
+            <div className="flex flex-wrap gap-5 w-full">
                 {pictures.map((picture, index) => 
-                    <ImageCard src={picture.imageUrl} title={picture.title} key={index} />
+                    <ImageCard id={picture.id} src={picture.imageUrl} title={picture.title} key={index} />
                 )}
             </div>
         </div>
