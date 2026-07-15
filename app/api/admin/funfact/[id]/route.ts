@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 
 
-export async function DELETE({ params }: { params: Promise<{ id: string }> })
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> })
 {
     try {
         const { id } = await params;
