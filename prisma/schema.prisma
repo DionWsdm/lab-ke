@@ -12,6 +12,27 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Division {
+  DOSEN
+  TECHNICAL
+  NONTECHNICAL
+}
+
+model Staff {
+  id Int @id @default(autoincrement())
+  name String @db.VarChar(200)
+  role String
+  division Division
+  linkedin String
+}
+
+model Funfact {
+  id Int @id @default(autoincrement())
+  desc String
+  title String
+  postUrl String
+}
+
 model Program {
   number Int
   title String
