@@ -74,8 +74,13 @@ export async function POST(
     console.error(error);
 
     if (error instanceof PrismaClientKnownRequestError)
+    {
       if (error.code === "P2025")
         return NextResponse.json({ error: "Training or program not found!" }, { status: 404 });
+      if (error.code === "P2002")
+        return NextResponse.json({ error: "Email has been registered" }, { status: 404 });
+    }
+
 
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
