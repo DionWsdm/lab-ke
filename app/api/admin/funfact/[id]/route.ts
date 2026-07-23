@@ -11,6 +11,8 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
         const { id } = await params;
         const funfactId = Number(id);
 
+        console.log("funfactid: "+funfactId);
+
         await deleteFunFact(funfactId);
 
         return new NextResponse(null, { status: 204 });

@@ -13,7 +13,8 @@ function AdminNavbarLabel({ adminPage, current = false, onClick }: {
     onClick: () => void;
 }) {
     const { icon: Icon, title } = adminPage;
-    const href = "/admin/" + (title === "dashboard" ? "" : title);
+    const href = "/admin/" + title.replace(" ", "");
+
     const base = "flex flex-row items-center gap-2 w-full py-3 pl-6 sm:pl-9 transition-colors";
 
     return (

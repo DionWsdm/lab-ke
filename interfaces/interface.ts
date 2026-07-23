@@ -7,7 +7,10 @@ import {
     Newspaper,
     Users,
     GalleryHorizontal,
+    icons,
+    Lightbulb,
 } from "lucide-react";
+import { title } from "process";
 
 export const publicPages = ["home", "who are we", "activity", "calculator", "training"] as const;
 export type PublicPageType = typeof publicPages[number];
@@ -15,12 +18,12 @@ export type PublicPageStateProps = [PublicPageType, Dispatch<SetStateAction<Publ
 
 export const adminPages = [
     {
-        icon: LayoutDashboard, 
-        title: "dashboard"
-    }, 
-    {
         icon: GalleryHorizontal,
         title: "gallery",
+    },
+    {
+        icon: Lightbulb,
+        title: "fun fact",
     },
     {
         icon: UserPen, 
@@ -144,5 +147,11 @@ export interface GalleryImage {
     id: number,
     imageUrl: string,
     title: string,
+}
 
+export interface FunFact {
+    id: number,
+    desc: string,
+    title: string,
+    postUrl: string,
 }

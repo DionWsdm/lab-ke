@@ -19,6 +19,7 @@ export async function createFunFact(funfact: CreateFunFactInput)
 
 export async function deleteFunFact(id: number)
 {
+    console.log("id: "+id)
     return await prisma.funfact.delete({
         where: { id }
     });
