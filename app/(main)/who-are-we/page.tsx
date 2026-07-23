@@ -1,8 +1,5 @@
 import About from "@/sections/public/who-are-we/about";
 import Achievements from "@/sections/public/who-are-we/achievements";
-import Dosen from "@/sections/public/who-are-we/dosen";
-import Technincal from "@/sections/public/who-are-we/techinal";
-import NonTechnical from "@/sections/public/who-are-we/nontechnical";
 import UnderMaintenance from "@/components/under-maintenance";
 
 export default function WhoAreWe()
