@@ -21,10 +21,9 @@ export default function CreateAchievementDialog()
 
     const submitAchievement = async () => {
         try {
-            const concatedAwards = firstAward+"~"+secondAward+"~"+thirdAward+"~"+fourthAward;
             const ENDPOINT_API_URL = `/api/admin/achievement/`;
 
-            const payload = { title, secondTitle, awards: concatedAwards, location, year, desc}
+            const payload = { title, secondTitle, location, year, desc, firstAward, secondAward, thirdAward, fourthAward }
 
             const res = await fetch(ENDPOINT_API_URL, {
                 method: 'POST',

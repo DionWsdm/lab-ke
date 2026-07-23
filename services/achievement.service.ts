@@ -39,6 +39,6 @@ export async function updateAchievement(id: number, input: updateAchievementInpu
             title: input.title,
             secondTitle: input.secondTitle,
             desc: input.desc,
-        }
+        },
     })
 }

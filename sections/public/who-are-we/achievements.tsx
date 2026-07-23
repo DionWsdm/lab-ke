@@ -4,20 +4,22 @@ import type { Achievement } from "@/interfaces/interface";
 import { prisma } from "@/lib/prisma";
 import { MapPin } from "lucide-react";
 import { Dot } from "lucide-react";
+import EditAchievementDialog from "@/components/dialogs/edit-achievement-dialog";
 
-function Award({ award }: { award: Award })
+function Award({ award }: { award: string })
 {
     return (
         <div className="flex items-center text-base-primary/60">
             <Dot className="size-5"/>
-            <p className="text-b3">{award.title}</p>
+            <p className="text-b3">{award}</p>
         </div>
     );
 }
 
-function CurrentAchievement({ achievement }: { achievement: Achievement })
+function CurrentAchievement({ achievement, isAdmin }: { achievement: Achievement, isAdmin: boolean })
 {
-    const { title, secondTitle, location, desc, awards, year } = achievement;
+    const { title, location, desc, firstAward, secondAward, thirdAward, fourthAward, year, secondTitle } = achievement;
+    const awards = [firstAward || "", secondAward || "", thirdAward || "", fourthAward || ""];
 
     return (
         <Card className="flex flex-col gap-5 border-t-6 border-r border-l border-b border-base-primary p-8 w-160">
@@ -33,16 +35,22 @@ function CurrentAchievement({ achievement }: { achievement: Achievement })
                 <p className="text-2xl font-semibold text-base-primary">{secondTitle}</p>
                 { awards ? 
                     <div className="flex flex-wrap gap-3 text-b3 ">
-                        {awards.map((award) => award.title ? <Award award={award} /> : <></>)}
+                        {awards.map((award, index) => award.length ? <Award award={award} key={index} /> : <></>)}
+                    </div> : <></>
+                }
+                { isAdmin ? 
+                    <div className="flex gap-5 w-full">
+                        <EditAchievementDialog achievement={achievement}/>
                     </div> : <></>
                 }
         </Card>
     );
 }
 
-function Achievement({ achievement }: { achievement: Achievement })
+function Achievement({ achievement, isAdmin }: { achievement: Achievement, isAdmin: boolean })
 {
-    const { title, location, desc, awards, year, secondTitle } = achievement;
+    const { title, location, desc, firstAward, secondAward, thirdAward, fourthAward, year, secondTitle } = achievement;
+    const awards = [firstAward || "", secondAward || "", thirdAward || "", fourthAward || ""];
 
     return (
         <Card className="border border-base-primary flex flex-col p-8 w-150">
@@ -54,7 +62,12 @@ function Achievement({ achievement }: { achievement: Achievement })
             <p className="text-b3 font-semibold text-base-primary">{secondTitle}</p>
             { awards ? 
                 <div className="flex flex-wrap gap-3 text-b3 ">
-                    {awards.map((award) => <Award award={award} />)}
+                    {awards.map((award, index) => award.length ? <Award award={award} key={index} /> : <></>)}
+                </div> : <></>
+            }
+            { isAdmin ? 
+                <div className="flex gap-5 w-full">
+                    <EditAchievementDialog achievement={achievement}/>
                 </div> : <></>
             }
         </Card>
@@ -67,9 +80,6 @@ export default async function Achievements({ isAdmin = false } : { isAdmin?: boo
         orderBy: {
             year: "desc"
         },
-        include: {
-            awards: true
-        }
     });
 
     if (!achievements.length)
@@ -82,9 +92,9 @@ export default async function Achievements({ isAdmin = false } : { isAdmin?: boo
                 <p className="text-text-primary text-b3">A legacy of excellence in maritime robotics</p>
             </div>
             <div className="flex flex-row gap-5 w-full">
-                <CurrentAchievement achievement={achievements[0]}/>
+                <CurrentAchievement isAdmin={isAdmin} achievement={achievements[0]}/>
                 <div className="flex flex-col gap-5">
-                    {achievements.map((achievement, index) => <Achievement achievement={achievement} key={index}/>)}
+                    {achievements.slice(1).map((achievement, index) => <Achievement isAdmin={isAdmin} achievement={achievement} key={index}/>)}
                 </div>
             </div>
         </div>

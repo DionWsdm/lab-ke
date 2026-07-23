@@ -71,12 +71,16 @@ export interface UpcomingEvent {
 }
 
 export interface Achievement {
+    id: number
     title: string,
     secondTitle: string | null,
     location: string,
-    awards: Award[] | null,
     desc: string | null,
     year: number,
+    firstAward: string | null,
+    secondAward: string | null,
+    thirdAward: string | null,
+    fourthAward: string | null,
 }
 
 export interface Program {
@@ -165,4 +169,17 @@ export interface Award {
     number: number,
     achievementId: number,
     title: string,
+}
+
+export interface Division {
+    id: number,
+    title: string,
+}
+
+export interface Staff {
+    id: number,
+    name: string,
+    role: string,
+    linkedin: string,
+    divisionId: number,
 }

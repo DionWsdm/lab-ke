@@ -12,18 +12,21 @@ datasource db {
   provider = "postgresql"
 }
 
-enum Division {
-  DOSEN
-  TECHNICAL
-  NONTECHNICAL
+model Division {
+  number Int @id
+  title String @unique
+
+  staffs Staff[]
 }
 
 model Staff {
   id Int @id @default(autoincrement())
   name String @db.VarChar(200)
-  role String
-  division Division
+  role String?
   linkedin String
+  divisionNumber Int
+
+  division Division @relation(fields: [divisionNumber], references: [number], onDelete: Cascade)
 }
 
 model Funfact {
@@ -107,16 +110,20 @@ model Achievement {
   year Int @db.SmallInt()
   secondTitle String?
   desc String?
+  firstAward String?
+  secondAward String?
+  thirdAward String?
+  fourthAward String?
 
-  awards Award[]
+  // awards Award[]
 }
 
-model Award {
-  number Int @db.SmallInt()
-  achievementId Int
-  title String
+// model Award {
+//   number Int @db.SmallInt()
+//   achievementId Int
+//   title String
 
-  achievement Achievement @relation(fields: [achievementId], references: [id])
+//   achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
 
-  @@id([number, achievementId])
-}
+//   @@id([number, achievementId])
+// }
