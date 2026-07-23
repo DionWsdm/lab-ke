@@ -1,6 +1,7 @@
 import About from "@/sections/public/who-are-we/about";
 import Achievements from "@/sections/public/who-are-we/achievements";
 import UnderMaintenance from "@/components/under-maintenance";
+import Staffs from "@/sections/public/who-are-we/staffs";
 
 export default function WhoAreWe()
 {
@@ -14,9 +15,7 @@ export default function WhoAreWe()
             </div>
             <About />
             <Achievements />
-            {/* <Dosen />
-            <Technincal />
-            <NonTechnical /> */}
+            <Staffs />
         </div>
     )
 }
