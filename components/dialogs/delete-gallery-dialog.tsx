@@ -1,6 +1,8 @@
 "use client";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "../ui/button";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 async function deleteGallery(imageId: number)
 {
@@ -21,10 +23,13 @@ async function deleteGallery(imageId: number)
 
 export default function DeleteGalleryDialog({ imageId, imageTitle }: { imageId: number, imageTitle: string })
 {
+    const router = useRouter();
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         await deleteGallery(imageId);
-        window.location.reload();
+        toast.success("Image deleted successfully!");
+        router.refresh()
     };
 
     return (

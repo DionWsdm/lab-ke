@@ -7,6 +7,7 @@ import { toDateTimeLocal } from "@/utils/util";
 import { useState } from "react";
 import { Textarea } from "../ui/textarea";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 async function editTraining(trainingId: string, title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string)
 {
@@ -30,6 +31,8 @@ async function editTraining(trainingId: string, title: string, location: string,
 
 export default function EditTrainingDialog({ trainingId, trainingTitle, trainingInput }: { trainingId: string, trainingTitle: string, trainingInput: UpdateTrainingInput })
 {
+    const router = useRouter();
+
     const [title, setTitle] = useState(trainingInput.title || "");
     const [location, setLocation] = useState(trainingInput.location || "");
     const [regisStartDate, setRegisStartDate] = useState(toDateTimeLocal(trainingInput.regisStartDate!));
@@ -40,7 +43,8 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         await editTraining(trainingId, title, location, new Date(regisStartDate), new Date(regisEndDate), description, benefits);
-        window.location.reload()
+        toast.success("Training successfully updated!")
+        router.refresh();
     }
 
     return (

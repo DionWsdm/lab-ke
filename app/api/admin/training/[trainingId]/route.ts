@@ -5,6 +5,7 @@ import { PrismaClientKnownRequestError } from "@/app/generated/prisma/internal/p
 import { deleteFromCloud } from "@/lib/cloudinary";
 import { updateTrainingSchema } from "@/lib/schemas/training.schema";
 import { ZodError } from "zod";
+import { after } from "next/server";
 
 export async function GET(
   _req: NextRequest,
@@ -99,11 +100,19 @@ export async function DELETE(
       }
     });
 
-    training.regisration.forEach(async (registration) => {
-      await deleteFromCloud(registration.ktmUrl);
-      await deleteFromCloud(registration.paymentProofUrl);
-    })
-    
+    after(async () => {
+      try {
+        await Promise.all(
+          training.regisration.flatMap((registration) => [
+            deleteFromCloud(registration.ktmUrl),
+            deleteFromCloud(registration.paymentProofUrl),
+          ])
+        );
+      } catch (error) {
+        console.error("Failed to delete cloud files:", error);
+      }
+    });
+
     return new NextResponse(null, { status: 204 });
 
   } catch (error) {

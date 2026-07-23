@@ -6,10 +6,14 @@ import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Achievement } from "@/interfaces/interface";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 
 export default function EditAchievementDialog({ achievement } : { achievement: Achievement })
 {
+    const router = useRouter();
+
     const [title, setTitle] = useState(achievement.title || "");
     const [secondTitle, setSecondTitle] = useState(achievement.secondTitle || "");
     const [firstAward, setFirstAward] = useState(achievement.firstAward || "");
@@ -22,10 +26,9 @@ export default function EditAchievementDialog({ achievement } : { achievement: A
 
     const submitAchievement = async () => {
         try {
-            const concatedAwards = firstAward+"~"+secondAward+"~"+thirdAward+"~"+fourthAward;
             const ENDPOINT_API_URL = `/api/admin/achievement/${achievement.id}`;
 
-            const payload = { title, secondTitle, awards: concatedAwards, location, year, desc}
+            const payload = { title, secondTitle, location, year, desc, firstAward, secondAward, thirdAward, fourthAward}
 
             const res = await fetch(ENDPOINT_API_URL, {
                 method: 'PATCH',
@@ -43,14 +46,15 @@ export default function EditAchievementDialog({ achievement } : { achievement: A
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         await submitAchievement();
-        window.location.reload();
+        toast.success("Achievement updated successfully!")
+        router.refresh()
     };
 
     return (
         <Dialog>
             <DialogTrigger asChild>
-            <Button className="w-50">
-                + Edit Achievement
+            <Button className="bg-green-600">
+                Edit
             </Button>
             </DialogTrigger>
             <DialogContent>

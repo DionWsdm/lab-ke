@@ -25,8 +25,8 @@ export default function DeleteTrainingDialog({ trainingId, trainingTitle }: { tr
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
-        deleteTraining(trainingId);
-        router.push(`/admin/training`);
+        await deleteTraining(trainingId);
+        router.refresh();
     };
 
     return (

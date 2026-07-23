@@ -1,6 +1,8 @@
+"use client";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 async function deleteProgram(trainingId: string, programNumber: number)
 {
@@ -21,10 +23,13 @@ async function deleteProgram(trainingId: string, programNumber: number)
 
 export default function DeleteProgramDialog({ trainingId, trainingTitle, programNumber, programTitle }: { trainingId: string, trainingTitle: string, programNumber: number, programTitle: string })
 {
+    const router = useRouter();
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         await deleteProgram(trainingId, programNumber);
-        window.location.reload();
+        toast.success("Program deleted successfully!");
+        router.refresh()
     };
 
     return (

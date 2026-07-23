@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { MapPin } from "lucide-react";
 import { Dot } from "lucide-react";
 import EditAchievementDialog from "@/components/dialogs/edit-achievement-dialog";
+import DeleteAchievementDialog from "@/components/dialogs/delete-achievement-dialog";
 
 function Award({ award }: { award: string })
 {
@@ -29,7 +30,7 @@ function CurrentAchievement({ achievement, isAdmin }: { achievement: Achievement
                 </div>
                 <div className="flex flex-row text-text-primary items-center gap-1">
                     <MapPin className="size-4"/>
-                    <p className="text-b5">{location}</p>
+                    <p className="text-b3">{location}</p>
                 </div>
                 <p className="text-h3 font-bold">{title}</p>
                 <p className="text-2xl font-semibold text-base-primary">{secondTitle}</p>
@@ -38,9 +39,11 @@ function CurrentAchievement({ achievement, isAdmin }: { achievement: Achievement
                         {awards.map((award, index) => award.length ? <Award award={award} key={index} /> : <></>)}
                     </div> : <></>
                 }
+                <p className="text-text-primary text-b4">{desc}</p>
                 { isAdmin ? 
-                    <div className="flex gap-5 w-full">
+                    <div className="flex gap-2 w-full">
                         <EditAchievementDialog achievement={achievement}/>
+                        <DeleteAchievementDialog achievementId={achievement.id} achievementTitle={achievement.title}/>
                     </div> : <></>
                 }
         </Card>
@@ -66,8 +69,9 @@ function Achievement({ achievement, isAdmin }: { achievement: Achievement, isAdm
                 </div> : <></>
             }
             { isAdmin ? 
-                <div className="flex gap-5 w-full">
+                <div className="flex gap-2">
                     <EditAchievementDialog achievement={achievement}/>
+                    <DeleteAchievementDialog achievementId={achievement.id} achievementTitle={achievement.title}/>
                 </div> : <></>
             }
         </Card>
@@ -87,10 +91,12 @@ export default async function Achievements({ isAdmin = false } : { isAdmin?: boo
 
     return (
         <div className="flex flex-col gap-12 w-full">
-            <div className="flex flex-col w-full">
-                <p className="text-3xl text-base-primary font-bold">Achievements</p>
-                <p className="text-text-primary text-b3">A legacy of excellence in maritime robotics</p>
-            </div>
+            { !isAdmin ? 
+                <div className="flex flex-col w-full">
+                    <p className="text-3xl text-base-primary font-bold">Achievements</p>
+                    <p className="text-text-primary text-b3">A legacy of excellence in maritime robotics</p>
+                </div> : <></>
+            }
             <div className="flex flex-row gap-5 w-full">
                 <CurrentAchievement isAdmin={isAdmin} achievement={achievements[0]}/>
                 <div className="flex flex-col gap-5">

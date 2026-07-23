@@ -1,3 +1,5 @@
+"use client";
+import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { toast } from "sonner";
@@ -21,10 +23,13 @@ async function deleteGallery(funFactId: number)
 
 export default function DeleteFunFactDialog({ funFactId, funFactTitle } : { funFactId: number, funFactTitle: string })
 {
+    const router = useRouter();
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         await deleteGallery(funFactId);
-        window.location.reload();
+        toast.success("Fun fact deleted successfully!");
+        router.refresh()
     };
 
     return (

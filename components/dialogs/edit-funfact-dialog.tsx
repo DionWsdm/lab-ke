@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Button } from "../ui/button";
@@ -6,9 +7,12 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { FunFact } from "@/interfaces/interface";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 export default function EditFunFactDialog({ funFact } : { funFact: FunFact })
 {
+    const router = useRouter();
+
     const [title, setTitle] = useState( funFact.title || "");
     const [desc, setDesc] = useState(funFact.desc || "");
     const [postUrl, setPostUrl] = useState( funFact.postUrl || "");
@@ -35,6 +39,7 @@ export default function EditFunFactDialog({ funFact } : { funFact: FunFact })
         e.preventDefault();
         await submitFunFact(title, desc, postUrl);
         toast.success("Fun fact successfully edited");
+        router.refresh();
     };
 
     return (

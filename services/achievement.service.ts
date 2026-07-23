@@ -13,13 +13,7 @@ export async function getAchievements()
 export async function createAchievement(achievement: CreateAchievementInput)
 {
     return await prisma.achievement.create({
-        data: {
-            title: achievement.title,
-            secondTitle: achievement.secondTitle,
-            desc: achievement.desc,
-            year: achievement.year,
-            location: achievement.location,
-        }
+        data: achievement
     });
 }
 
@@ -35,10 +29,6 @@ export async function updateAchievement(id: number, input: updateAchievementInpu
 {
     return await prisma.achievement.update({
         where: { id },
-        data: {
-            title: input.title,
-            secondTitle: input.secondTitle,
-            desc: input.desc,
-        },
+        data: input,
     })
 }

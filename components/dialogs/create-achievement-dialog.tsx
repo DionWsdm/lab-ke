@@ -5,10 +5,14 @@ import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 
 export default function CreateAchievementDialog()
 {
+    const router = useRouter();
+
     const [title, setTitle] = useState("");
     const [secondTitle, setSecondTitle] = useState("");
     const [firstAward, setFirstAward] = useState("");
@@ -41,7 +45,8 @@ export default function CreateAchievementDialog()
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         await submitAchievement();
-        window.location.reload();
+        toast.success("Achievement created successfully!");
+        router.refresh();
     };
 
     return (
@@ -92,7 +97,7 @@ export default function CreateAchievementDialog()
                     </div>
                     <div className="flex flex-col gap-1">
                         <Label htmlFor="3rd-award-input">3rd Award (Optional)</Label>
-                        <Input value={thirdAward} onChange={(e) => setThirdAward(e.target.value)} id="2nd-award-input" type="text" placeholder="Best Presentation"/>
+                        <Input value={thirdAward} onChange={(e) => setThirdAward(e.target.value)} id="3rd-award-input" type="text" placeholder="Best Presentation"/>
                     </div>
                     <div className="flex flex-col gap-1 mb-6">
                         <Label htmlFor="4th-award-input">4th Award (Optional)</Label>

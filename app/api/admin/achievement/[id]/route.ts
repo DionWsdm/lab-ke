@@ -35,6 +35,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         const body = await req.json();
         const parsed = updateAchievementSchema.parse(body);
 
+        console.log(parsed);
+
         const achievement = await updateAchievement(achievementId, parsed);
 
         return new NextResponse(null, { status: 204 });
