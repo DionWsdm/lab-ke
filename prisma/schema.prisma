@@ -99,3 +99,24 @@ model Gallery {
   imageUrl String
   title String @db.VarChar(255)
 }
+
+model Achievement {
+  id Int @id @default(autoincrement())
+  title String
+  location String
+  year Int @db.SmallInt()
+  secondTitle String?
+  desc String?
+
+  awards Award[]
+}
+
+model Award {
+  number Int @db.SmallInt()
+  achievementId Int
+  title String
+
+  achievement Achievement @relation(fields: [achievementId], references: [id])
+
+  @@id([number, achievementId])
+}

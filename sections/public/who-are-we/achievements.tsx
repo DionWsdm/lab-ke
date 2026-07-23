@@ -1,14 +1,16 @@
+import type { Award } from "@/interfaces/interface";
 import { Card } from "@/components/ui/card";
 import type { Achievement } from "@/interfaces/interface";
+import { prisma } from "@/lib/prisma";
 import { MapPin } from "lucide-react";
 import { Dot } from "lucide-react";
 
-function Award({ award }: { award: string })
+function Award({ award }: { award: Award })
 {
     return (
         <div className="flex items-center text-base-primary/60">
             <Dot className="size-5"/>
-            <p className="text-b3">{award}</p>
+            <p className="text-b3">{award.title}</p>
         </div>
     );
 }
@@ -29,9 +31,11 @@ function CurrentAchievement({ achievement }: { achievement: Achievement })
                 </div>
                 <p className="text-h3 font-bold">{title}</p>
                 <p className="text-2xl font-semibold text-base-primary">{secondTitle}</p>
-                <div className="flex flex-wrap gap-3 text-b3 ">
-                    {awards.map((award) => <Award award={award} />)}
-                </div>
+                { awards ? 
+                    <div className="flex flex-wrap gap-3 text-b3 ">
+                        {awards.map((award) => award.title ? <Award award={award} /> : <></>)}
+                    </div> : <></>
+                }
         </Card>
     );
 }
@@ -48,49 +52,28 @@ function Achievement({ achievement }: { achievement: Achievement })
             </div>
             <p className="text-2xl font-bold">{title}</p>
             <p className="text-b3 font-semibold text-base-primary">{secondTitle}</p>
-            <div className="flex flex-wrap gap-3 text-b3 ">
-                {awards.map((award) => <Award award={award} />)}
-            </div>
+            { awards ? 
+                <div className="flex flex-wrap gap-3 text-b3 ">
+                    {awards.map((award) => <Award award={award} />)}
+                </div> : <></>
+            }
         </Card>
     );
 }
 
-export default function Achievements()
+export default async function Achievements({ isAdmin = false } : { isAdmin?: boolean })
 {
-    const currentAchievement: Achievement = {
-        title: "2nd Place Autonomy Challenge",
-        location: "Bandung, Jawa Barat",
-        awards: ["Best Presentation", "3rd Place Technical Design Report", "Best Team" ,"Best Technical Implementation"],
-        desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-        year: 2025,
-        secondTitle: "6th Place Overall Design Documentation",
-    };
+    const achievements = await prisma.achievement.findMany({
+        orderBy: {
+            year: "desc"
+        },
+        include: {
+            awards: true
+        }
+    });
 
-    const achievements: Achievement[] = [
-        {
-            title: "2nd Place Autonomy Challenge",
-            location: "Bandung, Jawa Barat",
-            awards: ["Best Presentation", "3rd Place Technical Design Report"],
-            desc: "",
-            year: 2024,
-            secondTitle: "6th Place Overall Design Documentation",
-        },
-        {
-            title: "2nd Place Autonomy Challenge",
-            location: "Bandung, Jawa Barat",
-            awards: ["Best Presentation", "3rd Place Technical Design Report"],
-            desc: "",
-            year: 2023,
-            secondTitle: "",
-        },
-        // {
-        //     title: "2nd Place Autonomy Challenge",
-        //     location: "Bandung, Jawa Barat",
-        //     awards: ["Best Presentation", "3rd Place Technical Design Report"],
-        //     desc: "",
-        //     year: 2025,
-        // },
-    ];
+    if (!achievements.length)
+        return <p>Currently, there are no achievements to show.</p>
 
     return (
         <div className="flex flex-col gap-12 w-full">
@@ -99,7 +82,7 @@ export default function Achievements()
                 <p className="text-text-primary text-b3">A legacy of excellence in maritime robotics</p>
             </div>
             <div className="flex flex-row gap-5 w-full">
-                <CurrentAchievement achievement={currentAchievement}/>
+                <CurrentAchievement achievement={achievements[0]}/>
                 <div className="flex flex-col gap-5">
                     {achievements.map((achievement, index) => <Achievement achievement={achievement} key={index}/>)}
                 </div>

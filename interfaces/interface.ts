@@ -9,6 +9,7 @@ import {
     GalleryHorizontal,
     icons,
     Lightbulb,
+    Star,
 } from "lucide-react";
 import { title } from "process";
 
@@ -24,6 +25,10 @@ export const adminPages = [
     {
         icon: Lightbulb,
         title: "fun fact",
+    },
+    {
+        icon: Star,
+        title: "achievement",
     },
     {
         icon: UserPen, 
@@ -67,10 +72,10 @@ export interface UpcomingEvent {
 
 export interface Achievement {
     title: string,
-    secondTitle: string,
+    secondTitle: string | null,
     location: string,
-    awards: string[],
-    desc: string,
+    awards: Award[] | null,
+    desc: string | null,
     year: number,
 }
 
@@ -154,4 +159,10 @@ export interface FunFact {
     desc: string,
     title: string,
     postUrl: string,
+}
+
+export interface Award {
+    number: number,
+    achievementId: number,
+    title: string,
 }

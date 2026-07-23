@@ -1,5 +1,4 @@
-import { Training, Program, TrainingStore } from "@/interfaces/interface";
-import { number } from "zod";
+import { Program, TrainingStore } from "@/interfaces/interface";
 import { create } from "zustand";
 
 const emptyTraining = {

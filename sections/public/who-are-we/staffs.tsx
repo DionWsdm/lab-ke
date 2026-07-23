@@ -1,10 +1,11 @@
 
 
-export default function Dosen()
+export default async function Staffs()
 {
+    
     return (
         <div>
-            
+
         </div>
     );
 }
