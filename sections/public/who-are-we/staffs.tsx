@@ -11,7 +11,7 @@ import DeleteStaffDialog from "@/components/dialogs/delete-staff-dialog";
 function StaffCard({ staff, isAdmin } : { staff: Staff, isAdmin: boolean })
 {
     return (
-        <Card className="w-75 h-120 rounded-none items-center shadow-lg">
+        <Card className="w-75 rounded-none items-center shadow-lg">
             <Image src={staff.imageUrl} alt={staff.name} width={1000} height={1000} className="w-full h-80 object-cover rounded-none"/>
             <div className="flex flex-col gap-2 w-60">
                 <div className="flex flex-col gap-1 w-full">
@@ -28,7 +28,7 @@ function StaffCard({ staff, isAdmin } : { staff: Staff, isAdmin: boolean })
                     </Button>
                 </a>
             </div>
-            { isAdmin ? <DeleteStaffDialog staffId={staff.id} staffName={staff.name}/> : <></> }
+            { isAdmin ? <DeleteStaffDialog staffId={staff.id} staffName={staff.name}/> : [] }
         </Card> 
     )
 }
