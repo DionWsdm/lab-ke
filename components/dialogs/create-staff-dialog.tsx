@@ -36,7 +36,7 @@ export default function CreateStaffDialog({ division } : { division: Division })
             formData.append("name", name);
             formData.append("image", image);
             formData.append("linkedin", linkedin);
-            formData.append("divisionNumber", ""+division.number);
+            formData.append("divisionId", ""+division.id);
             formData.append("role", role);
 
             const res = await fetch(ENDPOINT_API_URL, {
@@ -69,9 +69,16 @@ export default function CreateStaffDialog({ division } : { division: Division })
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        await submitStaff();
-        toast.success("Staff created successfully!");
-        router.refresh();
+        const id = toast.loading("Creating staff...")
+
+        try {
+            await submitStaff();
+            toast.success("Staff created successfully!", { id });
+            router.refresh();
+            
+        } catch (error) {
+            toast.error("Fail to create staff.", { id })
+        }
     }
 
     return (

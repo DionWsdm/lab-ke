@@ -172,6 +172,7 @@ export interface Award {
 }
 
 export interface Division {
+    id: number,
     number: number,
     title: string,
 }
@@ -182,5 +183,5 @@ export interface Staff {
     name: string,
     role: string | null,
     linkedin: string,
-    divisionNumber: number,
+    divisionId: number,
 }

@@ -1,7 +1,9 @@
+import { deleteFromCloud } from "@/lib/cloudinary";
 import { updateStaffSchema } from "@/lib/schemas/staff.schema";
-import { updateStaff } from "@/services/staff.service";
+import { deleteStaff, updateStaff } from "@/services/staff.service";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 import { NextRequest, NextResponse } from "next/server";
+import { after } from "node:test";
 import { ZodError } from "zod";
 
 
@@ -31,6 +33,32 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             if (error.code === "P2025")
                 return NextResponse.json({ error: "staff not found!" }, { status: 404 });
 
+        return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    }
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> })
+{
+    try {
+        const { id } = await params;
+        const staffId = Number(id);
+    
+        const staff = await deleteStaff(staffId);
+        
+        after(async () => {
+                await deleteFromCloud(staff.imageUrl);
+            }
+        )
+
+        return new NextResponse(null, { status: 204 });
+    
+    } catch (error) {
+        console.log(error);
+    
+        if (error instanceof PrismaClientKnownRequestError)
+            if (error.code === "P2025")
+                return NextResponse.json({ error: "Funfact not found" }, { status: 404 });
+    
         return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
 }

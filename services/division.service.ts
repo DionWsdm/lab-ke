@@ -20,17 +20,17 @@ export async function createDivision(division: CreateDivisionInput)
     });
 }
 
-export async function deleteDivision(number: number)
+export async function deleteDivision(id: number)
 {
     return await prisma.division.delete({
-        where: { number }
+        where: { id }
     });
 }
 
-export async function updateDivision(number: number, achievementId: number, title: string)
+export async function updateDivision(id: number, achievementId: number, title: string)
 {
     return await prisma.division.update({
-        where: { number },
+        where: { id },
         data: { title }
     })
 }

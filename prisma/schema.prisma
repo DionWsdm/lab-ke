@@ -13,7 +13,8 @@ datasource db {
 }
 
 model Division {
-  number Int @id
+  id Int @id @default(autoincrement())
+  number Int
   title String @unique
 
   staffs Staff[]
@@ -25,9 +26,9 @@ model Staff {
   imageUrl String
   role String?
   linkedin String
-  divisionNumber Int
+  divisionId Int
 
-  division Division @relation(fields: [divisionNumber], references: [number], onDelete: Cascade)
+  division Division @relation(fields: [divisionId], references: [id], onDelete: Cascade)
 }
 
 model Funfact {

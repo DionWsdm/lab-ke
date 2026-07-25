@@ -15,7 +15,7 @@ export async function POST(req: NextRequest)
             image: formData.get("image"),
             role: formData.get("role"),
             linkedin: formData.get("linkedin"),
-            divisionNumber: formData.get("divisionNumber"),
+            divisionId: formData.get("divisionId"),
         }
         
         const parsed = createStaffSchema.parse(staffData);
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest)
             name: parsed.name,
             role: parsed.role,
             linkedin: parsed.linkedin,
-            divisionNumber: parsed.divisionNumber
+            divisionId: parsed.divisionId
         };
 
         const staff = await createStaff(data);

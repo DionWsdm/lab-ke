@@ -6,7 +6,7 @@ interface CreateStaff {
     imageUrl: string;
     role: string;
     linkedin: string;
-    divisionNumber: number;
+    divisionId: number;
 }
 
 
