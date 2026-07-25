@@ -172,14 +172,15 @@ export interface Award {
 }
 
 export interface Division {
-    id: number,
+    number: number,
     title: string,
 }
 
 export interface Staff {
     id: number,
+    imageUrl: string, 
     name: string,
-    role: string,
+    role: string | null,
     linkedin: string,
-    divisionId: number,
+    divisionNumber: number,
 }

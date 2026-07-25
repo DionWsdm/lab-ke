@@ -1,5 +1,13 @@
 import { prisma } from "@/lib/prisma";
-import { CreateStaffInput, UpdateStaffInput } from "@/lib/schemas/staff.schema";
+import { UpdateStaffInput } from "@/lib/schemas/staff.schema";
+
+interface CreateStaff {
+    name: string;
+    imageUrl: string;
+    role: string;
+    linkedin: string;
+    divisionNumber: number;
+}
 
 
 export async function getStaffs()
@@ -7,7 +15,7 @@ export async function getStaffs()
     return await prisma.staff.findMany();
 }
 
-export async function createStaff(staff: CreateStaffInput)
+export async function createStaff(staff: CreateStaff)
 {
     return await prisma.staff.create({
         data: staff
