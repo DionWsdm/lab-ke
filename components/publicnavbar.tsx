@@ -7,26 +7,23 @@ import { entitle } from "@/utils/util";
 import { Button } from "./ui/button";
 import { LogoText } from "./logo";
 import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 
-function NavbarLabel({ page, pageStateProps, onClose }: {
+function NavbarLabel({ page, pageStateProps, currentPath, onClose }: {
     page: string;
     pageStateProps: PublicPageStateProps;
+    currentPath: string;
     onClose?: () => void;
 }) {
-    const [currentPage, setCurrentPage] = pageStateProps;
-    const target = page === "home" ? "/" : `/${page.replaceAll(' ', '-')}`;
+    const validPage = page.replaceAll(' ', '-');
+    const target = page === "home" ? "/" : `/${validPage}`;
     const pageName = entitle(page);
-    const publicPage = page as PublicPageType;
 
     return (
         <Link
             href={target}
-            onClick={() => {
-                setCurrentPage(publicPage);
-                onClose?.();
-            }}
         >
-            {currentPage === page ? (
+            { currentPath === target ? (
                 <p className="text-base-primary font-semibold border-b-base-primary border-b-2 py-1">{pageName}</p>
             ) : (
                 <p className="text-text-primary font-medium py-1 hover:text-base-primary transition-colors">{pageName}</p>
@@ -37,6 +34,8 @@ function NavbarLabel({ page, pageStateProps, onClose }: {
 
 export default function PublicNavbar() {
     const pageStateProps: PublicPageStateProps = useState<PublicPageType>("home");
+
+    const pathName = usePathname();
     const [menuOpen, setMenuOpen] = useState(false);
 
     return (
@@ -48,7 +47,7 @@ export default function PublicNavbar() {
                 {/* Desktop nav */}
                 <div className="hidden lg:flex flex-row gap-9">
                     {publicPages.map((page) => (
-                        <NavbarLabel key={page} page={page} pageStateProps={pageStateProps} />
+                        <NavbarLabel key={page} page={page} currentPath={pathName} pageStateProps={pageStateProps} />
                     ))}
                 </div>
 
@@ -74,6 +73,7 @@ export default function PublicNavbar() {
                         <NavbarLabel
                             key={page}
                             page={page}
+                            currentPath={pathName}
                             pageStateProps={pageStateProps}
                             onClose={() => setMenuOpen(false)}
                         />

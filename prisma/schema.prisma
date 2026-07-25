@@ -12,6 +12,21 @@ datasource db {
   provider = "postgresql"
 }
 
+model Article {
+  id Int @id @default(autoincrement())
+  title String
+  topic String
+  imageUrl String
+  content String
+}
+
+model Research {
+  id Int @id @default(autoincrement())
+  title String
+  journal String
+  doi String @unique
+}
+
 model Division {
   id Int @id @default(autoincrement())
   number Int
@@ -28,7 +43,7 @@ model Staff {
   linkedin String
   divisionId Int
 
-  division Division @relation(fields: [divisionId], references: [id], onDelete: Cascade)
+  division Division @relation(fields: [divisionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 }
 
 model Funfact {

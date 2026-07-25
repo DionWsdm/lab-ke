@@ -50,4 +50,17 @@ export async function deleteFromCloud(fileUrl: string)
   }
 }
 
+export async function deleteManyFromCloud(fileUrls: string[])
+{
+  try {
+    await cloudinary.api
+      .delete_resources(fileUrls, {
+        resource_type: 'auto',
+        invalidate: true,
+      }).then(result => console.log(result));
+  } catch (error) {
+      throw (error);
+  }
+}
+
 export default cloudinary;

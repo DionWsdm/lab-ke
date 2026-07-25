@@ -7,6 +7,8 @@ import { Staff } from "@/interfaces/interface";
 import { prisma } from "@/lib/prisma";
 import Image from "next/image";
 import DeleteStaffDialog from "@/components/dialogs/delete-staff-dialog";
+import DeleteDivisionDialog from "@/components/dialogs/delete-division-dialog";
+import EditDivisionDialog from "@/components/dialogs/edit-division-dialog";
 
 function StaffCard({ staff, isAdmin } : { staff: Staff, isAdmin: boolean })
 {
@@ -39,7 +41,16 @@ function DivisionStaffs({ division, staffs, isAdmin = false } : { division: Divi
         <div className="flex flex-col gap-5 w-full">
             <div className="flex gap-3 py-5 border-b border-text-highlight">
                 { isAdmin ? <div className="flex w-10 items-center justify-center rounded-full text-white font-bold bg-base-primary">{division.number}</div> : <></> }
-                <p className="text-3xl text-base-primary font-bold w-full">{division.title}</p>
+                <div className="flex w-full justify-between">
+                    <p className="text-3xl text-base-primary font-bold">{division.title}</p>
+                    { isAdmin ?
+                        <div className="flex gap-1 items-center">
+                            <EditDivisionDialog division={division} />
+                            <DeleteDivisionDialog divisionId={division.id} divisionTitle={division.title} />
+                        </div> : 
+                        <></>
+                    }
+                </div>
             </div>
             <div className="flex flex-col gap-3">
                 { isAdmin ? <CreateStaffDialog division={division}/> : <></> }
