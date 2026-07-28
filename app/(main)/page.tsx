@@ -8,7 +8,7 @@ import Vision from "@/sections/public/home/vision";
 
 export default function Home() {
   return (
-    <div className="flex flex-col gap-20 font-sans dark:bg-black">
+    <div className="flex flex-col gap-20 font-sans dark:bg-black w-2xs md:w-3xl lg:w-5xl xl:w-7xl">
       <Hero />
       <Vision />
       <Area />

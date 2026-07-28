@@ -8,7 +8,7 @@ function AreaCard({ icon, title, desc }: { icon: LucideIcon, title: string, desc
     const Icon = icon;
 
     return (
-        <Card className="flex flex-col gap-6 w-100 p-10">
+        <Card className="flex flex-col gap-6 w-90 h-100 p-10">
             <div className="flex items-center justify-center size-16 bg-base-primary/5">
                 <Icon className="size-6 text-base-primary"/>
             </div>
@@ -60,7 +60,7 @@ export default function Area()
     ];
 
     return (
-        <div className="flex flex-col gap-16 w-7xl">
+        <div className="flex flex-col gap-16 w-full">
             <p className="text-h4">Core Research Areas</p>
             <div className="flex flex-row flex-wrap gap-8 items-center justify-center w-full">
                 {areas.map((area, index) => <AreaCard icon={area.icon} title={area.title} desc={area.desc} key={index}/>)}
