@@ -7,7 +7,6 @@ import React, { useRef, useState } from "react";
 import { FileText, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
 import { Division } from "@/interfaces/interface";
 
 export default function CreateStaffDialog({ division } : { division: Division })

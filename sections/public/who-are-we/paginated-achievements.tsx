@@ -25,23 +25,23 @@ function CurrentAchievement({ achievement, isAdmin }: { achievement: Achievement
     const awards = [firstAward || "", secondAward || "", thirdAward || "", fourthAward || ""];
 
     return (
-        <Card className="flex flex-col gap-5 border-t-6 border-r border-l border-b border-base-primary p-8 w-160">
-                <div className="flex flex-row gap-3 items-center">
+        <Card className="flex flex-col gap-3 lg:gap-5 border-t-6 border-r border-l border-b border-base-primary p-8 w-full lg:w-160">
+                <div className="flex flex-row gap-3 items-center text-b5 md:text-b4">
                     <p className="px-3 py-1 bg-base-primary rounded-full text-white font-bold">CURRENT ACHIEVEMENT</p>
                     <p className="text-base-primary font-bold">ENERGY CONVERSION LAB {year}</p>
                 </div>
                 <div className="flex flex-row text-text-primary items-center gap-1">
                     <MapPin className="size-4"/>
-                    <p className="text-b3">{location}</p>
+                    <p className="text-b5 md:text-b3">{location}</p>
                 </div>
-                <p className="text-h3 font-bold">{title}</p>
-                <p className="text-2xl font-semibold text-base-primary">{secondTitle}</p>
+                <p className="text-h4 xl:text-h3 font-bold">{title}</p>
+                <p className="text-h5 font-semibold text-base-primary">{secondTitle}</p>
                 { awards ? 
                     <div className="flex flex-wrap gap-3 text-b3 ">
                         {awards.map((award, index) => award.length ? <Award award={award} key={index} /> : <></>)}
                     </div> : <></>
                 }
-                <p className="text-text-primary text-b4">{desc}</p>
+                <p className="text-text-primary text-b5 md:text-b4">{desc}</p>
                 { isAdmin ? 
                     <div className="flex gap-2 w-full">
                         <EditAchievementDialog achievement={achievement}/>
@@ -58,7 +58,7 @@ function Achievement({ achievement, isAdmin }: { achievement: Achievement, isAdm
     const awards = [firstAward || "", secondAward || "", thirdAward || "", fourthAward || ""];
 
     return (
-        <Card className="border border-base-primary flex flex-col p-8 w-150">
+        <Card className="border border-base-primary flex flex-col p-8 w-full lg:w-150">
             <div className="flex justify-between text-b5 font-bold">
                 <p className="text-base-primary">ENERGY CONVERSION LAB {year}</p>
                 <p className="text-text-primary">{location}</p>
@@ -83,7 +83,7 @@ function Achievement({ achievement, isAdmin }: { achievement: Achievement, isAdm
 function FirstPage({ isAdmin, achievements } : { isAdmin: boolean, achievements: Achievement[]})
 {
     return (
-        <div className="flex flex-row gap-5 w-full">
+        <div className="flex flex-col items-center lg:flex-row gap-5 w-full">
             <CurrentAchievement isAdmin={isAdmin} achievement={achievements[0]}/>
             <div className="flex flex-col gap-5">
                 {achievements.slice(1).map((achievement, index) => <Achievement isAdmin={isAdmin} achievement={achievement} key={index}/>)}
@@ -107,7 +107,7 @@ export default function PaginatedAchievement({ isAdmin, achievements } : { isAdm
     const AchievementContent = page === 1 ? <FirstPage achievements={achievements.slice(0, 3)} isAdmin={isAdmin} /> : <NonFirstPage achievements={achievements.slice(page*3-2, page*3+1)} isAdmin={isAdmin} />
     
     return (
-        <div className="flex flex-col gap-10 w-full">
+        <div className="flex flex-col gap-5 lg:gap-10 w-full">
             {AchievementContent}
             <PaginationComp totalItems={achievements.length} itemPerPage={4} currentPage={page} setPage={setPage}/>
         </div>

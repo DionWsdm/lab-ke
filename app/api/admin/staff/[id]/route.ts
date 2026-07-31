@@ -31,7 +31,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
         if (error instanceof PrismaClientKnownRequestError)
             if (error.code === "P2025")
-                return NextResponse.json({ error: "staff not found!" }, { status: 404 });
+                return NextResponse.json({ error: "Staff not found!" }, { status: 404 });
 
         return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
@@ -57,7 +57,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     
         if (error instanceof PrismaClientKnownRequestError)
             if (error.code === "P2025")
-                return NextResponse.json({ error: "Funfact not found" }, { status: 404 });
+                return NextResponse.json({ error: "Staff not found" }, { status: 404 });
     
         return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }

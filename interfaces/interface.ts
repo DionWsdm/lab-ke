@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { title } from "process";
 
-export const publicPages = ["home", "who are we", "activity", "calculator", "training"] as const;
+export const publicPages = ["home", "who are we", "our works", "calculator", "training"] as const;
 export type PublicPageType = typeof publicPages[number];
 export type PublicPageStateProps = [PublicPageType, Dispatch<SetStateAction<PublicPageType>>];
 
@@ -44,7 +44,7 @@ export const adminPages = [
     },
     {
         icon: Newspaper,
-        title: "news",
+        title: "article",
     },
     {
         icon: Users,
@@ -54,7 +54,7 @@ export const adminPages = [
 export type AdminPageType = typeof adminPages[number];
 export type AdminPageStateProps = [AdminPageType, Dispatch<SetStateAction<AdminPageType>>];
 
-export type RecentActivityCategory = "news" | "event" | "training" | "research" | "team";
+export type RecentActivityCategory = "article" | "event" | "training" | "research" | "team";
 export const recentActivityTimeRanges = ["Last 24 hours", "Last 7 days", "Last 30 days"] as const;
 export type RecentActivityTimeRange = typeof recentActivityTimeRanges[number];
 export interface RecentActivity {
@@ -184,4 +184,13 @@ export interface Staff {
     role: string | null,
     linkedin: string,
     divisionId: number,
+}
+
+export interface Article {
+    id: string,
+    title: string,
+    topic: string,
+    content: string,
+    imageUrl: string,
+    createdAt: Date,
 }
