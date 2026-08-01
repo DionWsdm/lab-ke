@@ -26,7 +26,7 @@ export default function ArticleDetailComp({ article, isAdmin = false }: { articl
                 <div className="px-2 py-1 bg-base-primary">
                     <p className="text-white">{article.topic.toUpperCase()}</p>
                 </div>
-                <p className="text-h2">{article.title}</p>
+                <p className="text-h4 md:text-h3 xl:text-h2">{article.title}</p>
                 <div className="flex gap-3 text-text-primary">
                     <p>Created by: Admin</p>
                     <p>{getDateString(article.createdAt)}</p>

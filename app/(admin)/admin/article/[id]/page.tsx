@@ -15,7 +15,7 @@ export default async function ArticleDetail({ params }: { params: Promise<{ id: 
         );
 
     return (
-        <div className="flex flex-col items-center gap-5 w-7xl min-h-screen mx-auto px-6 py-12">
+        <div className="flex flex-col items-center gap-5 w-xs md:w-3xl lg:w-5xl xl:w-7xl min-h-screen mx-auto px-6 py-12">
             <ArticleDetailComp article={article} isAdmin />
         </div>
     );
