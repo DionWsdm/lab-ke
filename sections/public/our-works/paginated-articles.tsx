@@ -28,7 +28,7 @@ function CurrentArticle({ article, isAdmin }: { article: Article, isAdmin: boole
                         <Calendar className="size-4"/>
                         <p>{getDateString(createdAt)}</p>
                     </div>
-                    <Link href={`/article/${id}`} className="flex flex-row items-center gap-1 text-base-primary border-b border-base-primary">
+                    <Link href={ isAdmin ? `/admin/article/${id}` : `/our-works/article/${id}` } className="flex flex-row items-center gap-1 text-base-primary border-b border-base-primary">
                         <p>Read More</p>
                         <ArrowRight className="size-4"/>
                     </Link>
@@ -57,7 +57,7 @@ function Article({ article, isAdmin }: { article: Article, isAdmin: boolean })
                         <Calendar className="size-4"/>
                         <p>{toDateTimeLocal(createdAt)}</p>
                     </div>
-                    <Link href={`/article/${id}`} className="flex flex-row items-center gap-1 text-base-primary border-b border-base-primary">
+                    <Link href={ isAdmin ? `/admin/article/${id}` : `/our-works/article/${id}` } className="flex flex-row items-center gap-1 text-base-primary border-b border-base-primary">
                         <p>Read More</p>
                         <ArrowRight className="size-4"/>
                     </Link>

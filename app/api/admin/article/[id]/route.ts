@@ -1,4 +1,4 @@
-import { deleteFromCloud } from "@/lib/cloudinary";
+import { deleteFromCloud, uploadToCloud } from "@/lib/cloudinary";
 import { updateArticleSchema } from "@/lib/schemas/article.schema";
 import { deleteArticle, updateArticle } from "@/services/article.service";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
@@ -12,6 +12,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     try {
         const body = await req.json()
         const parsed = updateArticleSchema.parse(body);
+
+        let imageUrl;
+
+        if (parsed.image)
+            imageUrl = await uploadToCloud(parsed.image, "article")
 
         const { id } = await params;
 

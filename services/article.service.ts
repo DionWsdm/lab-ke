@@ -17,6 +17,12 @@ export async function getArticles()
     });
 }
 
+export async function getArticle(id: string) {
+    return await prisma.article.findUnique({
+        where: { id }
+    });
+}
+
 export async function createArticle(division: CreateArticle)
 {
     return await prisma.article.create({
