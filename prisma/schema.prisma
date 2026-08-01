@@ -26,6 +26,7 @@ model Research {
   title String
   journal String
   doi String @unique
+  createdAt DateTime @default(now())
 }
 
 model Division {

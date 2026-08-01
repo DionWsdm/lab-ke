@@ -194,3 +194,11 @@ export interface Article {
     imageUrl: string,
     createdAt: Date,
 }
+
+export interface Research {
+    id: number,
+    title: string,
+    journal: string,
+    doi: string,
+    createdAt: Date,
+}

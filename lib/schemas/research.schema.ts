@@ -1,14 +1,16 @@
 import { z } from "zod"
 
-export const createDivisionSchema = z.object({
-    number: z.number().min(1, "Number minimum is 1"),
-    title: z.string().min(1, "title is required!").max(100, "title is too long (max 100 chars)" ),
+export const createResearchSchema = z.object({
+    title: z.string().min(1, "title is required!"),
+    journal: z.string().min(1, "title is required!"),
+    doi: z.string().min(1, "title is required!"),
 });
 
-export const updateDivisionSchema = z.object({
-    number: z.number().optional(),
-    title: z.string().max(100, "title is too long (max 100 chars)" ).optional(),
-})
+export const updateResearchSchema = z.object({
+    title: z.string().min(1, "title is required!").optional(),
+    journal: z.string().min(1, "title is required!").optional(),
+    doi: z.string().min(1, "title is required!").optional(),
+});
 
-export type CreateDivisionInput = z.infer<typeof createDivisionSchema>;
-export type updateDivisionInput = z.infer<typeof updateDivisionSchema>;
+export type CreateResearchInput = z.infer<typeof createResearchSchema>;
+export type UpdateResearchInput = z.infer<typeof updateResearchSchema>;
