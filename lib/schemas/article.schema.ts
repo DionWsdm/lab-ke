@@ -13,7 +13,6 @@ export const createArticleSchema = z.object({
 export const updateArticleSchema = z.object({
     title: z.string().min(1, "title is required!").optional(),
     topic: z.string().min(1, "topic is required!").max(50, "topic is too long (max 50 chars)").optional(),
-    image: z.file().max(MAX_FILE_SIZE, "Maximum file size is 2 MB").mime(mimes).optional(),
     content: z.string().min(1, "content is required!").optional(),
 })
 

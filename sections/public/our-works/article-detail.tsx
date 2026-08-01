@@ -1,23 +1,24 @@
 import { Article } from "@/interfaces/interface";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getDateString } from "@/utils/util";
 import Image from "next/image";
+import EditArticleDialog from "@/components/dialogs/edit-article-dialog";
+import DeleteArticleDialog from "@/components/dialogs/delete-article-dialog";
+import Back from "@/components/back";
 
 
 export default function ArticleDetailComp({ article, isAdmin = false }: { article: Article, isAdmin?: boolean })
 {
+    const paragraphs = article.content.split("\n");
+
     return (
         <div className="flex flex-col gap-10 w-full">
             <div className="flex justify-between">
-                <Link href="/our-works" className="flex gap-1 items-center text-base-primary border-b border-base-primary w-43">
-                    <ArrowLeft className="size-4"/>
-                    <p>Back to Our Works</p>
-                </Link>
+                <Back />
                 {   
                     isAdmin ?
                     <div className="flex gap-1">
-                        
+                        <EditArticleDialog article={article} />
+                        <DeleteArticleDialog articleId={article.id} articleTitle={article.title}/>
                     </div> : <></>
                 }
             </div>
@@ -32,7 +33,9 @@ export default function ArticleDetailComp({ article, isAdmin = false }: { articl
                 </div>
             </div>
             <Image src={article.imageUrl} alt={article.title} width={1000} height={1000} className="w-3xl object-cover m-auto"/>
-            <p>{article.content}</p>
+            <div className="flex flex-col gap-5">
+                {paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            </div>
         </div>
     );
 }
