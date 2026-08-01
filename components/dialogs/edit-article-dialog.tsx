@@ -21,15 +21,11 @@ export default function EditArticleDialog({ article } : { article: Article })
     const submitArticle = async () => {
         try {
             const ENDPOINT_API_URL = `/api/admin/article/${article.id}`;
-
-            const formData = new FormData();
-            formData.append("title", title);
-            formData.append("content", content);
-            formData.append("topic", topic);
+            const payload = { title, topic, content }
 
             const res = await fetch(ENDPOINT_API_URL, {
                 method: 'PATCH',
-                body: formData,
+                body: JSON.stringify(payload),
                 credentials: 'include',
             })
 

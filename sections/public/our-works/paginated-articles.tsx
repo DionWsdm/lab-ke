@@ -13,17 +13,17 @@ function CurrentArticle({ article, isAdmin }: { article: Article, isAdmin: boole
     const { id, title, topic, imageUrl, content, createdAt } = article;
 
     return (
-        <Card className="flex flex-col lg:flex-row gap-0 p-0 w-full h-90 rounded-none">
-            <Image src={imageUrl} alt={title} width={1000} height={1000} className="w-110 h-full object-cover rounded-none" />
-            <div className="flex flex-col items-center py-7 w-110 h-full">
-                <div className="flex flex-col gap-2 w-95 h-full">
+        <Card className="flex flex-col lg:flex-row gap-0 p-0 w-xs lg:w-full h-110 lg:h-90 rounded-none">
+            <Image src={imageUrl} alt={title} width={1000} height={1000} className="w-full lg:w-110 h-full object-cover rounded-none" />
+            <div className="flex flex-col items-center py-3 lg:py-7 w-full lg:w-110 h-full">
+                <div className="flex flex-col gap-2 w-2xs lg:w-95 h-full">
                     <div className="px-2 py-1 bg-base-primary">
-                        <p className="text-white">{topic.toUpperCase()}</p>
+                        <p className="text-white text-b5 lg:text-b4">{topic.toUpperCase()}</p>
                     </div>
-                    <p className="text-h4">{title}</p>
-                    <p>{content.slice(0, 200)}...</p>
+                    <p className="text-h5 lg:text-h4">{title}</p>
+                    <p className="text-b5 lg:text-b4">{content.slice(0, 200)}...</p>
                 </div>
-                <div className="flex justify-between w-95">
+                <div className="flex justify-between w-2xs lg:w-95 text-b5 lg:text-b4 max-w-full">
                     <div className="flex gap-1 items-center">
                         <Calendar className="size-4"/>
                         <p>{getDateString(createdAt)}</p>
@@ -43,16 +43,16 @@ function Article({ article, isAdmin }: { article: Article, isAdmin: boolean })
     const { id, title, topic, imageUrl, content, createdAt } = article;
 
     return (
-        <Card className="flex flex-col lg:flex-row gap-3 lg:gap-5 p-8 w-full lg:w-110 h-75 rounded-none">
-            <div className="flex flex-col justify-between w-110 h-full">
-                <div className="flex flex-col gap-2 w-95">
+        <Card className="flex flex-col lg:flex-row gap-3 lg:gap-5 w-xs lg:w-110 h-75 rounded-none">
+            <div className="flex flex-col items-center justify-between lg:py-7 w-full lg:w-110 h-full">
+                <div className="flex flex-col gap-2 w-2xs lg:w-95">
                     <div className="px-2 py-1 bg-base-primary">
-                        <p className="text-white">{topic.toUpperCase()}</p>
+                        <p className="text-white text-b5 lg:text-b4">{topic.toUpperCase()}</p>
                     </div>
-                    <p className="text-h4">{title}</p>
-                    <p>{content.slice(0, 200)}...</p>
+                    <p className="text-h5 lg:text-h4">{title}</p>
+                    <p className="text-b5 lg:text-b4">{content.slice(0, 200)}...</p>
                 </div>
-                <div className="flex justify-between w-95">
+                <div className="flex justify-between w-2xs lg:w-95 text-b5 lg:text-b4">
                     <div className="flex items-center gap-1">
                         <Calendar className="size-4"/>
                         <p>{toDateTimeLocal(createdAt)}</p>
@@ -71,7 +71,7 @@ function FirstPage({ isAdmin, articles } : { isAdmin: boolean, articles: Article
 {
     return (
         <div className="w-full">
-            <div className="flex flex-col gap-5 w-4xl">
+            <div className="flex flex-col items-center gap-5 w-full xl:w-4xl">
                 <CurrentArticle isAdmin={isAdmin} article={articles[0]}/>
                 <div className="flex flex-col lg:flex-row gap-5">
                     {articles.slice(1, 3).map((article, index) => <Article isAdmin={isAdmin} article={article} key={index}/>)}
@@ -84,7 +84,7 @@ function FirstPage({ isAdmin, articles } : { isAdmin: boolean, articles: Article
 function NonFirstPage({ isAdmin, articles } : { isAdmin: boolean, articles: Article[]})
 {
     return (
-        <div className="flex flex-row gap-5 w-full">
+        <div className="flex flex-row items-center gap-5 w-full">
             {articles.map((article, index) => <Article isAdmin={isAdmin} article={article} key={index}/>)}
         </div>
     );

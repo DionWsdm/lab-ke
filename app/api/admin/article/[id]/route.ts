@@ -13,11 +13,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         const body = await req.json()
         const parsed = updateArticleSchema.parse(body);
 
-        let imageUrl;
-
-        if (parsed.image)
-            imageUrl = await uploadToCloud(parsed.image, "article")
-
         const { id } = await params;
 
         await updateArticle(id, parsed);
