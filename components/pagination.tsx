@@ -25,7 +25,7 @@ export default function PaginationComp({ totalItems, itemPerPage, currentPage, s
     for (let ii = currentPage-3; ii > 1 && ii < currentPage; ii++)
     {
         const PaginationItemVar = (
-            <PaginationItem>
+            <PaginationItem key={ii}>
                 <PaginationLink>{ii+1}</PaginationLink>
             </PaginationItem>
         );
@@ -41,7 +41,7 @@ export default function PaginationComp({ totalItems, itemPerPage, currentPage, s
     for (let ii = currentPage+1; ii < totalPage && ii < currentPage+3; ii++)
     {
         const PaginationItemVar = (
-            <PaginationItem>
+            <PaginationItem key={ii}>
                 <PaginationLink>{ii+1}</PaginationLink>
             </PaginationItem>
         );

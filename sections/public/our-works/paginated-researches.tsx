@@ -38,7 +38,7 @@ function Researches({ researches, isAdmin }: { researches: Research[], isAdmin: 
                 <p className="w-20">DOI</p>
             </div>
             {
-                researches.map((research) => <Research research={research} isAdmin={isAdmin} />)
+                researches.map((research, index) => <Research research={research} isAdmin={isAdmin} key={index} />)
             }
         </div>
     );

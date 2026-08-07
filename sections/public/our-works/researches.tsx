@@ -25,7 +25,7 @@ export default async function Researches({ isAdmin = false }: { isAdmin?: boolea
                     <p className="text-3xl text-base-primary font-bold">Recent researches</p>
                     </div> : <></>
             }
-            <PaginatedResearch isAdmin={isAdmin} researches={researches}/>    
+            <PaginatedResearch isAdmin={isAdmin} researches={researches} key={1}/>    
         </div>
     );
 }
