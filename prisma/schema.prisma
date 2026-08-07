@@ -23,6 +23,7 @@ model Article {
 
 model Research {
   id Int @id @default(autoincrement())
+  date DateTime
   title String
   journal String
   doi String @unique

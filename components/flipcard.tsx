@@ -26,7 +26,7 @@ export default function FlipCard({ isAdmin, funfact } : { isAdmin: boolean, funf
         <Card className="absolute flex flex-col gap-10 backface-hidden bg-black w-full h-full items-center justify-center shadow-xl">
           <p className="text-base-primary font-bold text-2xl">DID YOU <span className="text-white text-2xl">KNOW?</span></p>
           <div className="flex flex-col gap-5 text-base-primary font-bold items-center">
-            <p className="">{funfact.id}</p>
+            <p className="text-h2">{funfact.id}</p>
           </div>
           <p className="text-gray-400 text-b3 max-w-80">{funfact.title}</p>
         </Card>

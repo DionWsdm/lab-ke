@@ -1,6 +1,8 @@
+import CreateResearchDialog from "@/components/dialogs/create-research-dialog";
 import { getResearches } from "@/services/research.service";
+import PaginatedResearch from "./paginated-researches";
 
-export default async function Researches({ isAdmin }: { isAdmin: boolean })
+export default async function Researches({ isAdmin = false }: { isAdmin?: boolean })
 {
     const researches = await getResearches();
 
@@ -11,9 +13,8 @@ export default async function Researches({ isAdmin }: { isAdmin: boolean })
                     <div className="flex flex-col w-full">
                         <p className="text-3xl text-base-primary font-bold">researches</p>
                         <p>Currently, there are no researches to show.</p>
-                    </div> : <></>
+                    </div> : <p>Currently, there are no researches to show.</p>
                 }
-                <p>Currently, there are no researches to show.</p>
             </div>
         );
     
@@ -24,7 +25,7 @@ export default async function Researches({ isAdmin }: { isAdmin: boolean })
                     <p className="text-3xl text-base-primary font-bold">Recent researches</p>
                     </div> : <></>
             }
-            {/* <PaginatedResearch isAdmin={isAdmin} researches={researches}/>     */}
+            <PaginatedResearch isAdmin={isAdmin} researches={researches}/>    
         </div>
     );
 }

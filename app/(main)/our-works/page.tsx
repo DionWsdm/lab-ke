@@ -8,7 +8,7 @@ export default function OurWorks()
     return (
         <div className="flex flex-col gap-20 w-2xs md:w-3xl lg:w-5xl xl:w-7xl mt-10">
             <Articles />
-            <Researches isAdmin />
+            <Researches />
         </div>
     )
 }

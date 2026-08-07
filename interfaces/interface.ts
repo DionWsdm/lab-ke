@@ -198,6 +198,7 @@ export interface Article {
 export interface Research {
     id: number,
     title: string,
+    date: Date,
     journal: string,
     doi: string,
     createdAt: Date,

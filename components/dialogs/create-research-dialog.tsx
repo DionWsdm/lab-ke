@@ -4,10 +4,12 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
+import { toast } from "sonner";
 
 
 export default function CreateResearchDialog()
 {
+    const [date, setDate] = useState("");
     const [title, setTitle] = useState("");
     const [journal, setJournal] = useState("");
     const [doi, setDoi] = useState("");
@@ -15,7 +17,8 @@ export default function CreateResearchDialog()
     const submitResearch = async () => {
         try {
             const ENDPOINT_API_URL = `/api/admin/research/`;
-            const payload = { title, journal, doi }
+            const validDate = new Date(date);
+            const payload = { title, date: validDate.toISOString(), journal, doi }
 
             const res = await fetch(ENDPOINT_API_URL, {
                 method: 'POST',
@@ -32,8 +35,14 @@ export default function CreateResearchDialog()
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        await submitResearch();
-        window.location.reload();
+        const toastId = toast.loading("Creating research...")
+        try {
+            await submitResearch();
+            toast.success("Research created successfully!",  { id: toastId })
+            window.location.reload();
+        } catch {
+            toast.error("Failed to create research");
+        }
     };
 
     return (
@@ -55,14 +64,18 @@ export default function CreateResearchDialog()
                 <div className="flex flex-col gap-5">
                     <div className="flex flex-col gap-1">
                         <Label htmlFor="title-input">Title <span className="text-base-primary">*</span></Label>
-                        <Input value={title} onChange={(e) => setTitle(e.target.value)} id="title-input" type="text" placeholder="Fun fact title" required/>
+                        <Input value={title} onChange={(e) => setTitle(e.target.value)} id="title-input" type="text" placeholder="Research Title" required/>
                     </div>
-                    <div className="relative flex flex-col gap-1 mb-6">
-                        <Label htmlFor="journal-input">Journal <span className="text-base-primary">*</span><span className="text-base-primary">*</span></Label>
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="date-input">Publication Date<span className="text-base-primary">*</span></Label>
+                        <Input value={date} onChange={(e) => setDate(e.target.value)} id="date-input" type="date" required/>
+                    </div>
+                    <div className="relative flex flex-col gap-1">
+                        <Label htmlFor="journal-input">Journal <span className="text-base-primary">*</span></Label>
                         <Input value={journal} onChange={(e) => setJournal(e.target.value)} id="journal-input" type="text" placeholder="Journal name" required/>
                     </div>
                     <div className="relative flex flex-col gap-1 mb-6">
-                        <Label htmlFor="doi-input">DOI <span className="text-base-primary">*</span><span className="text-base-primary">*</span></Label>
+                        <Label htmlFor="doi-input">DOI <span className="text-base-primary">*</span></Label>
                         <Input value={doi} onChange={(e) => setDoi(e.target.value)} id="doi-input" type="text" placeholder="DOI" required/>
                     </div>
                 </div>

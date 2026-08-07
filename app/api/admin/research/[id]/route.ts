@@ -41,7 +41,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
         const { id } = await params;
         const researchId = Number(id);
     
-        const research = await deleteResearch(researchId);
+        await deleteResearch(researchId);
 
         return new NextResponse(null, { status: 204 });
     
