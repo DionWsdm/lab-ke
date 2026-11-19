@@ -1,12 +1,9 @@
-import UnderMaintenance from "@/components/under-maintenance";
+import CalculatorTools from "@/sections/public/calculator/calculator";
 
 
 export default function Calculator()
 {
     return (
-        // <div>
-
-        // </div>
-        <UnderMaintenance />
+        <CalculatorTools />
     );
 }
