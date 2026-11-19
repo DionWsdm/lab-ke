@@ -9,6 +9,9 @@ import {
   FlaskConical,
   Home,
 } from "lucide-react";
+import TrainingContact from "@/components/training-contact";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useRegistrationStore } from "@/stores/registrationStore";
 
@@ -36,6 +39,16 @@ const steps = [
 export default function RegistrationSubmittedPage() {
   const router = useRouter();
   const { email } = useRegistrationStore();
+  const { trainingId } = useParams<{ trainingId: string }>();
+  const [contact, setContact] = useState<string | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/training/${trainingId}`, { signal: controller.signal })
+      .then((res) => { if (!res.ok) throw new Error("Training unavailable"); return res.json(); })
+      .then((data) => setContact(data.contactPerson))
+      .catch((error) => { if (error.name !== "AbortError") console.error(error); });
+    return () => controller.abort();
+  }, [trainingId]);
   
   return (
     <div className="min-h-screen flex flex-col items-center px-6 py-16">
@@ -97,36 +110,7 @@ export default function RegistrationSubmittedPage() {
                 Contact our administrative team:
               </p>
 
-              <div className="flex items-center justify-between border border-gray-100 rounded-lg p-3 bg-gray-50 gap-5">
-                <div className="flex items-center gap-2">
-                  <UserCircle className="w-4 h-4 text-gray-400 shrink-0" />
-                  <div>
-                    <p className="text-xs font-semibold text-gray-800">
-                      Email
-                    </p>
-                  </div>
-                </div>
-                <a href="mailto:energyconversionitscampus@gmail.com" className="text-xs text-[#8B1A1A] font-medium hover:underline"> 
-                  Click Here!
-                </a>
-              </div>
-
-              <div className="flex items-center justify-between border border-gray-100 rounded-lg p-3 bg-gray-50 gap-5">
-                <div className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-gray-400 shrink-0" />
-                  <div>
-                    <p className="text-xs font-semibold text-gray-800">
-                      WhatsApp
-                    </p>
-                  </div>
-                </div>
-                <a
-                  href="https://wa.me/628517333091"
-                  className="text-xs text-[#8B1A1A] font-medium hover:underline text-right"
-                >
-                  +62 851-7333-091 (FAUZI)
-                </a>
-              </div>
+              <TrainingContact contact={contact}/>
             </CardContent>
           </Card>
         </div>

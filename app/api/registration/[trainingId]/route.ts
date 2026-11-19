@@ -33,6 +33,7 @@ export async function POST(
       select: {
         id: true,
         title: true,
+        contactPerson: true,
         registReceivedSubject: true,
         registReceivedBody: true,
       },
@@ -72,6 +73,7 @@ export async function POST(
 
     after(async () => {
       await sendRegistReceived(parsed.email, training.title, parsed.fullName, {
+        contactPerson: training.contactPerson,
         subject: training.registReceivedSubject,
         body: training.registReceivedBody,
       }).catch(console.error);

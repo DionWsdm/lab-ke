@@ -1,5 +1,6 @@
 import { Program } from "@/interfaces/interface";
 import nodemailer from "nodemailer";
+import { trainingContact } from "@/lib/training-contact";
 
 const port = Number(process.env.SMTP_PORT);
 
@@ -25,6 +26,7 @@ const transporter = nodemailer.createTransport({
 export type RegistrationEmailTemplate = {
   subject?: string | null;
   body?: string | null;
+  contactPerson?: string | null;
 };
 
 type RegistrationEmailValues = {
@@ -34,10 +36,11 @@ type RegistrationEmailValues = {
   programStartDate?: string;
   programEndDate?: string;
   groupUrl?: string;
+  contactPerson?: string;
 };
 
 function renderEmailTemplate(template: string, values: RegistrationEmailValues): string {
-  return template.replace(/\{(participantName|trainingTitle|programTitle|programStartDate|programEndDate|groupUrl)\}/g, (_, key: keyof RegistrationEmailValues) => values[key] ?? "");
+  return template.replace(/\{(participantName|trainingTitle|programTitle|programStartDate|programEndDate|groupUrl|contactPerson)\}/g, (_, key: keyof RegistrationEmailValues) => values[key] ?? "");
 }
 
 export async function notifAdminLogin(time: Date, ip: string)
@@ -73,7 +76,7 @@ Please continue to verify his/her registration data at https://lab-ke.vercel.app
 }
 
 export async function sendRegistReceived(to: string, trainingTitle: string, participantName: string, template?: RegistrationEmailTemplate) {
-  const values = { participantName, trainingTitle };
+  const values = { participantName, trainingTitle, contactPerson: trainingContact(template?.contactPerson) };
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to,
@@ -97,8 +100,7 @@ ______
 𝗦𝘂𝗿𝗮𝗯𝗮𝘆𝗮, 𝗜𝗻𝗱𝗼𝗻𝗲𝘀𝗶𝗮
 
 𝗖𝗼𝗻𝘁𝗮𝗰𝘁 𝗣𝗲𝗿𝘀𝗼𝗻:
-Kristin : +62 877-8667-0778
-Oji: +62 851-7333-0913
+${trainingContact(template?.contactPerson)}
 
 
 𝗙𝗼𝗹𝗹𝗼𝘄 𝘂𝘀 𝗳𝗼𝗿 𝘂𝗽𝗱𝗮𝘁𝗲𝘀:
@@ -118,6 +120,7 @@ export async function sendRegistVerified(to: string, trainingTitle: string, part
     programStartDate: getDateString(program.startDate),
     programEndDate: getDateString(program.endDate),
     groupUrl: program.groupUrl,
+    contactPerson: trainingContact(template?.contactPerson),
   };
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
@@ -161,8 +164,7 @@ ______
 𝗦𝘂𝗿𝗮𝗯𝗮𝘆𝗮, 𝗜𝗻𝗱𝗼𝗻𝗲𝘀𝗶𝗮
 
 𝗖𝗼𝗻𝘁𝗮𝗰𝘁 𝗣𝗲𝗿𝘀𝗼𝗻:
-Kristin : +62 877-8667-0778
-Oji: +62 851-7333-0913
+${trainingContact(template?.contactPerson)}
 
 
 𝗙𝗼𝗹𝗹𝗼𝘄 𝘂𝘀 𝗳𝗼𝗿 𝘂𝗽𝗱𝗮𝘁𝗲𝘀:
@@ -181,7 +183,7 @@ export async function sendRegistRejected(
   participantName: string,
   template?: RegistrationEmailTemplate,
 ) {
-  const values = { participantName, trainingTitle };
+  const values = { participantName, trainingTitle, contactPerson: trainingContact(template?.contactPerson) };
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to,
@@ -202,8 +204,7 @@ ______
 𝗦𝘂𝗿𝗮𝗯𝗮𝘆𝗮, 𝗜𝗻𝗱𝗼𝗻𝗲𝘀𝗶𝗮
 
 𝗖𝗼𝗻𝘁𝗮𝗰𝘁 𝗣𝗲𝗿𝘀𝗼𝗻:
-Kristin : +62 877-8667-0778
-Oji: +62 851-7333-0913
+${trainingContact(template?.contactPerson)}
 
 
 𝗙𝗼𝗹𝗹𝗼𝘄 𝘂𝘀 𝗳𝗼𝗿 𝘂𝗽𝗱𝗮𝘁𝗲𝘀:

@@ -26,6 +26,7 @@ export async function GET() {
         priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
         description: t.description,
         benefits: t.benefits,
+        contactPerson: t.contactPerson,
         programs: t.programs
       };
     });

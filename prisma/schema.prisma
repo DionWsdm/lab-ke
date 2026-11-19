@@ -82,6 +82,7 @@ model Training {
   location String @default("Online")
   description String?
   benefits String?
+  contactPerson String?
   registReceivedSubject String?
   registReceivedBody String?
   registVerifiedSubject String?

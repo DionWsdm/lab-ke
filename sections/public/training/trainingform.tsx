@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { getAvailableTrainings } from "@/app/(main)/training/training.api";
 import type { Training, TrainingStore } from "@/interfaces/interface";
 import Image from "next/image";
+import TrainingContact from "@/components/training-contact";
 
 function formatDate(dateStr: string | Date) {
   return new Date(dateStr).toLocaleDateString("en-GB", {
@@ -190,6 +191,7 @@ function Form({ training }: { training: TrainingStore }) {
                 </div>
             </div>
 
+            <TrainingContact contact={training.contactPerson}/>
             <form className="flex flex-col gap-5 w-full" onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-1">

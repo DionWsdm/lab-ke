@@ -1,4 +1,5 @@
 "use client";
+import TrainingContact from "@/components/training-contact";
 import CreateProgramDialog from "@/components/dialogs/create-program-dialog";
 import DeleteProgramDialog from "@/components/dialogs/delete-program-dialog";
 import DeleteTrainingDialog from "@/components/dialogs/delete-training-dialog";
@@ -30,6 +31,7 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
 
     const trainingInput = {
         ...training,
+        contactPerson: training.contactPerson ?? undefined,
         regisStartDate: training.regisStartDate.toISOString(),
         regisEndDate: training.regisEndDate.toISOString(),
         registReceivedSubject: training.registReceivedSubject ?? "",
@@ -91,6 +93,7 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                                     <CardTitle className="text-base text-gray-900">Detail Training</CardTitle>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
+                                    <TrainingContact contact={training.contactPerson}/>
                                     {[
                                         { icon: CalendarDays, label: "Registrasi Dibuka", value: formatDate(training.regisStartDate) },
                                         { icon: Clock, label: "Registrasi Ditutup", value: formatDate(training.regisEndDate) },

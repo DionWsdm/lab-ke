@@ -134,6 +134,7 @@ export interface TrainingSpecific {
   location: string;
   createdAt: Date;
   updatedAt: Date;
+  contactPerson?: string | null;
   registReceivedSubject: string | null;
   registReceivedBody: string | null;
   registVerifiedSubject: string | null;
@@ -155,6 +156,7 @@ export interface TrainingStore {
     priceTo: number,
     description?: string,
     benefits?: string,
+    contactPerson?: string | null,
     programs: Program[],
 }
 

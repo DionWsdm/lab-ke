@@ -83,6 +83,7 @@ export async function PATCH(
         training: {
             select: {
                 title: true,
+                contactPerson: true,
                 registVerifiedSubject: true,
                 registVerifiedBody: true,
                 registRejectedSubject: true,
@@ -95,11 +96,13 @@ export async function PATCH(
 
     if (status === "VERIFIED")
         await sendRegistVerified(updated.email, updated.training.title, updated.fullName, updated.program, {
+          contactPerson: updated.training.contactPerson,
           subject: updated.training.registVerifiedSubject,
           body: updated.training.registVerifiedBody,
         });
     else
         await sendRegistRejected(updated.email, updated.training.title, updated.fullName, {
+          contactPerson: updated.training.contactPerson,
           subject: updated.training.registRejectedSubject,
           body: updated.training.registRejectedBody,
         });

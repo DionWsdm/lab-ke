@@ -4,14 +4,15 @@ import { Button } from "../ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import { DEFAULT_TRAINING_CONTACT } from "@/lib/training-contact";
 import { Textarea } from "../ui/textarea";
 import { TrainingEmailTemplates, type TrainingEmailTemplatesValue } from "./training-email-templates";
 
-async function submitTraining(title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string, emailTemplates: TrainingEmailTemplatesValue)
+async function submitTraining(title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string, emailTemplates: TrainingEmailTemplatesValue, contactPerson: string)
 {
     try {
         const ENDPOINT_API_URL = `/api/admin/training`;
-        const payload = { title, location, regisStartDate, regisEndDate, description, benefits, ...emailTemplates };
+        const payload = { title, location, regisStartDate, regisEndDate, description, benefits, ...emailTemplates, contactPerson };
 
         const res = await fetch(ENDPOINT_API_URL, {
             method: 'POST',
@@ -35,6 +36,7 @@ export default function CreateTrainingDialog()
   const [regisEndDate, setRegisEndDate] = useState("");
   const [description, setDescription] = useState("");
   const [benefits, setBenefits] = useState("");
+    const [contactPerson, setContactPerson] = useState(DEFAULT_TRAINING_CONTACT);
   const [emailTemplates, setEmailTemplates] = useState<TrainingEmailTemplatesValue>({
     registReceivedSubject: "",
     registReceivedBody: "",
@@ -46,7 +48,7 @@ export default function CreateTrainingDialog()
   
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    await submitTraining(title, location, new Date(regisStartDate), new Date(regisEndDate), description, benefits, emailTemplates);
+    await submitTraining(title, location, new Date(regisStartDate), new Date(regisEndDate), description, benefits, emailTemplates, contactPerson);
     window.location.reload();
   };
 
@@ -91,6 +93,10 @@ export default function CreateTrainingDialog()
                     <Label htmlFor="benefits-input">Benefits (pisahkan dengan tanda '~')</Label>
                     <Textarea value={benefits} onChange={(e) => setBenefits(e.target.value)} id="benefits-input" placeholder="Benefits1 ~ Benefits2 ~ ..."/>
                 </div>
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="contact-person-input">Contact Person</Label>
+                        <Textarea id="contact-person-input" rows={4} maxLength={4000} value={contactPerson} onChange={(e) => setContactPerson(e.target.value)} placeholder="Nama: nomor WhatsApp / email (satu kontak per baris)"/>
+                    </div>
                     <TrainingEmailTemplates value={emailTemplates} onChange={setEmailTemplates}/>
             </div>
             <DialogFooter>
