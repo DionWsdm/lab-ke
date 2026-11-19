@@ -30,6 +30,12 @@ export async function POST(
 
     const training = await prisma.training.findUniqueOrThrow({
       where: { id: trainingId },
+      select: {
+        id: true,
+        title: true,
+        registReceivedSubject: true,
+        registReceivedBody: true,
+      },
     });
 
     const program = await prisma.program.findUniqueOrThrow({
@@ -65,7 +71,10 @@ export async function POST(
     ]);
 
     after(async () => {
-      await sendRegistReceived(parsed.email, training.title, parsed.fullName).catch(console.error);
+      await sendRegistReceived(parsed.email, training.title, parsed.fullName, {
+        subject: training.registReceivedSubject,
+        body: training.registReceivedBody,
+      }).catch(console.error);
       await notifyNewRegist(training.title, training.id, parsed.fullName, parsed.email).catch(console.error);
     });
 

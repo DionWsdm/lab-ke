@@ -134,6 +134,12 @@ export interface TrainingSpecific {
   location: string;
   createdAt: Date;
   updatedAt: Date;
+  registReceivedSubject: string | null;
+  registReceivedBody: string | null;
+  registVerifiedSubject: string | null;
+  registVerifiedBody: string | null;
+  registRejectedSubject: string | null;
+  registRejectedBody: string | null;
   programs: Program[];
   regisration: Registrant[];
 };

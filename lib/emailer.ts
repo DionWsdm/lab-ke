@@ -22,6 +22,24 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+export type RegistrationEmailTemplate = {
+  subject?: string | null;
+  body?: string | null;
+};
+
+type RegistrationEmailValues = {
+  participantName: string;
+  trainingTitle: string;
+  programTitle?: string;
+  programStartDate?: string;
+  programEndDate?: string;
+  groupUrl?: string;
+};
+
+function renderEmailTemplate(template: string, values: RegistrationEmailValues): string {
+  return template.replace(/\{(participantName|trainingTitle|programTitle|programStartDate|programEndDate|groupUrl)\}/g, (_, key: keyof RegistrationEmailValues) => values[key] ?? "");
+}
+
 export async function notifAdminLogin(time: Date, ip: string)
 {
     const formattedTime = time.toLocaleString("id-ID", {
@@ -54,12 +72,15 @@ Please continue to verify his/her registration data at https://lab-ke.vercel.app
   });
 }
 
-export async function sendRegistReceived(to: string, trainingTitle: string, participantName: string) {
+export async function sendRegistReceived(to: string, trainingTitle: string, participantName: string, template?: RegistrationEmailTemplate) {
+  const values = { participantName, trainingTitle };
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to,
-    subject: `Registration Received — ${trainingTitle}`,
-    text: `
+    subject: renderEmailTemplate(template?.subject?.trim() || `Registration Received — {trainingTitle}`, values),
+    text: template?.body?.trim()
+      ? renderEmailTemplate(template.body, values)
+      : `
 Dear ${participantName},
 
 
@@ -89,12 +110,22 @@ LinkedIn: Electrical Energy Conversion Laboratory
   });
 }
 
-export async function sendRegistVerified(to: string, trainingTitle: string, participantName: string, program: Program) {
+export async function sendRegistVerified(to: string, trainingTitle: string, participantName: string, program: Program, template?: RegistrationEmailTemplate) {
+  const values = {
+    participantName,
+    trainingTitle,
+    programTitle: program.title,
+    programStartDate: getDateString(program.startDate),
+    programEndDate: getDateString(program.endDate),
+    groupUrl: program.groupUrl,
+  };
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to,
-    subject: `🎉 Registration Verified — ${trainingTitle}`,
-    text: `
+    subject: renderEmailTemplate(template?.subject?.trim() || `🎉 Registration Verified — {trainingTitle}`, values),
+    text: template?.body?.trim()
+      ? renderEmailTemplate(template.body, values)
+      : `
 Dear ${participantName},
 
 Thank you for registering for the Energy Conversion ${trainingTitle}. We are pleased to confirm your participation in this program. Here’s the detailed information regarding your schedule and selected module below:
@@ -148,12 +179,16 @@ export async function sendRegistRejected(
   to: string,
   trainingTitle: string,
   participantName: string,
+  template?: RegistrationEmailTemplate,
 ) {
+  const values = { participantName, trainingTitle };
   await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to,
-    subject: `Registration Update — ${trainingTitle}`,
-    text: `
+    subject: renderEmailTemplate(template?.subject?.trim() || `Registration Update — {trainingTitle}`, values),
+    text: template?.body?.trim()
+      ? renderEmailTemplate(template.body, values)
+      : `
 Dear ${participantName},
 
 Thank you for registering for the Energy Conversion PVsyst ${trainingTitle}. Upon reviewing the data you submitted, we found a discrepancy that could not be verified. As a result, we are unable to process your registration at this time.

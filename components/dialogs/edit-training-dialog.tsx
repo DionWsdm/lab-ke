@@ -8,12 +8,13 @@ import { useState } from "react";
 import { Textarea } from "../ui/textarea";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { TrainingEmailTemplates, type TrainingEmailTemplatesValue } from "./training-email-templates";
 
-async function editTraining(trainingId: string, title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string)
+async function editTraining(trainingId: string, title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string, emailTemplates: TrainingEmailTemplatesValue)
 {
     try {
         const ENDPOINT_API_URL = `/api/admin/training/${trainingId}`;
-        const payload = { title, location, regisStartDate, regisEndDate, description, benefits };
+        const payload = { title, location, regisStartDate, regisEndDate, description, benefits, ...emailTemplates };
 
         const res = await fetch(ENDPOINT_API_URL, {
             method: 'PATCH',
@@ -39,10 +40,18 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
     const [regisEndDate, setRegisEndDate] = useState(toDateTimeLocal(trainingInput.regisEndDate!));
     const [description, setDescription] = useState(trainingInput.description || "");
     const [benefits, setBenefits] = useState(trainingInput.benefits || "");
+    const [emailTemplates, setEmailTemplates] = useState<TrainingEmailTemplatesValue>({
+        registReceivedSubject: trainingInput.registReceivedSubject || "",
+        registReceivedBody: trainingInput.registReceivedBody || "",
+        registVerifiedSubject: trainingInput.registVerifiedSubject || "",
+        registVerifiedBody: trainingInput.registVerifiedBody || "",
+        registRejectedSubject: trainingInput.registRejectedSubject || "",
+        registRejectedBody: trainingInput.registRejectedBody || "",
+    });
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        await editTraining(trainingId, title, location, new Date(regisStartDate), new Date(regisEndDate), description, benefits);
+        await editTraining(trainingId, title, location, new Date(regisStartDate), new Date(regisEndDate), description, benefits, emailTemplates);
         toast.success("Training successfully updated!")
         router.refresh();
     }
@@ -54,7 +63,7 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
                 Edit
             </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-h-[90vh] overflow-y-auto">
             <form onSubmit={handleSubmit}>
                 <DialogHeader>
                     <DialogTitle>Edit Training - {trainingTitle}</DialogTitle>
@@ -88,6 +97,7 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
                         <Label htmlFor="benefits-input">Benefits (pisahkan dengan tanda '~')</Label>
                         <Textarea value={benefits} onChange={(e) => setBenefits(e.target.value)} id="benefits-input" placeholder="Benefits1 ~ Benefits2 ~ ..."/>
                     </div>
+                    <TrainingEmailTemplates value={emailTemplates} onChange={setEmailTemplates}/>
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>

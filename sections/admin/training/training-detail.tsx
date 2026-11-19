@@ -32,6 +32,12 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
         ...training,
         regisStartDate: training.regisStartDate.toISOString(),
         regisEndDate: training.regisEndDate.toISOString(),
+        registReceivedSubject: training.registReceivedSubject ?? "",
+        registReceivedBody: training.registReceivedBody ?? "",
+        registVerifiedSubject: training.registVerifiedSubject ?? "",
+        registVerifiedBody: training.registVerifiedBody ?? "",
+        registRejectedSubject: training.registRejectedSubject ?? "",
+        registRejectedBody: training.registRejectedBody ?? "",
     };
 
     const sortedRegistrants = [...training.regisration].sort((a, b) => {

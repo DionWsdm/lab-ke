@@ -82,7 +82,11 @@ export async function PATCH(
       include: {
         training: {
             select: {
-                title: true
+                title: true,
+                registVerifiedSubject: true,
+                registVerifiedBody: true,
+                registRejectedSubject: true,
+                registRejectedBody: true,
             }
         },
         program: true,
@@ -90,9 +94,15 @@ export async function PATCH(
     });
 
     if (status === "VERIFIED")
-        await sendRegistVerified(updated.email, updated.training.title, updated.fullName, updated.program);
+        await sendRegistVerified(updated.email, updated.training.title, updated.fullName, updated.program, {
+          subject: updated.training.registVerifiedSubject,
+          body: updated.training.registVerifiedBody,
+        });
     else
-        await sendRegistRejected(updated.email, updated.training.title, updated.fullName);
+        await sendRegistRejected(updated.email, updated.training.title, updated.fullName, {
+          subject: updated.training.registRejectedSubject,
+          body: updated.training.registRejectedBody,
+        });
 
     return NextResponse.json(updated);
   } catch (error) {

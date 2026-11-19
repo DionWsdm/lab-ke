@@ -5,12 +5,13 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
+import { TrainingEmailTemplates, type TrainingEmailTemplatesValue } from "./training-email-templates";
 
-async function submitTraining(title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string)
+async function submitTraining(title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string, emailTemplates: TrainingEmailTemplatesValue)
 {
     try {
         const ENDPOINT_API_URL = `/api/admin/training`;
-        const payload = { title, location, regisStartDate, regisEndDate, description, benefits };
+        const payload = { title, location, regisStartDate, regisEndDate, description, benefits, ...emailTemplates };
 
         const res = await fetch(ENDPOINT_API_URL, {
             method: 'POST',
@@ -34,10 +35,18 @@ export default function CreateTrainingDialog()
   const [regisEndDate, setRegisEndDate] = useState("");
   const [description, setDescription] = useState("");
   const [benefits, setBenefits] = useState("");
+  const [emailTemplates, setEmailTemplates] = useState<TrainingEmailTemplatesValue>({
+    registReceivedSubject: "",
+    registReceivedBody: "",
+    registVerifiedSubject: "",
+    registVerifiedBody: "",
+    registRejectedSubject: "",
+    registRejectedBody: "",
+  });
   
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    await submitTraining(title, location, new Date(regisStartDate), new Date(regisEndDate), description, benefits);
+    await submitTraining(title, location, new Date(regisStartDate), new Date(regisEndDate), description, benefits, emailTemplates);
     window.location.reload();
   };
 
@@ -48,7 +57,7 @@ export default function CreateTrainingDialog()
             + Create Training
           </Button>
         </DialogTrigger>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <form onSubmit={handleSubmit}>
             <DialogHeader>
                 <DialogTitle>New Training</DialogTitle>
@@ -82,6 +91,7 @@ export default function CreateTrainingDialog()
                     <Label htmlFor="benefits-input">Benefits (pisahkan dengan tanda '~')</Label>
                     <Textarea value={benefits} onChange={(e) => setBenefits(e.target.value)} id="benefits-input" placeholder="Benefits1 ~ Benefits2 ~ ..."/>
                 </div>
+                    <TrainingEmailTemplates value={emailTemplates} onChange={setEmailTemplates}/>
             </div>
             <DialogFooter>
                 <DialogClose asChild>

@@ -82,6 +82,12 @@ model Training {
   location String @default("Online")
   description String?
   benefits String?
+  registReceivedSubject String?
+  registReceivedBody String?
+  registVerifiedSubject String?
+  registVerifiedBody String?
+  registRejectedSubject String?
+  registRejectedBody String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

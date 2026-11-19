@@ -56,6 +56,12 @@ export async function POST(req: NextRequest) {
         regisEndDate: parsed.regisEndDate,
         description: parsed.description,
         benefits: parsed.benefits,
+        registReceivedSubject: parsed.registReceivedSubject?.trim() || null,
+        registReceivedBody: parsed.registReceivedBody?.trim() || null,
+        registVerifiedSubject: parsed.registVerifiedSubject?.trim() || null,
+        registVerifiedBody: parsed.registVerifiedBody?.trim() || null,
+        registRejectedSubject: parsed.registRejectedSubject?.trim() || null,
+        registRejectedBody: parsed.registRejectedBody?.trim() || null,
       },
     });
 
