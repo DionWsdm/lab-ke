@@ -12,6 +12,12 @@ datasource db {
   provider = "postgresql"
 }
 
+model SiteContent {
+  key String @id
+  value Json
+  updatedAt DateTime @updatedAt
+}
+
 model Article {
   id String @id @default(uuid())
   title String

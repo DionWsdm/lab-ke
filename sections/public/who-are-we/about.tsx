@@ -1,16 +1,16 @@
 import Image from "next/image";
+import { getSiteContent } from "@/services/site-content.service";
+import type { SiteContentInput } from "@/lib/schemas/site-content.schema";
 
-export default function About()
-{
-    const description = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
-
-    return (
-        <div className="flex flex-col gap-5 w-full">
-            <p className="text-2xl lg:text-3xl text-base-primary font-bold">About Energy Conversion Team</p>    
-            <div className="flex flex-col-reverse gap-5 lg:flex-row lg:gap-10 items-center">
-                <p className="text-b3 text-text-primary w-full lg:w-150 text-center">{description}</p>
-                <Image src={"/about.jpg"} alt="about" width={100} height={100} className="w-150 h-80 object-cover rounded-lg"/>
-            </div>
-        </div>
-    );
+export default async function About({ content }: { content?: SiteContentInput["team"] }) {
+  const team = content ?? (await getSiteContent()).team;
+  return (
+    <section className="flex w-full flex-col gap-5">
+      <h2 className="text-2xl font-bold text-base-primary lg:text-3xl">{team.title}</h2>
+      <div className="flex flex-col-reverse items-center gap-6 lg:flex-row lg:gap-10">
+        <p className="w-full min-w-0 flex-1 whitespace-pre-wrap break-words text-base leading-relaxed text-text-primary">{team.content}</p>
+        {team.imageUrl && <Image src={team.imageUrl} alt={team.imageAlt} width={900} height={600} className="h-auto max-h-96 w-full rounded-lg object-cover lg:w-1/2" />}
+      </div>
+    </section>
+  );
 }

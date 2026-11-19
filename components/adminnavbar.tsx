@@ -30,7 +30,7 @@ function AdminNavbarLabel({ adminPage, current = false, onClick }: {
             }
         >
             <Icon className="size-5 shrink-0" />
-            <p className="text-sm font-medium">{entitle(title)}</p>
+            <p className="text-sm font-medium">{title === "content" ? "Konten Website" : entitle(title)}</p>
         </Link>
     );
 }
@@ -73,7 +73,7 @@ function AuthenticatedAdminNavbar({ adminPageStateProps }: { adminPageStateProps
 
             {/* ── Sidebar ── */}
             <div className={`
-                fixed top-0 left-0 z-50 h-full bg-white border-r border-base-tertiary shadow-lg
+                fixed top-0 left-0 z-50 h-full overflow-y-auto bg-white border-r border-base-tertiary shadow-lg
                 flex flex-col gap-10 pt-6 items-center
                 transition-transform duration-300 ease-in-out
                 w-64 sm:w-72

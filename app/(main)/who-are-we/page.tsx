@@ -1,19 +1,21 @@
 import About from "@/sections/public/who-are-we/about";
 import Achievements from "@/sections/public/who-are-we/achievements";
-import UnderMaintenance from "@/components/under-maintenance";
+import Image from "next/image";
+import { getSiteContent } from "@/services/site-content.service";
 import Staffs from "@/sections/public/who-are-we/staffs";
 
-export default function WhoAreWe()
+export default async function WhoAreWe()
 {
-    const pageDesc = "We are engineers, researchers, and dreamers united by the ocean. Driving innovation in electrical energy conversion through rigorous engineering and visionary research.";
+    const { who, team } = await getSiteContent();
 
     return (
         <div className="flex flex-col gap-20 w-2xs md:w-3xl lg:w-5xl xl:w-7xl mt-10">
             <div className="flex flex-col">
-                <p className="text-h4 lg:text-h3">Who Are We</p>
-                <p className="text-b2 max-w-250 text-text-primary">{pageDesc}</p>
+                <h1 className="text-h4 lg:text-h3">{who.title}</h1>
+                <p className="whitespace-pre-wrap break-words text-b2 max-w-250 text-text-primary">{who.content}</p>
+                {who.imageUrl && <Image src={who.imageUrl} alt={who.imageAlt} width={1200} height={600} className="mt-6 max-h-96 w-full rounded-lg object-cover" />}
             </div>
-            <About />
+            <About content={team} />
             <Achievements />
             <Staffs />
         </div>

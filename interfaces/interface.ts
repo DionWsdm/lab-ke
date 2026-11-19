@@ -19,6 +19,10 @@ export type PublicPageStateProps = [PublicPageType, Dispatch<SetStateAction<Publ
 
 export const adminPages = [
     {
+        icon: LayoutDashboard,
+        title: "content",
+    },
+    {
         icon: GalleryHorizontal,
         title: "gallery",
     },
