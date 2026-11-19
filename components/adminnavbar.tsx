@@ -5,7 +5,8 @@ import { adminPages, AdminPageStateProps, AdminPageType } from "@/interfaces/int
 import { useState } from "react";
 import { entitle } from "@/utils/util";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { LayoutDashboard, Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 function AdminNavbarLabel({ adminPage, current = false, onClick }: {
     adminPage: AdminPageType;
@@ -44,9 +45,9 @@ function UnauthenticatedAdminNavbar() {
 }
 
 function AuthenticatedAdminNavbar({ adminPageStateProps }: { adminPageStateProps: AdminPageStateProps }) {
-    const [currentPage, setCurrentPage] = adminPageStateProps;
+    const [, setCurrentPage] = adminPageStateProps;
     const [mobileOpen, setMobileOpen] = useState(false);
-    const currentPageTitle = currentPage.title;
+    const pathname = usePathname();
 
     return (
         <>
@@ -89,11 +90,20 @@ function AuthenticatedAdminNavbar({ adminPageStateProps }: { adminPageStateProps
 
                 {/* Nav links */}
                 <div className="flex flex-col gap-1 w-full">
+                    <Link
+                        href="/admin"
+                        onClick={() => setMobileOpen(false)}
+                        aria-current={pathname === "/admin" ? "page" : undefined}
+                        className={`flex items-center gap-2 py-3 pl-6 text-sm font-medium transition-colors sm:pl-9 ${pathname === "/admin" ? "border-l-3 border-base-primary bg-red-100" : "hover:bg-red-100"}`}
+                    >
+                        <LayoutDashboard className="size-5 shrink-0" />
+                        Dashboard
+                    </Link>
                     {adminPages.map((adminPage, index) => (
                         <AdminNavbarLabel
                             adminPage={adminPage}
                             key={index}
-                            current={currentPageTitle === adminPage.title}
+                            current={pathname.startsWith(`/admin/${adminPage.title.replace(" ", "")}`)}
                             onClick={() => {
                                 setCurrentPage(adminPage);
                                 setMobileOpen(false);
