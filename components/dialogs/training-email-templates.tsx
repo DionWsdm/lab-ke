@@ -27,12 +27,12 @@ export function TrainingEmailTemplates({ value, onChange }: Props) {
   };
 
   return (
-    <details className="rounded-lg border border-gray-200 p-4">
-      <summary className="cursor-pointer font-semibold">Email registrasi (opsional)</summary>
+    <div className="rounded-lg border border-gray-200 p-4">
+      <h3 className="font-semibold">Email registrasi</h3>
       <p className="mt-2 text-sm text-gray-500">
         Subject atau isi yang dikosongkan akan menggunakan template bawaan. Token yang tersedia: {" "}
         <code>{"{participantName}"}</code>, <code>{"{trainingTitle}"}</code>, <code>{"{programTitle}"}</code>,{" "}
-        <code>{"{programStartDate}"}</code>, <code>{"{programEndDate}"}</code>, <code>{"{groupUrl}"}</code>, <code>{"{contactPerson}"}</code>.
+        <code>{"{programStartDate}"}</code>, <code>{"{programEndDate}"}</code>, <code>{"{groupUrl}"}</code>, <code>{"{contactPerson}"}</code>, <code>{"{trainingLinks}"}</code>.
       </p>
       <div className="mt-4 flex flex-col gap-5">
         {templates.map(({ key, title, subject, body }) => (
@@ -61,6 +61,6 @@ export function TrainingEmailTemplates({ value, onChange }: Props) {
           </section>
         ))}
       </div>
-    </details>
+    </div>
   );
 }

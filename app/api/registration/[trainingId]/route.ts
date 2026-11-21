@@ -1,3 +1,7 @@
+import { isEmailRegistered } from "@/services/registration-availability.service";
+import { ZodError } from "zod";
+import { DUPLICATE_REGISTRATION_MESSAGE } from "@/lib/registration-email";
+import { trainingLinksSchema } from "@/lib/schemas/training-links.schema";
 import { prisma } from "@/lib/prisma";
 import { createRegistrationSchema } from "@/lib/schemas/registration.schema";
 import { after, NextRequest, NextResponse } from "next/server";
@@ -28,12 +32,15 @@ export async function POST(
     const input = { trainingId, ...registrationData }
     const parsed = createRegistrationSchema.parse(input);
 
+    const existing = await isEmailRegistered(trainingId, parsed.email);
+    if (existing) return NextResponse.json({ error: DUPLICATE_REGISTRATION_MESSAGE }, { status: 409 });
     const training = await prisma.training.findUniqueOrThrow({
       where: { id: trainingId },
       select: {
         id: true,
         title: true,
         contactPerson: true,
+        links: true,
         registReceivedSubject: true,
         registReceivedBody: true,
       },
@@ -74,6 +81,7 @@ export async function POST(
     after(async () => {
       await sendRegistReceived(parsed.email, training.title, parsed.fullName, {
         contactPerson: training.contactPerson,
+        links: trainingLinksSchema.parse(training.links),
         subject: training.registReceivedSubject,
         body: training.registReceivedBody,
       }).catch(console.error);
@@ -83,13 +91,14 @@ export async function POST(
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error(error);
+    if (error instanceof ZodError) return NextResponse.json({ error: "Data registrasi tidak valid", details: error.flatten().fieldErrors }, { status: 422 });
 
     if (error instanceof PrismaClientKnownRequestError)
     {
       if (error.code === "P2025")
         return NextResponse.json({ error: "Training or program not found!" }, { status: 404 });
       if (error.code === "P2002")
-        return NextResponse.json({ error: "Email has been registered" }, { status: 404 });
+        return NextResponse.json({ error: DUPLICATE_REGISTRATION_MESSAGE }, { status: 409 });
     }
 
 

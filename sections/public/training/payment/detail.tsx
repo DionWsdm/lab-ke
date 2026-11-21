@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Registrant } from "@/interfaces/interface";
+import RegistrationWarning from "@/components/registration-warning";
+import { checkRegistrationEmail } from "@/lib/check-registration";
 import { useRegistrationStore } from "@/stores/registrationStore";
 import { currencyFormatter } from "@/utils/util";
 import { Building2, Copy, FileText, FlaskConical, Info, Send, Upload } from "lucide-react";
@@ -22,7 +23,7 @@ function getDateString(date: string | Date): string {
     return `${day} ${months[Number(month) - 1]} ${year}, ${hour}.${minute}`;
 }
 
-export default function PaymentDetail({ registrations } : { registrations: Registrant[] })
+export default function PaymentDetail({ trainingId } : { trainingId: string })
 {
     const router = useRouter();
     const {
@@ -31,13 +32,16 @@ export default function PaymentDetail({ registrations } : { registrations: Regis
         email, phoneNumber, university, faculty, major,
     } = useRegistrationStore();
 
-    const emailRegistered = registrations.find((registration) => registration.email === email);
-
+    const [checkedEmail, setCheckedEmail] = useState("");
+    const [checkError, setCheckError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState("");
     useEffect(() => {
-        if (emailRegistered)
-            router.push(`/training/${training.id}/registered`)
-    }, []);
-
+        let active = true;
+        if (training.id !== trainingId || !email) return;
+        checkRegistrationEmail(trainingId, email).then(() => { if (active) setCheckedEmail(`${trainingId}:${email}`); }).catch((error) => { if (active) setCheckError(error.message); });
+        return () => { active = false; };
+    }, [trainingId, training.id, email]);
     const programs = training.programs ?? [];
 
     const [fileName, setFileName] = useState<string | null>(null);
@@ -46,13 +50,16 @@ export default function PaymentDetail({ registrations } : { registrations: Regis
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
-        if (!training.title) router.replace("/training");
-    }, [training.title, router]);
+        if (!training.title || training.id !== trainingId) router.replace("/training");
+    }, [training.title, training.id, trainingId, router]);
 
-    if (!training.title) return null;
+    if (!training.title || training.id !== trainingId) return null;
+    if (checkedEmail !== `${trainingId}:${email}` || checkError) return <div className="space-y-4"><RegistrationWarning /><p role={checkError ? "alert" : "status"} className="rounded-lg border bg-white p-4">{checkError || "Memeriksa email sebelum menampilkan pembayaran…"}</p><Button onClick={() => router.push("/training")}>Kembali ke formulir registrasi</Button></div>;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (submitting) return;
+        setSubmitting(true); setSubmitError("");
         try {
             if (!ktm || !paymentProof) {
                 alert("KTM and payment proof are required.");
@@ -74,14 +81,15 @@ export default function PaymentDetail({ registrations } : { registrations: Regis
             formData.append("paymentProof", paymentProof);
             formData.append("programNumber", String(selectedProgram.number));
 
-            submitRegistration(training.id, formData).catch((error) => {
-                console.error("Background submission failed:", error);
-            });
-
+            const response = await submitRegistration(training.id, formData);
+            if (!response.ok) {
+                const result = await response.json();
+                throw new Error(result.error || "Registrasi gagal dikirim. Silakan coba lagi.");
+            }
             router.push(`/training/${training.id}/registered`);
         } catch (error) {
-            console.log(error);
-        }
+            setSubmitError(error instanceof Error ? error.message : "Registrasi gagal dikirim");
+        } finally { setSubmitting(false); }
     };
 
     const handleFileChange = (file: File | null) => {
@@ -107,6 +115,8 @@ export default function PaymentDetail({ registrations } : { registrations: Regis
     
     return (
         <>
+        <div className="mb-6"><RegistrationWarning /></div>
+        {submitError && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-4 text-red-800">{submitError}</p>}
         {/* Layout: mobile = stack, desktop = 3-col grid */}
             <div className="flex flex-col lg:grid lg:grid-cols-3 gap-6">
 
@@ -290,9 +300,9 @@ export default function PaymentDetail({ registrations } : { registrations: Regis
 
                                     <Button
                                         className="w-full bg-[#8B1A1A] hover:bg-[#6B1414] text-white font-semibold py-6 rounded-lg text-base gap-2"
-                                        type="submit"
+                                        type="submit" disabled={submitting}
                                     >
-                                        Submit Payment
+                                        {submitting ? "Mengirim…" : "Submit Payment"}
                                         <Send className="w-4 h-4" />
                                     </Button>
                                 </form>

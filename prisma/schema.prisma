@@ -89,6 +89,7 @@ model Training {
   description String?
   benefits String?
   contactPerson String?
+  links Json @default("[]")
   registReceivedSubject String?
   registReceivedBody String?
   registVerifiedSubject String?

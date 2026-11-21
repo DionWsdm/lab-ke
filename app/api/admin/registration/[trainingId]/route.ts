@@ -1,3 +1,4 @@
+import { trainingLinksSchema } from "@/lib/schemas/training-links.schema";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendRegistVerified, sendRegistRejected } from "@/lib/emailer";
@@ -84,6 +85,7 @@ export async function PATCH(
             select: {
                 title: true,
                 contactPerson: true,
+                links: true,
                 registVerifiedSubject: true,
                 registVerifiedBody: true,
                 registRejectedSubject: true,
@@ -97,12 +99,14 @@ export async function PATCH(
     if (status === "VERIFIED")
         await sendRegistVerified(updated.email, updated.training.title, updated.fullName, updated.program, {
           contactPerson: updated.training.contactPerson,
+          links: trainingLinksSchema.parse(updated.training.links),
           subject: updated.training.registVerifiedSubject,
           body: updated.training.registVerifiedBody,
         });
     else
         await sendRegistRejected(updated.email, updated.training.title, updated.fullName, {
           contactPerson: updated.training.contactPerson,
+          links: trainingLinksSchema.parse(updated.training.links),
           subject: updated.training.registRejectedSubject,
           body: updated.training.registRejectedBody,
         });

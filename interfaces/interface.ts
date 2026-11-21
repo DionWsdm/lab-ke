@@ -139,6 +139,7 @@ export interface TrainingSpecific {
   createdAt: Date;
   updatedAt: Date;
   contactPerson?: string | null;
+  links: import("@/lib/schemas/training-links.schema").TrainingLink[];
   registReceivedSubject: string | null;
   registReceivedBody: string | null;
   registVerifiedSubject: string | null;

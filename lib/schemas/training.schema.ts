@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { trainingLinksSchema } from "./training-links.schema";
 
 export const createTrainingSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -7,6 +8,7 @@ export const createTrainingSchema = z.object({
   regisEndDate: z.string().datetime("Invalid regisStartDate format, use ISO 8601"),
   description: z.string().optional(),
   benefits: z.string().optional(),
+  links: trainingLinksSchema.optional(),
   contactPerson: z.string().trim().max(4000, "Contact Person maksimal 4000 karakter").optional(),
   registReceivedSubject: z.string().optional(),
   registReceivedBody: z.string().optional(),
@@ -23,6 +25,7 @@ export const updateTrainingSchema = z.object({
   regisEndDate: z.string().datetime("Invalid regisStartDate format, use ISO 8601").optional(),
   description: z.string().optional(),
   benefits: z.string().optional(),
+  links: trainingLinksSchema.optional(),
   contactPerson: z.string().trim().max(4000, "Contact Person maksimal 4000 karakter").optional(),
   registReceivedSubject: z.string().optional(),
   registReceivedBody: z.string().optional(),

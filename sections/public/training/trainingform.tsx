@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { getAvailableTrainings } from "@/app/(main)/training/training.api";
 import type { Training, TrainingStore } from "@/interfaces/interface";
+import RegistrationWarning from "@/components/registration-warning";
+import { checkRegistrationEmail } from "@/lib/check-registration";
 import Image from "next/image";
 import TrainingContact from "@/components/training-contact";
 
@@ -144,6 +146,8 @@ function Form({ training }: { training: TrainingStore }) {
         setTraining(training);
     }, [training.id]);
 
+    const [checking, setChecking] = useState(false);
+    const [emailError, setEmailError] = useState("");
     const [submitted, setSubmitted] = useState(false);
     const [agreedToTerms, setAgreedToTerms] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -151,11 +155,16 @@ function Form({ training }: { training: TrainingStore }) {
 
     const regisStartDateFix = new Date(regisStartDate);
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setSubmitted(true);
         if (!ktm || !agreedToTerms) return;
-        router.push(`/training/${training.id}/payment`);
+        setChecking(true); setEmailError("");
+        try {
+            await checkRegistrationEmail(training.id, email);
+            router.push(`/training/${training.id}/payment`);
+        } catch (error) { setEmailError(error instanceof Error ? error.message : "Email belum dapat diperiksa"); }
+        finally { setChecking(false); }
     };
 
     const benefits = training.benefits ? training.benefits.split("~") : [];
@@ -192,6 +201,8 @@ function Form({ training }: { training: TrainingStore }) {
             </div>
 
             <TrainingContact contact={training.contactPerson}/>
+            <RegistrationWarning />
+            {emailError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{emailError}</p>}
             <form className="flex flex-col gap-5 w-full" onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-1">
@@ -273,8 +284,8 @@ function Form({ training }: { training: TrainingStore }) {
                     )}
                 </div>
 
-                <Button className="h-10 w-full sm:w-50 rounded-none" type="submit">
-                    Continue to Payment
+                <Button className="h-10 w-full sm:w-50 rounded-none" type="submit" disabled={checking}>
+                    {checking ? "Memeriksa email…" : "Continue to Payment"}
                 </Button>
             </form>
         </Card>

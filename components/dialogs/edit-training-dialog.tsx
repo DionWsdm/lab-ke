@@ -9,13 +9,14 @@ import { DEFAULT_TRAINING_CONTACT } from "@/lib/training-contact";
 import { Textarea } from "../ui/textarea";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { TrainingEmailTemplates, type TrainingEmailTemplatesValue } from "./training-email-templates";
+import { TrainingLinksEditor } from "./training-links";
+import type { TrainingLink } from "@/lib/schemas/training-links.schema";
 
-async function editTraining(trainingId: string, title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string, emailTemplates: TrainingEmailTemplatesValue, contactPerson: string)
+async function editTraining(trainingId: string, title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string, links: TrainingLink[], contactPerson: string)
 {
     try {
         const ENDPOINT_API_URL = `/api/admin/training/${trainingId}`;
-        const payload = { title, location, regisStartDate, regisEndDate, description, benefits, ...emailTemplates, contactPerson };
+        const payload = { title, location, regisStartDate, regisEndDate, description, benefits, links, contactPerson };
 
         const res = await fetch(ENDPOINT_API_URL, {
             method: 'PATCH',
@@ -23,6 +24,10 @@ async function editTraining(trainingId: string, title: string, location: string,
             credentials: 'include',
         })
 
+        if (!res.ok) {
+            const result = await res.json();
+            throw new Error(result.message || "Training gagal disimpan. Periksa judul dan tautan.");
+        }
         return res;
     } catch (error) {
         console.error(error);
@@ -42,20 +47,15 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
     const [description, setDescription] = useState(trainingInput.description || "");
     const [benefits, setBenefits] = useState(trainingInput.benefits || "");
     const [contactPerson, setContactPerson] = useState(trainingInput.contactPerson ?? DEFAULT_TRAINING_CONTACT);
-    const [emailTemplates, setEmailTemplates] = useState<TrainingEmailTemplatesValue>({
-        registReceivedSubject: trainingInput.registReceivedSubject || "",
-        registReceivedBody: trainingInput.registReceivedBody || "",
-        registVerifiedSubject: trainingInput.registVerifiedSubject || "",
-        registVerifiedBody: trainingInput.registVerifiedBody || "",
-        registRejectedSubject: trainingInput.registRejectedSubject || "",
-        registRejectedBody: trainingInput.registRejectedBody || "",
-    });
+    const [links, setLinks] = useState<TrainingLink[]>(trainingInput.links ?? []);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        await editTraining(trainingId, title, location, new Date(regisStartDate), new Date(regisEndDate), description, benefits, emailTemplates, contactPerson);
+        try {
+        await editTraining(trainingId, title, location, new Date(regisStartDate), new Date(regisEndDate), description, benefits, links, contactPerson);
         toast.success("Training successfully updated!")
         router.refresh();
+        } catch (error) { toast.error(error instanceof Error ? error.message : "Training gagal disimpan"); }
     }
 
     return (
@@ -103,7 +103,7 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
                         <Label htmlFor="contact-person-input">Contact Person</Label>
                         <Textarea id="contact-person-input" rows={4} maxLength={4000} value={contactPerson} onChange={(e) => setContactPerson(e.target.value)} placeholder="Nama: nomor WhatsApp / email (satu kontak per baris)"/>
                     </div>
-                    <TrainingEmailTemplates value={emailTemplates} onChange={setEmailTemplates}/>
+                    <TrainingLinksEditor value={links} onChange={setLinks}/>
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>

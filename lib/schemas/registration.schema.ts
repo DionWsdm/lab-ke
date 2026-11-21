@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { registrationEmailSchema } from "@/lib/registration-email";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const mimes = ["image/jpeg", "image/png", "image/webp", "application/pdf",]
@@ -9,7 +10,7 @@ export const listRegistrationSchema = z.object({
 
 export const createRegistrationSchema = z.object({
   trainingId: z.string().uuid("Invalid training ID format"),
-  email: z.string().email("Invalid email format"),
+  email: registrationEmailSchema,
   phoneNumber: z.string().min(10, "Invalid phone number format").max(13, "Invalid phone number format"),
   fullName: z.string().min(1, "Full name is required"),
   university: z.string().min(1, "University is required"),

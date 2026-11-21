@@ -4,6 +4,7 @@ import CreateProgramDialog from "@/components/dialogs/create-program-dialog";
 import DeleteProgramDialog from "@/components/dialogs/delete-program-dialog";
 import DeleteTrainingDialog from "@/components/dialogs/delete-training-dialog";
 import EditProgramDialog from "@/components/dialogs/edit-program-dialog";
+import EditTrainingEmailDialog from "@/components/dialogs/edit-training-email-dialog";
 import EditTrainingDialog from "@/components/dialogs/edit-training-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -82,6 +83,7 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                     </div>
                     <div className="flex flex-col">
                         <EditTrainingDialog trainingId={training.id} trainingTitle={training.title} trainingInput={trainingInput}/>
+                        <EditTrainingEmailDialog trainingId={training.id} templates={training} />
                         <DeleteTrainingDialog trainingId={training.id} trainingTitle={training.title}/>
                     </div>
                     </div>

@@ -56,6 +56,7 @@ export async function POST(req: NextRequest) {
         regisEndDate: parsed.regisEndDate,
         description: parsed.description,
         benefits: parsed.benefits,
+        links: parsed.links ?? [],
         contactPerson: parsed.contactPerson,
         registReceivedSubject: parsed.registReceivedSubject?.trim() || null,
         registReceivedBody: parsed.registReceivedBody?.trim() || null,
