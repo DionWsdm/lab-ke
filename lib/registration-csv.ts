@@ -9,6 +9,7 @@ export type RegistrationCsvRow = {
   paymentProofUrl: string;
   program: { title: string };
   price: number;
+  isVerified: "PENDING" | "VERIFIED" | "REJECTED";
 };
 
 // Quote all fields and neutralize spreadsheet formulas in user-controlled text.
@@ -28,11 +29,11 @@ function registrationDate(date: Date) {
 }
 
 export function registrationsToCsv(rows: RegistrationCsvRow[]) {
-  const headers = ["Nama", "Tanggal Pendaftaran (WIB)", "Email", "Nomor WhatsApp", "Universitas/Institusi", "Fakultas", "Link KTM", "Link Bukti Pembayaran", "Pilihan Program/Paket", "Jumlah Membayar (IDR)"];
+  const headers = ["Nama", "Tanggal Pendaftaran (WIB)", "Email", "Nomor WhatsApp", "Universitas/Institusi", "Fakultas", "Link KTM", "Link Bukti Pembayaran", "Pilihan Program/Paket", "Jumlah Membayar (IDR)", "Status Verifikasi"];
   const records = rows.map((row) => [
     cell(row.fullName), cell(registrationDate(row.createdAt)), cell(row.email), cell(row.phoneNumber, true),
     cell(row.university), cell(row.faculty ?? ""), cell(row.ktmUrl), cell(row.paymentProofUrl),
-    cell(row.program.title), cell(row.price),
+    cell(row.program.title), cell(row.price), cell(row.isVerified),
   ].join(","));
   // UTF-8 BOM for Excel; CRLF and escaped quotes for standard CSV readers.
   return `\uFEFF${[headers.map((header) => cell(header)).join(","), ...records].join("\r\n")}\r\n`;

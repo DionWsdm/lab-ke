@@ -17,7 +17,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ trainin
           orderBy: [{ createdAt: "asc" }, { email: "asc" }],
           select: {
             fullName: true, createdAt: true, email: true, phoneNumber: true, university: true, faculty: true,
-            ktmUrl: true, paymentProofUrl: true, price: true, program: { select: { title: true } },
+            ktmUrl: true, paymentProofUrl: true, price: true, isVerified: true, program: { select: { title: true } },
           },
         },
       },
