@@ -61,7 +61,7 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
     return (
         <Dialog>
             <DialogTrigger asChild>
-            <Button className="bg-green-600 relative z-3">
+            <Button className="w-full bg-green-600 hover:bg-green-700">
                 Edit
             </Button>
             </DialogTrigger>

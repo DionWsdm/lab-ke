@@ -32,7 +32,7 @@ export default function DeleteTrainingDialog({ trainingId, trainingTitle }: { tr
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button className="text-xs text-white bg-red-800 h-6 w-13 rounded-sm">
+                <Button className="w-full bg-red-800 text-white hover:bg-red-900">
                     Delete
                 </Button>
             </DialogTrigger>

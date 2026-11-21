@@ -65,7 +65,7 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                 Kembali ke daftar training
             </button>
 
-            <div className="flex justify-between">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row">
             <div className="flex items-start gap-3 sm:gap-4 mb-6 sm:mb-8">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#8B1A1A]/10 flex items-center justify-center shrink-0">
                     <FlaskConical className="w-5 h-5 sm:w-6 sm:h-6 text-[#8B1A1A]" />
@@ -81,7 +81,7 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                             </p>
                         </div>
                     </div>
-                    <div className="flex flex-col">
+                    <div className="mb-6 flex shrink-0 flex-col gap-2 sm:mb-0">
                         <EditTrainingDialog trainingId={training.id} trainingTitle={training.title} trainingInput={trainingInput}/>
                         <EditTrainingEmailDialog trainingId={training.id} templates={training} />
                         <DeleteTrainingDialog trainingId={training.id} trainingTitle={training.title}/>

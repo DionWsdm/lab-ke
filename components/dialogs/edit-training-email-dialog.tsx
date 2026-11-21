@@ -13,7 +13,7 @@ export default function EditTrainingEmailDialog({ trainingId, templates }: { tra
   const [saving, setSaving] = useState(false);
   const router = useRouter();
   return <Dialog open={open} onOpenChange={(next) => { if (saving) return; if (next) setValue(effectiveEmailTemplates(templates)); setOpen(next); }}>
-    <DialogTrigger asChild><Button variant="outline">Edit Template Email</Button></DialogTrigger>
+    <DialogTrigger asChild><Button variant="outline" className="w-full">Edit Template Email</Button></DialogTrigger>
     <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>Template email training</DialogTitle><DialogDescription>Subject dan isi di bawah adalah template yang digunakan saat ini. Token diganti dengan data peserta ketika dikirim.</DialogDescription></DialogHeader>
       <form onSubmit={async (event) => {
         event.preventDefault(); setSaving(true);
