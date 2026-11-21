@@ -1,5 +1,6 @@
 "use client";
 import TrainingContact from "@/components/training-contact";
+import ExportRegistrationsButton from "@/components/export-registrations-button";
 import CreateProgramDialog from "@/components/dialogs/create-program-dialog";
 import DeleteProgramDialog from "@/components/dialogs/delete-program-dialog";
 import DeleteTrainingDialog from "@/components/dialogs/delete-training-dialog";
@@ -174,8 +175,9 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                         </div>
 
                         <div className="order-1 lg:order-2 lg:col-span-2 flex flex-col gap-4">
-                            <div className="flex items-center justify-between">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
                                 <h2 className="text-base sm:text-lg font-bold text-gray-900">Daftar Pendaftar</h2>
+                                <ExportRegistrationsButton trainingId={training.id} />
                                 {pendingCount > 0 && (
                                     <Badge className="bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100 text-xs">
                                         {pendingCount} menunggu verifikasi
