@@ -1,34 +1,43 @@
 import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
 import { CreateAchievementInput, updateAchievementInput } from "@/lib/schemas/achievement.schema";
+
+function refreshAchievementPages() {
+    revalidatePath("/who-are-we");
+    revalidatePath("/admin/achievement");
+}
 
 export async function getAchievements()
 {
     return await prisma.achievement.findMany({
-        orderBy: { 
-            id: "desc" 
-        },
+        orderBy: [{ year: "desc" }, { id: "desc" }],
     });
 }
 
 export async function createAchievement(achievement: CreateAchievementInput)
 {
-    return await prisma.achievement.create({
+    const created = await prisma.achievement.create({
         data: achievement
     });
+    refreshAchievementPages();
+    return created;
 }
 
 export async function deleteAchievement(id: number)
 {
-    console.log("id: "+id)
-    return await prisma.achievement.delete({
+    const deleted = await prisma.achievement.delete({
         where: { id }
     });
+    refreshAchievementPages();
+    return deleted;
 }
 
 export async function updateAchievement(id: number, input: updateAchievementInput)
 {
-    return await prisma.achievement.update({
+    const updated = await prisma.achievement.update({
         where: { id },
         data: input,
     })
+    refreshAchievementPages();
+    return updated;
 }

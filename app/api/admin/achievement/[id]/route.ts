@@ -20,7 +20,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
         if (error instanceof PrismaClientKnownRequestError)
             if (error.code === "P2025")
-                return NextResponse.json({ error: "Funfact not found" }, { status: 404 });
+                return NextResponse.json({ error: "Achievement not found" }, { status: 404 });
 
         return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
@@ -35,9 +35,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         const body = await req.json();
         const parsed = updateAchievementSchema.parse(body);
 
-        console.log(parsed);
-
-        const achievement = await updateAchievement(achievementId, parsed);
+        await updateAchievement(achievementId, parsed);
 
         return new NextResponse(null, { status: 204 });
 
@@ -52,7 +50,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
         if (error instanceof PrismaClientKnownRequestError)
             if (error.code === "P2025")
-                return NextResponse.json({ error: "Funfact not found" }, { status: 404 });
+                return NextResponse.json({ error: "Achievement not found" }, { status: 404 });
 
         return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
