@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { Button } from "../ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { toast } from "sonner";
@@ -13,7 +14,7 @@ export default function DeleteArticleDialog({ articleId, articleTitle } : { arti
         try {
             const ENDPOINT_API_URL = `/api/admin/article/${articleId}`;
 
-            const res = await fetch(ENDPOINT_API_URL, {
+            const res = await adminRequest(ENDPOINT_API_URL, {
                 method: 'DELETE',
                 credentials: 'include',
             })
@@ -32,11 +33,11 @@ export default function DeleteArticleDialog({ articleId, articleTitle } : { arti
         try {
             await deleteArticle();
             toast.success("Article deleted successfully!", { id });
-        } catch {
-            toast.error("Failed to delete article", { id });
+            router.back();
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Permintaan gagal", { id });
         }
 
-        router.back();
     };
 
     return (
@@ -47,7 +48,7 @@ export default function DeleteArticleDialog({ articleId, articleTitle } : { arti
                 </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>Delete Article - {articleTitle}</DialogTitle>
                     <DialogDescription className="flex flex-col gap-1 mb-2">

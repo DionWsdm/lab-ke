@@ -1,6 +1,7 @@
 "use client";
 import type { Article } from "@/interfaces/interface";
 import { Card } from "@/components/ui/card";
+import { paginationRange } from "@/lib/pagination-range";
 import { useState } from "react";
 import PaginationComp from "@/components/pagination";
 import Image from "next/image";
@@ -40,7 +41,7 @@ function CurrentArticle({ article, isAdmin }: { article: Article, isAdmin: boole
 
 function Article({ article, isAdmin }: { article: Article, isAdmin: boolean })
 {
-    const { id, title, topic, imageUrl, content, createdAt } = article;
+    const { id, title, topic, content, createdAt } = article;
 
     return (
         <Card className="flex flex-col lg:flex-row gap-3 lg:gap-5 w-xs lg:w-110 h-75 rounded-none">
@@ -92,14 +93,17 @@ function NonFirstPage({ isAdmin, articles } : { isAdmin: boolean, articles: Arti
 
 export default function PaginatedArticle({ isAdmin, articles } : { isAdmin: boolean, articles: Article[] })
 {
-    console.log(articles)
+
     const [page, setPage] = useState(1)
-    const ArticleContent = page === 1 ? <FirstPage articles={articles.slice(0, 3)} isAdmin={isAdmin} /> : <NonFirstPage articles={articles.slice(page*3-2, page*3+1)} isAdmin={isAdmin} />
-    
+    const range = paginationRange(articles.length, 3, page);
+    if (!articles.length) return <p>Tidak ada data untuk ditampilkan.</p>;
+    const visible = articles.slice(range.start, range.end);
+    const ArticleContent = range.currentPage === 1 ? <FirstPage articles={visible} isAdmin={isAdmin} /> : <NonFirstPage articles={visible} isAdmin={isAdmin} />;
+
     return (
         <div className="flex flex-col gap-5 lg:gap-10 w-full">
             {ArticleContent}
-            <PaginationComp totalItems={articles.length} itemPerPage={4} currentPage={page} setPage={setPage}/>
+            <PaginationComp totalItems={articles.length} itemPerPage={3} currentPage={range.currentPage} setPage={setPage}/>
         </div>
     );
 }

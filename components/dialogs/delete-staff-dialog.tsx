@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "../ui/button";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ async function deleteStaff(staffId: number)
     try {
         const ENDPOINT_API_URL = `/api/admin/staff/${staffId}`;
 
-        const res = await fetch(ENDPOINT_API_URL, {
+        const res = await adminRequest(ENDPOINT_API_URL, {
             method: 'DELETE',
             credentials: 'include',
         })
@@ -34,8 +35,8 @@ export default function DeleteStaffDialog({ staffId, staffName }: { staffId: num
             toast.success("Staff deleted successfully!", { id: toastId });
             router.refresh()
 
-        } catch {
-            toast.error("Failed to delete staff", { id: toastId })
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Permintaan gagal", { id: toastId })
         }
     };
 
@@ -47,7 +48,7 @@ export default function DeleteStaffDialog({ staffId, staffName }: { staffId: num
                 </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>Delete Staff - {staffName}</DialogTitle>
                     <DialogDescription className="flex flex-col gap-1 mb-2">

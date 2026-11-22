@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Button } from "../ui/button";
@@ -21,7 +22,7 @@ export default function EditResearchDialog({ research }: { research: Research })
             const validDate = new Date(date);
             const payload = { title, date: validDate.toISOString(), journal, doi }
 
-            const res = await fetch(ENDPOINT_API_URL, {
+            const res = await adminRequest(ENDPOINT_API_URL, {
                 method: 'PATCH ',
                 body: JSON.stringify(payload),
                 credentials: 'include',
@@ -41,8 +42,8 @@ export default function EditResearchDialog({ research }: { research: Research })
             await submitResearch();
             toast.success("Research edited successfully!",  { id: toastId })
             window.location.reload();
-        } catch {
-            toast.error("Failed to edit research");
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Permintaan gagal");
         }
     };
 
@@ -54,11 +55,11 @@ export default function EditResearchDialog({ research }: { research: Research })
             </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>Edit Research</DialogTitle>
                     <DialogDescription className="mb-2">
-                    Edit new Research here. Click "Save" when you're
+                    Edit new Research here. Click &quot;Save&quot; when you&apos;re
                     done.
                     </DialogDescription>
                 </DialogHeader>

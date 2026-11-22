@@ -1,10 +1,10 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
-import React, { useRef, useState } from "react";
-import { FileText, Upload } from "lucide-react";
+import React, { useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Textarea } from "../ui/textarea";
@@ -23,7 +23,7 @@ export default function EditArticleDialog({ article } : { article: Article })
             const ENDPOINT_API_URL = `/api/admin/article/${article.id}`;
             const payload = { title, topic, content }
 
-            const res = await fetch(ENDPOINT_API_URL, {
+            const res = await adminRequest(ENDPOINT_API_URL, {
                 method: 'PATCH',
                 body: JSON.stringify(payload),
                 credentials: 'include',
@@ -42,11 +42,11 @@ export default function EditArticleDialog({ article } : { article: Article })
 
         try {
             await submitArticle();
-            toast.success("Staff edited successfully!", { id });
+            toast.success("Article edited successfully!", { id });
             router.refresh();
             
         } catch (error) {
-            toast.error("Fail to edit staff.", { id })
+            toast.error(error instanceof Error ? error.message : "Permintaan gagal", { id })
         }
     }
 
@@ -58,11 +58,11 @@ export default function EditArticleDialog({ article } : { article: Article })
                 </Button>
             </DialogTrigger>
             <DialogContent>
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={withAdminFeedback(handleSubmit)}>
                     <DialogHeader>
                         <DialogTitle>Edit Article - {article.title}</DialogTitle>
                         <DialogDescription className="mb-2">
-                            Edit article here. Click "Create" when you're
+                            Edit article here. Click &quot;Create&quot; when you&apos;re
                             done.
                         </DialogDescription>
                     </DialogHeader>

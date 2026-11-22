@@ -3,9 +3,11 @@ import { updateDivisionSchema } from "@/lib/schemas/division.schema";
 import { deleteDivision, updateDivision } from "@/services/division.service";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 import { NextRequest, NextResponse } from "next/server";
-import { after } from "node:test";
+import { after } from "next/server";
 import { ZodError } from "zod";
 
+
+export const maxDuration = 120;
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> })
 {
@@ -48,7 +50,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
         const imageUrls = division.staffs.map((staff) => staff.imageUrl);
         
         after(async () => {
-                await deleteManyFromCloud(imageUrls);
+                try { await deleteManyFromCloud(imageUrls); } catch (error) { console.error("Division asset cleanup failed", error); }
             }
         )
 

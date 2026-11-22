@@ -1,3 +1,5 @@
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 import { Registrant, REGISTRATION_STATUS } from "@/interfaces/interface";
 import { useState } from "react";
 import { Card, CardContent } from "./ui/card";
@@ -69,13 +71,17 @@ function ConfirmModal({ type, email, loading, onConfirm, onClose }: {
 export function RegistrantCard({ registrant, trainingId }: {
   registrant: Registrant; trainingId: string;
 }) {
+  const router = useRouter();
+  const [localStatus, setCurrentStatus] = useState<REGISTRATION_STATUS | null>(null);
+  const currentStatus = registrant.isVerified === "PENDING" ? (localStatus ?? "PENDING") : registrant.isVerified;
   const [modal, setModal] = useState<ModalType | null>(null);
   const [loading, setLoading] = useState(false);
-  const isPending = registrant.isVerified === "PENDING";
+  const isPending = currentStatus === "PENDING";
 
   const handleConfirm = async () => {
     if (!modal) return;
     setLoading(true);
+    const toastId = toast.loading(modal === "verify" ? "Mengirim email verifikasi" : "Mengirim email penolakan");
     try {
       const newStatus: REGISTRATION_STATUS = modal === "verify" ? "VERIFIED" : "REJECTED";
       const res = await fetch(
@@ -87,10 +93,18 @@ export function RegistrantCard({ registrant, trainingId }: {
           credentials: "include",
         }
       );
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) {
+        const result = await res.json().catch(() => null);
+        throw new Error(result?.error || "Permintaan tidak dapat diproses.");
+      }
+      setCurrentStatus(newStatus);
+      toast.success(newStatus === "VERIFIED" ? "Berhasil memverifikasi" : "Berhasil menolak", { id: toastId });
       setModal(null);
+      router.refresh();
     } catch (err) {
       console.error(err);
+      toast.error("Gagal mengirim email", { id: toastId, description: err instanceof Error ? err.message : undefined });
+      router.refresh();
     } finally {
       setLoading(false);
     }
@@ -112,7 +126,7 @@ export function RegistrantCard({ registrant, trainingId }: {
         <CardContent className="pt-5 pb-4">
           {/* Status badge */}
           <div className="flex justify-end mb-1">
-            <StatusBadge status={registrant.isVerified} />
+            <StatusBadge status={currentStatus} />
           </div>
 
           {/* Email + Actions */}

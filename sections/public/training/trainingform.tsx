@@ -1,4 +1,5 @@
-"use client"
+"use client";
+import { formatWibDate } from "@/lib/wib-date";
 import { Card } from "@/components/ui/card";
 import { useRef, useState, useEffect } from "react";
 import { useRegistrationStore } from "@/stores/registrationStore";
@@ -9,21 +10,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { getAvailableTrainings } from "@/app/(main)/training/training.api";
-import type { Training, TrainingStore } from "@/interfaces/interface";
+import type { TrainingStore } from "@/interfaces/interface";
 import RegistrationWarning from "@/components/registration-warning";
 import { checkRegistrationEmail } from "@/lib/check-registration";
 import Image from "next/image";
 import TrainingContact from "@/components/training-contact";
 
-function formatDate(dateStr: string | Date) {
-  return new Date(dateStr).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).replace(" at", ",");
-}
+const formatDate = formatWibDate;
 
 export function About() {
     const desc = "The Electric Energy Conversion Laboratory (EECL) offers world-class training programs designed for professionals, graduate researchers, and industry partners. Our curriculum bridges the gap between theoretical power electronics and practical laboratory implementation."
@@ -71,7 +64,7 @@ function TrainingItem({ training, isSelected, onClick }: {
                 onClick={onClick}
             >
                 <p className="text-xs opacity-80">
-                    Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID")} – {new Date(training.regisEndDate).toLocaleDateString("id-ID")}
+                    Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })} – {new Date(training.regisEndDate).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}
                 </p>
                 <p className="text-sm font-semibold">{training.title}</p>
             </div>
@@ -83,7 +76,7 @@ function TrainingItem({ training, isSelected, onClick }: {
             onClick={onClick}
         >
             <p className="text-base-primary text-xs">
-                Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID")} – {new Date(training.regisEndDate).toLocaleDateString("id-ID")}
+                Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })} – {new Date(training.regisEndDate).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}
             </p>
             <p className="font-medium text-sm">{training.title}</p>
         </div>
@@ -144,7 +137,7 @@ function Form({ training }: { training: TrainingStore }) {
 
     useEffect(() => {
         setTraining(training);
-    }, [training.id]);
+    }, [training, setTraining]);
 
     const [checking, setChecking] = useState(false);
     const [emailError, setEmailError] = useState("");
@@ -305,7 +298,7 @@ export default function TrainingForm() {
                 const nowTime = new Date().getTime();
                 const startDate = new Date(training.regisStartDate);
                 const endDate = new Date(training.regisEndDate);
-                return nowTime > startDate.getTime() && nowTime < endDate.getTime();
+                return nowTime >= startDate.getTime() && nowTime < endDate.getTime();
             })
 
             setTrainings(filtered ?? []);

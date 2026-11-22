@@ -1,4 +1,5 @@
 "use client";
+import { formatWibDate } from "@/lib/wib-date";
 import { submitRegistration } from "@/app/(main)/training/[trainingId]/payment/payment.api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,14 +15,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-function getDateString(date: string | Date): string {
-    const iso = typeof date === "string" ? date : date.toISOString();
-    const [datePart, timePart] = iso.split("T");
-    const [year, month, day] = datePart.split("-");
-    const [hour, minute] = timePart.replace("Z", "").split(":");
-    const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-    return `${day} ${months[Number(month) - 1]} ${year}, ${hour}.${minute}`;
-}
+const getDateString = formatWibDate;
 
 export default function PaymentDetail({ trainingId } : { trainingId: string })
 {
@@ -44,7 +38,7 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
     }, [trainingId, training.id, email]);
     const programs = training.programs ?? [];
 
-    const [fileName, setFileName] = useState<string | null>(null);
+    const [fileName, setFileName] = useState<string | null>(paymentProof?.name ?? null);
     const [isDragging, setIsDragging] = useState(false);
     const [copied, setCopied] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -108,7 +102,7 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
     };
 
     const handleCopy = () => {
-        navigator.clipboard.writeText("123-456-7890");
+        navigator.clipboard.writeText("1400024763170");
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };

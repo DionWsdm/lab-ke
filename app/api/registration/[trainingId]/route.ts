@@ -1,4 +1,5 @@
 import { isEmailRegistered } from "@/services/registration-availability.service";
+import { isRegistrationOpen, REGISTRATION_CLOSED_MESSAGE } from "@/lib/registration-period";
 import { ZodError } from "zod";
 import { DUPLICATE_REGISTRATION_MESSAGE } from "@/lib/registration-email";
 import { prisma } from "@/lib/prisma";
@@ -38,12 +39,15 @@ export async function POST(
       select: {
         id: true,
         title: true,
+        regisStartDate: true,
+        regisEndDate: true,
         contactPerson: true,
         registReceivedSubject: true,
         registReceivedBody: true,
       },
     });
 
+    if (!isRegistrationOpen(training.regisStartDate, training.regisEndDate)) return NextResponse.json({ error: REGISTRATION_CLOSED_MESSAGE }, { status: 403 });
     const program = await prisma.program.findUniqueOrThrow({
       where: {
         number_trainingId: {
@@ -58,8 +62,10 @@ export async function POST(
       uploadToCloud(parsed.paymentProof, `registrations/${trainingId}/payment`),
     ]);
 
-    await prisma.$transaction([
-      prisma.registration.create({
+    await prisma.$transaction(async (tx) => {
+      const currentTraining = await tx.training.findUniqueOrThrow({ where: { id: trainingId }, select: { regisStartDate: true, regisEndDate: true } });
+      if (!isRegistrationOpen(currentTraining.regisStartDate, currentTraining.regisEndDate)) throw new Error("REGISTRATION_CLOSED");
+      await tx.registration.create({
         data: {
           trainingId,
           email: parsed.email,
@@ -73,8 +79,8 @@ export async function POST(
           programNumber: parsed.programNumber,
           price: program.price
         },
-      }),
-    ]);
+      });
+    });
 
     after(async () => {
       await sendRegistReceived(parsed.email, training.title, parsed.fullName, {
@@ -88,6 +94,7 @@ export async function POST(
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error(error);
+    if (error instanceof Error && error.message === "REGISTRATION_CLOSED") return NextResponse.json({ error: REGISTRATION_CLOSED_MESSAGE }, { status: 403 });
     if (error instanceof ZodError) return NextResponse.json({ error: "Data registrasi tidak valid", details: error.flatten().fieldErrors }, { status: 422 });
 
     if (error instanceof PrismaClientKnownRequestError)

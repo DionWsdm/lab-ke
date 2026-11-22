@@ -1,9 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
+import { validateDateRange } from "@/lib/wib-date";
+import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 import { updateModuleSchema } from "@/lib/schemas/module.schema";
 import { ZodError } from "zod";
-import { deleteFromCloud } from "@/lib/cloudinary";
+import { deleteManyFromCloud } from "@/lib/cloudinary";
+
+export const maxDuration = 120;
 
 export async function PATCH(
   req: NextRequest,
@@ -20,19 +23,12 @@ export async function PATCH(
 
     const number_trainingId = { number, trainingId };
 
-    const program = await prisma.program.findUniqueOrThrow({
-        where: { number_trainingId }
-    });
-
-    const updatedProgram = await prisma.program.update({
-        where: { number_trainingId },
-        data: {
-            title: parsed.title || program.title,
-            price: parsed.price || program.price,
-            startDate: parsed.startDate ? new Date(parsed.startDate) : program.startDate,
-            endDate: parsed.endDate ? new Date(parsed.endDate) : program.endDate,
-            groupUrl: parsed.groupUrl || program.groupUrl,
-        }
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "number" FROM "Program" WHERE "trainingId" = ${trainingId}::uuid AND "number" = ${number} FOR UPDATE`;
+      const program = await tx.program.findUniqueOrThrow({ where: { number_trainingId } });
+      const dateError = validateDateRange(parsed.startDate ?? program.startDate, parsed.endDate ?? program.endDate);
+      if (dateError) throw new ZodError([{ code: "custom", path: ["endDate"], message: dateError }]);
+      await tx.program.update({ where: { number_trainingId }, data: parsed });
     });
 
     return new NextResponse(null, { status: 204 })
@@ -77,9 +73,9 @@ export async function DELETE(
             }
         });
 
-        program.registrations.forEach(async (registration) => {
-            await deleteFromCloud(registration.ktmUrl);
-            await deleteFromCloud(registration.paymentProofUrl);
+        after(async () => {
+            try { await deleteManyFromCloud(program.registrations.flatMap((registration) => [registration.ktmUrl, registration.paymentProofUrl])); }
+            catch (error) { console.error("Program asset cleanup failed", error); }
         });
 
         return new NextResponse(null, { status: 204 })

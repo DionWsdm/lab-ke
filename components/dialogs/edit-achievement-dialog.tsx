@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Button } from "../ui/button";
@@ -30,7 +31,7 @@ export default function EditAchievementDialog({ achievement } : { achievement: A
 
             const payload = { title, secondTitle, location, year, desc, firstAward, secondAward, thirdAward, fourthAward}
 
-            const res = await fetch(ENDPOINT_API_URL, {
+            const res = await adminRequest(ENDPOINT_API_URL, {
                 method: 'PATCH',
                 body: JSON.stringify(payload),
                 credentials: 'include',
@@ -58,11 +59,11 @@ export default function EditAchievementDialog({ achievement } : { achievement: A
             </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>New Achievement</DialogTitle>
                     <DialogDescription className="mb-2">
-                        Edit Achievement here. Click "Save" when you're
+                        Edit Achievement here. Click &quot;Save&quot; when you&apos;re
                         done.
                     </DialogDescription>
                 </DialogHeader>

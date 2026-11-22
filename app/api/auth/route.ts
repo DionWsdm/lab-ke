@@ -1,8 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { loginSchema } from "@/lib/schemas/auth.schema";
 import { getSession } from "@/lib/session";
 import { notifAdminLogin } from "@/lib/emailer";
+
+export const maxDuration = 120;
 
 export async function POST(req: NextRequest) {
   try {
@@ -26,7 +28,10 @@ export async function POST(req: NextRequest) {
       headersList.get("x-forwarded-for")?.split(",")[0].trim() ??
       headersList.get("x-real-ip") ??
       "Unknown";
-    await notifAdminLogin(new Date(), ip)
+    after(async () => {
+      try { await notifAdminLogin(new Date(), ip); }
+      catch (error) { console.error("Admin login notification failed", error); }
+    });
 
     return NextResponse.json({ message: "Login successful" }, { status: 200 });
   } catch (error) {

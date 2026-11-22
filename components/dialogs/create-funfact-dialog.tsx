@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Button } from "../ui/button";
@@ -18,7 +19,7 @@ export default function CreateFunFactDialog()
             const ENDPOINT_API_URL = `/api/admin/funfact/`;
             const payload = { title, desc, postUrl }
 
-            const res = await fetch(ENDPOINT_API_URL, {
+            const res = await adminRequest(ENDPOINT_API_URL, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 credentials: 'include',
@@ -45,11 +46,11 @@ export default function CreateFunFactDialog()
             </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>New Fun Fact</DialogTitle>
                     <DialogDescription className="mb-2">
-                    Create new fun fact here. Click "Create" when you're
+                    Create new fun fact here. Click &quot;Create&quot; when you&apos;re
                     done.
                     </DialogDescription>
                 </DialogHeader>

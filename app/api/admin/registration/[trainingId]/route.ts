@@ -1,7 +1,9 @@
-import { trainingLinksSchema } from "@/lib/schemas/training-links.schema";
+import { reviewRegistration, ReviewConflictError, isReviewLockConflict } from "@/services/registration-review.service";
+import { after } from "next/server";
+import { deleteManyFromCloud } from "@/lib/cloudinary";
+export const maxDuration = 90;
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sendRegistVerified, sendRegistRejected } from "@/lib/emailer";
 import { updateRegistrationSchema } from "@/lib/schemas/registration.schema";
 import { ZodError } from "zod";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
@@ -62,57 +64,12 @@ export async function PATCH(
     const parsed = updateRegistrationSchema.parse(body);
     const { status } = parsed;
     
-    const existing = await prisma.registration.findUniqueOrThrow({
-      where: {
-        email_trainingId: { email, trainingId },
-      },
-    });
-
-    if (existing.isVerified !== "PENDING") {
-      return NextResponse.json(
-        { error: `Status sudah final. Pendaftar ini sudah berstatus '${existing.isVerified}' dan tidak bisa diubah lagi.` },
-        { status: 409 }
-      );
-    }
-
-    const updated = await prisma.registration.update({
-      where: {
-        email_trainingId: { email, trainingId },
-      },
-      data: { isVerified: status },
-      include: {
-        training: {
-            select: {
-                title: true,
-                contactPerson: true,
-                links: true,
-                registVerifiedSubject: true,
-                registVerifiedBody: true,
-                registRejectedSubject: true,
-                registRejectedBody: true,
-            }
-        },
-        program: true,
-      }
-    });
-
-    if (status === "VERIFIED")
-        await sendRegistVerified(updated.email, updated.training.title, updated.fullName, updated.program, {
-          contactPerson: updated.training.contactPerson,
-          links: trainingLinksSchema.parse(updated.training.links),
-          subject: updated.training.registVerifiedSubject,
-          body: updated.training.registVerifiedBody,
-        });
-    else
-        await sendRegistRejected(updated.email, updated.training.title, updated.fullName, {
-          contactPerson: updated.training.contactPerson,
-          subject: updated.training.registRejectedSubject,
-          body: updated.training.registRejectedBody,
-        });
+    const updated = await reviewRegistration(trainingId, email, status);
 
     return NextResponse.json(updated);
   } catch (error) {
     console.error(error);
+    if (error instanceof ReviewConflictError || isReviewLockConflict(error)) return NextResponse.json({ error: error instanceof ReviewConflictError ? error.message : "Pendaftaran sedang diproses admin lain. Silakan muat ulang." }, { status: 409 });
 
     if (error instanceof ZodError) {
       return NextResponse.json(
@@ -141,13 +98,12 @@ export async function DELETE(
 
     const email_trainingId = { email, trainingId }
 
-    await prisma.registration.findUniqueOrThrow({
-      where: { email_trainingId }
-    })
-
-    await prisma.registration.delete({
-      where: { email_trainingId }
-    })
+    const registration = await prisma.registration.delete({ where: { email_trainingId }, select: { ktmUrl: true, paymentProofUrl: true } });
+    after(async () => {
+      try { await deleteManyFromCloud([registration.ktmUrl, registration.paymentProofUrl]); }
+      catch (error) { console.error("Registration asset cleanup failed", error); }
+    });
+    return new NextResponse(null, { status: 204 });
 
   } catch (error) {
     console.log(error);

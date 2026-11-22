@@ -1,8 +1,10 @@
 import { deleteFromCloud } from "@/lib/cloudinary";
 import { prisma } from "@/lib/prisma";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
+
+export const maxDuration = 120;
 
 export async function DELETE(
     _req: NextRequest,
@@ -16,7 +18,9 @@ export async function DELETE(
             where: { id }
         });
 
-        await deleteFromCloud(picture.imageUrl);
+        after(async () => {
+            try { await deleteFromCloud(picture.imageUrl); } catch (error) { console.error("Gallery asset cleanup failed", error); }
+        });
 
         return new NextResponse(null, { status: 204 });
     } catch (error) {

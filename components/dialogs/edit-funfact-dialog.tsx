@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Button } from "../ui/button";
@@ -22,7 +23,7 @@ export default function EditFunFactDialog({ funFact } : { funFact: FunFact })
             const ENDPOINT_API_URL = `/api/admin/funfact/${funFact.id}`;
             const payload = { title, desc, postUrl }
 
-            const res = await fetch(ENDPOINT_API_URL, {
+            const res = await adminRequest(ENDPOINT_API_URL, {
                 method: 'PATCH',
                 body: JSON.stringify(payload),
                 credentials: 'include',
@@ -50,11 +51,11 @@ export default function EditFunFactDialog({ funFact } : { funFact: FunFact })
             </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>Edit Fun Fact</DialogTitle>
                     <DialogDescription className="mb-2">
-                    Edit fun fact here. Click "Save" when you're
+                    Edit fun fact here. Click &quot;Save&quot; when you&apos;re
                     done.
                     </DialogDescription>
                 </DialogHeader>

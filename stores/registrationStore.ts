@@ -24,7 +24,15 @@ const emptyProgram: Program = {
     groupUrl: ""
 }
 
+type TrainingDraft = {
+  fullName: string; university: string; faculty: string; major: string; email: string; phoneNumber: string;
+  ktm: File | null; paymentProof: File | null; selectedProgram: Program;
+};
+const emptyDraft = (): TrainingDraft => ({ fullName: "", university: "", faculty: "", major: "", email: "", phoneNumber: "", ktm: null, paymentProof: null, selectedProgram: emptyProgram });
+const snapshot = (state: TrainingDraft): TrainingDraft => ({ fullName: state.fullName, university: state.university, faculty: state.faculty, major: state.major, email: state.email, phoneNumber: state.phoneNumber, ktm: state.ktm, paymentProof: state.paymentProof, selectedProgram: state.selectedProgram });
+
 interface RegistrationStore {
+    drafts: Record<string, TrainingDraft>;
     fullName: string;
     university: string;
     faculty: string;
@@ -56,6 +64,7 @@ interface RegistrationStore {
 }
 
 export const useRegistrationStore = create<RegistrationStore>((set) => ({
+    drafts: {},
     fullName: "",
     university: "",
     faculty: "",
@@ -84,8 +93,15 @@ export const useRegistrationStore = create<RegistrationStore>((set) => ({
     setPhoneNumber: (value) =>
         set({ phoneNumber: value }),
 
-    setTraining: (value) =>
-        set({ training: value }),
+    setTraining: (training) => set((state) => {
+        if (state.training.id === training.id) {
+            return { training, selectedProgram: training.programs.find((program) => program.number === state.selectedProgram.number) ?? emptyProgram };
+        }
+        const drafts = { ...state.drafts };
+        if (state.training.id) drafts[state.training.id] = snapshot(state);
+        const draft = drafts[training.id] ?? emptyDraft();
+        return { ...draft, training, drafts, selectedProgram: training.programs.find((program) => program.number === draft.selectedProgram.number) ?? emptyProgram };
+    }),
 
     setEmail: (value) => 
         set({ email: value }),
@@ -103,6 +119,7 @@ export const useRegistrationStore = create<RegistrationStore>((set) => ({
 
     clear: () =>
         set({
+            drafts: {},
             fullName: "",
             university: "",
             faculty: "",

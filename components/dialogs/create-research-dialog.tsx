@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Button } from "../ui/button";
@@ -20,7 +21,7 @@ export default function CreateResearchDialog()
             const validDate = new Date(date);
             const payload = { title, date: validDate.toISOString(), journal, doi }
 
-            const res = await fetch(ENDPOINT_API_URL, {
+            const res = await adminRequest(ENDPOINT_API_URL, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 credentials: 'include',
@@ -40,8 +41,8 @@ export default function CreateResearchDialog()
             await submitResearch();
             toast.success("Research created successfully!",  { id: toastId })
             window.location.reload();
-        } catch {
-            toast.error("Failed to create research");
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Permintaan gagal");
         }
     };
 
@@ -53,11 +54,11 @@ export default function CreateResearchDialog()
             </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>New Research</DialogTitle>
                     <DialogDescription className="mb-2">
-                    Create new Research here. Click "Create" when you're
+                    Create new Research here. Click &quot;Create&quot; when you&apos;re
                     done.
                     </DialogDescription>
                 </DialogHeader>

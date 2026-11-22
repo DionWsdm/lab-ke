@@ -1,17 +1,19 @@
+"use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
+import { fromWibDateTimeLocal, validateDateRange } from "@/lib/wib-date";
 import { useState } from "react";
 import { Button } from "../ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
-import { useRouter } from "next/navigation";
 
 async function submitProgram(trainingId: string, title: string, price: number, startDate: Date, endDate: Date, groupUrl: string)
 {
     try {
         const ENDPOINT_API_URL = `/api/admin/training/${trainingId}/program`;
-        const payload = { title, price, location, startDate, endDate, groupUrl };
+        const payload = { title, price, startDate, endDate, groupUrl };
 
-        const res = await fetch(ENDPOINT_API_URL, {
+        const res = await adminRequest(ENDPOINT_API_URL, {
             method: 'POST',
             body: JSON.stringify(payload),
             credentials: 'include',
@@ -27,7 +29,8 @@ async function submitProgram(trainingId: string, title: string, price: number, s
 
 export default function CreateProgramDialog({ trainingId, trainingTitle }: { trainingId: string, trainingTitle: string }) 
 {
-  const [title, setTitle] = useState("");
+  const [dateError, setDateError] = useState("");
+    const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -35,7 +38,10 @@ export default function CreateProgramDialog({ trainingId, trainingTitle }: { tra
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    await submitProgram(trainingId, title, Number(price), new Date(startDate), new Date(endDate), groupUrl);
+        const rangeError = validateDateRange(fromWibDateTimeLocal(startDate), fromWibDateTimeLocal(endDate));
+        setDateError(rangeError || "");
+        if (rangeError) return;
+    await submitProgram(trainingId, title, Number(price), fromWibDateTimeLocal(startDate), fromWibDateTimeLocal(endDate), groupUrl);
     window.location.reload();
   };
 
@@ -47,11 +53,11 @@ export default function CreateProgramDialog({ trainingId, trainingTitle }: { tra
           </Button>
         </DialogTrigger>
         <DialogContent>
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={withAdminFeedback(handleSubmit)}>
             <DialogHeader>
                 <DialogTitle>New Program - {trainingTitle}</DialogTitle>
                 <DialogDescription className="mb-2">
-                Create new program here. Click "Create" when you're
+                Create new program here. Click &quot;Create&quot; when you&apos;re
                 done.
                 </DialogDescription>
             </DialogHeader>
@@ -70,13 +76,14 @@ export default function CreateProgramDialog({ trainingId, trainingTitle }: { tra
                 </div>
                 <div className="flex flex-col gap-1">
                     <Label htmlFor="endDate-input">End Date (WIB)<span className="text-base-primary">*</span></Label>
-                    <Input value={endDate} onChange={(e) => setEndDate(e.target.value)} id="endDate-input" type="datetime-local" required/>
+                    <Input min={startDate} value={endDate} onChange={(e) => setEndDate(e.target.value)} id="endDate-input" type="datetime-local" required/>
                 </div>
                 <div className="flex flex-col gap-1 mb-6">
                     <Label htmlFor="groupUrl-input">Group URL <span className="text-base-primary">*</span></Label>
                     <Input value={groupUrl} onChange={(e) => setGroupUrl(e.target.value)} id="groupUrl-input" type="url" placeholder="https://whatsapp.com/..." required/>
                 </div>
             </div>
+            <p role="alert" className="my-3 text-sm text-red-700">{dateError}</p>
             <DialogFooter>
                 <DialogClose asChild>
                 <Button variant="outline">Cancel</Button>

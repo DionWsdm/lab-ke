@@ -6,6 +6,7 @@ import DeleteAchievementDialog from "@/components/dialogs/delete-achievement-dia
 import type { Award } from "@/interfaces/interface";
 import { Card } from "@/components/ui/card";
 import type { Achievement } from "@/interfaces/interface";
+import { paginationRange } from "@/lib/pagination-range";
 import { useState } from "react";
 import PaginationComp from "@/components/pagination";
 
@@ -54,7 +55,7 @@ function CurrentAchievement({ achievement, isAdmin }: { achievement: Achievement
 
 function Achievement({ achievement, isAdmin }: { achievement: Achievement, isAdmin: boolean })
 {
-    const { title, location, desc, firstAward, secondAward, thirdAward, fourthAward, year, secondTitle } = achievement;
+    const { title, location, firstAward, secondAward, thirdAward, fourthAward, year, secondTitle } = achievement;
     const awards = [firstAward || "", secondAward || "", thirdAward || "", fourthAward || ""];
 
     return (
@@ -104,12 +105,15 @@ function NonFirstPage({ isAdmin, achievements } : { isAdmin: boolean, achievemen
 export default function PaginatedAchievement({ isAdmin, achievements } : { isAdmin: boolean, achievements: Achievement[] })
 {
     const [page, setPage] = useState(1)
-    const AchievementContent = page === 1 ? <FirstPage achievements={achievements.slice(0, 3)} isAdmin={isAdmin} /> : <NonFirstPage achievements={achievements.slice(page*3-2, page*3+1)} isAdmin={isAdmin} />
+    const range = paginationRange(achievements.length, 3, page);
+    if (!achievements.length) return <p>Tidak ada data untuk ditampilkan.</p>;
+    const visible = achievements.slice(range.start, range.end);
+    const AchievementContent = range.currentPage === 1 ? <FirstPage achievements={visible} isAdmin={isAdmin} /> : <NonFirstPage achievements={visible} isAdmin={isAdmin} />;
     
     return (
         <div className="flex flex-col gap-5 lg:gap-10 w-full">
             {AchievementContent}
-            <PaginationComp totalItems={achievements.length} itemPerPage={4} currentPage={page} setPage={setPage}/>
+            <PaginationComp totalItems={achievements.length} itemPerPage={3} currentPage={range.currentPage} setPage={setPage}/>
         </div>
     );
 }

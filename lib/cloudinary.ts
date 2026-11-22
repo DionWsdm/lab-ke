@@ -1,6 +1,5 @@
 import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
-import { error } from 'console';
-import { resolve } from 'path';
+import { cloudinaryAsset } from "@/lib/cloudinary-asset";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -37,30 +36,26 @@ export async function uploadToCloud(file: File, type: string) {
   }
 }
 
-export async function deleteFromCloud(fileUrl: string)
-{
-  try {
-    await cloudinary.uploader
-      .destroy(fileUrl, {
-        resource_type: 'auto',
-        invalidate: true,
-      }).then(result => console.log(result));
-  } catch (error) {
-      throw (error);
-  }
+export async function deleteFromCloud(fileUrl: string) {
+  const asset = cloudinaryAsset(fileUrl);
+  if (!asset) return;
+  const result = await cloudinary.uploader.destroy(asset.publicId, { resource_type: asset.resourceType, type: asset.type, invalidate: true });
+  if (result.result !== "ok" && result.result !== "not found") throw new Error(`Cloudinary cleanup failed: ${result.result}`);
 }
 
-export async function deleteManyFromCloud(fileUrls: string[])
-{
-  try {
-    await cloudinary.api
-      .delete_resources(fileUrls, {
-        resource_type: 'auto',
-        invalidate: true,
-      }).then(result => console.log(result));
-  } catch (error) {
-      throw (error);
-  }
+export async function deleteManyFromCloud(fileUrls: string[]) {
+  // Bounded concurrency, all files are attempted even if one deletion fails.
+  const urls = [...new Set(fileUrls)];
+  const failures: unknown[] = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(4, urls.length) }, async () => {
+    while (next < urls.length) {
+      const url = urls[next++];
+      try { await deleteFromCloud(url); }
+      catch (error) { failures.push(error); }
+    }
+  }));
+  if (failures.length) throw new AggregateError(failures, "Some Cloudinary files could not be deleted");
 }
 
 export default cloudinary;

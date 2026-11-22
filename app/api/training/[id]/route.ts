@@ -1,3 +1,4 @@
+import { publicTrainingSelect } from "@/lib/training-public";
 import { prisma } from "@/lib/prisma";
 import { trainingIdSchema } from "@/lib/schemas/training.schema";
 import { NextRequest, NextResponse } from "next/server";
@@ -13,9 +14,7 @@ export async function GET(
 
     const training = await prisma.training.findUnique({
       where: { id: parsed.id },
-      include: {
-        programs: { orderBy: { number: "asc" } },
-      },
+      select: publicTrainingSelect,
     });
 
     if (!training) {

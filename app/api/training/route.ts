@@ -1,15 +1,12 @@
 // app/api/training/route.ts
 import { NextResponse } from "next/server";
+import { publicTrainingSelect } from "@/lib/training-public";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
     const trainings = await prisma.training.findMany({
-      include: {
-        programs: {
-          orderBy: { title: "asc" }
-        },
-      },
+      select: publicTrainingSelect,
       orderBy: { createdAt: "desc" },
     });
 

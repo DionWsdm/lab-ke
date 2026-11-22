@@ -1,11 +1,13 @@
-import { deleteFromCloud, uploadToCloud } from "@/lib/cloudinary";
+import { deleteFromCloud } from "@/lib/cloudinary";
 import { updateArticleSchema } from "@/lib/schemas/article.schema";
 import { deleteArticle, updateArticle } from "@/services/article.service";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 import { NextRequest, NextResponse } from "next/server";
-import { after } from "node:test";
+import { after } from "next/server";
 import { ZodError } from "zod";
 
+
+export const maxDuration = 120;
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> })
 {
@@ -44,7 +46,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
         const article = await deleteArticle(id);
         
         after(async () => {
-                await deleteFromCloud(article.imageUrl);
+                try { await deleteFromCloud(article.imageUrl); } catch (error) { console.error("Article asset cleanup failed", error); }
             }
         )
 

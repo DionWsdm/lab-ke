@@ -1,5 +1,6 @@
 "use client";
 import type { Research } from "@/interfaces/interface";
+import { paginationRange } from "@/lib/pagination-range";
 import { useState } from "react";
 import PaginationComp from "@/components/pagination";
 import { getDateString } from "@/utils/util";
@@ -47,11 +48,12 @@ function Researches({ researches, isAdmin }: { researches: Research[], isAdmin: 
 export default function PaginatedResearch({ isAdmin = false, researches } : { isAdmin?: boolean, researches: Research[] })
 {
     const [page, setPage] = useState(1)
+    const range = paginationRange(researches.length, 10, page);
     
     return (
         <div className="flex flex-col gap-5 lg:gap-10 w-full">
-            <Researches researches={researches.slice((page-1)*10, page*10)} isAdmin={isAdmin} />
-            <PaginationComp totalItems={researches.length} itemPerPage={10} currentPage={page} setPage={setPage} />
+            <Researches researches={researches.slice(range.start, range.end)} isAdmin={isAdmin} />
+            <PaginationComp totalItems={researches.length} itemPerPage={10} currentPage={range.currentPage} setPage={setPage} />
         </div>
     );
 }

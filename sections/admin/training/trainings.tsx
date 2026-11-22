@@ -2,12 +2,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Training } from "@/interfaces/interface";
-import { Badge, CalendarDays, ChevronRight, Clock, FlaskConical, Loader2, MapPin, Search, Users } from "lucide-react";
+import { Badge, CalendarDays, ChevronRight, Clock, FlaskConical, MapPin, Search, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 function formatDate(date: Date) {
   return date.toLocaleDateString("id-ID", {
+    timeZone: "Asia/Jakarta",
     day: "numeric",
     month: "long",
     year: "numeric",

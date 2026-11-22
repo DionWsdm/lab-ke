@@ -1,3 +1,5 @@
+"use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
@@ -7,7 +9,7 @@ async function deleteTraining(trainingId: string)
     try {
         const ENDPOINT_API_URL = `/api/admin/training/${trainingId}`;
 
-        const res = await fetch(ENDPOINT_API_URL, {
+        const res = await adminRequest(ENDPOINT_API_URL, {
             method: 'DELETE',
             credentials: 'include',
         })
@@ -37,7 +39,7 @@ export default function DeleteTrainingDialog({ trainingId, trainingTitle }: { tr
                 </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>Delete Training - {trainingTitle}</DialogTitle>
                     <DialogDescription className="flex flex-col gap-1 mb-2">

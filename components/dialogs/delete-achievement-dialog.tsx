@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { Button } from "../ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ async function deleteAchievement(achievementId: number)
     try {
         const ENDPOINT_API_URL = `/api/admin/achievement/${achievementId}`;
 
-        const res = await fetch(ENDPOINT_API_URL, {
+        const res = await adminRequest(ENDPOINT_API_URL, {
             method: 'DELETE',
             credentials: 'include',
         })
@@ -40,7 +41,7 @@ export default function DeleteAchievementDialog({ achievementId, achievementTitl
                 </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>Delete Achievement - {achievementTitle}</DialogTitle>
                     <DialogDescription className="flex flex-col gap-1 mb-2">

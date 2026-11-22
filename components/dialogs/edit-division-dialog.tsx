@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Button } from "../ui/button";
@@ -21,7 +22,7 @@ export default function EditDivisionDialog({ division } : { division: Division }
             const ENDPOINT_API_URL = `/api/admin/division/${division.id}`;
             const payload = { title, number }
 
-            const res = await fetch(ENDPOINT_API_URL, {
+            const res = await adminRequest(ENDPOINT_API_URL, {
                 method: 'PATCH',
                 body: JSON.stringify(payload),
                 credentials: 'include',
@@ -44,7 +45,7 @@ export default function EditDivisionDialog({ division } : { division: Division }
             router.refresh();
             
         } catch (error) {
-            toast.error("Fail to edit division.", { id })
+            toast.error(error instanceof Error ? error.message : "Permintaan gagal", { id })
         }
     };
 
@@ -56,11 +57,11 @@ export default function EditDivisionDialog({ division } : { division: Division }
             </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>Edit Division</DialogTitle>
                     <DialogDescription className="mb-2">
-                    Edit division here. Click "Save" when you're
+                    Edit division here. Click &quot;Save&quot; when you&apos;re
                     done.
                     </DialogDescription>
                 </DialogHeader>

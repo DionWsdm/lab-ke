@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { Button } from "../ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ async function deleteResearch(researchId: number)
     try {
         const ENDPOINT_API_URL = `/api/admin/research/${researchId}`;
 
-        const res = await fetch(ENDPOINT_API_URL, {
+        const res = await adminRequest(ENDPOINT_API_URL, {
             method: 'DELETE',
             credentials: 'include',
         })
@@ -32,8 +33,8 @@ export default function DeleteResearchDialog({ researchId, researchTitle } : { r
             await deleteResearch(researchId);
             toast.success("Research deleted successfully!", { id });
             router.refresh()
-        } catch {
-            toast.error("Failed to delete research", { id })
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Permintaan gagal", { id })
         }
     };
 
@@ -45,7 +46,7 @@ export default function DeleteResearchDialog({ researchId, researchTitle } : { r
                 </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>Delete research - {researchTitle}</DialogTitle>
                     <DialogDescription className="flex flex-col gap-1 mb-2">

@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Button } from "../ui/button";
@@ -29,7 +30,7 @@ export default function CreateAchievementDialog()
 
             const payload = { title, secondTitle, location, year, desc, firstAward, secondAward, thirdAward, fourthAward }
 
-            const res = await fetch(ENDPOINT_API_URL, {
+            const res = await adminRequest(ENDPOINT_API_URL, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 credentials: 'include',
@@ -57,11 +58,11 @@ export default function CreateAchievementDialog()
             </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>New Achievement</DialogTitle>
                     <DialogDescription className="mb-2">
-                        Create new Achievement here. Click "Create" when you're
+                        Create new Achievement here. Click &quot;Create&quot; when you&apos;re
                         done.
                     </DialogDescription>
                 </DialogHeader>

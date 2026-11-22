@@ -1,3 +1,4 @@
+import { publicTrainingSelect } from "@/lib/training-public";
 import { prisma } from "@/lib/prisma";
 import { trainingLinksSchema } from "@/lib/schemas/training-links.schema";
 
@@ -40,16 +41,13 @@ export async function getTrainingById(id: string)
 {
     const training = await prisma.training.findUniqueOrThrow({
       where: { id },
-      include: {
-        programs: { orderBy: { number: "asc" } },
-      },
+      select: publicTrainingSelect,
     });
     
     const allPrices = training.programs.map((p) => p.price);
 
     return {
       ...training,
-      links: trainingLinksSchema.parse(training.links),
       priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
       priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
     };

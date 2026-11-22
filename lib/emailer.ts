@@ -1,3 +1,4 @@
+import { formatWibDate } from "@/lib/wib-date";
 import { Program } from "@/interfaces/interface";
 import nodemailer from "nodemailer";
 import { defaultRegistrationEmails, renderRegistrationEmail, emailValues } from "@/lib/registration-email-templates";
@@ -5,17 +6,13 @@ import type { TrainingLink } from "@/lib/schemas/training-links.schema";
 
 const port = Number(process.env.SMTP_PORT);
 
-function getDateString(date: string | Date): string {
-    const iso = typeof date === "string" ? date : date.toISOString();
-    const [datePart, timePart] = iso.split("T");
-    const [year, month, day] = datePart.split("-");
-    const [hour, minute] = timePart.replace("Z", "").split(":");
-    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    return `${day} ${months[Number(month) - 1]} ${year}, ${hour}.${minute}`;
-}
+const getDateString = formatWibDate;
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 30000,
   port: port,
   secure: port === 465,
   auth: {

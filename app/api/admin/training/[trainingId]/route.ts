@@ -1,11 +1,14 @@
+import { validateDateRange } from "@/lib/wib-date";
 // app/api/admin/training/[trainingId]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PrismaClientKnownRequestError } from "@/app/generated/prisma/internal/prismaNamespace";
-import { deleteFromCloud } from "@/lib/cloudinary";
+import { deleteManyFromCloud } from "@/lib/cloudinary";
 import { updateTrainingSchema } from "@/lib/schemas/training.schema";
 import { ZodError } from "zod";
 import { after } from "next/server";
+
+export const maxDuration = 120;
 
 export async function GET(
   _req: NextRequest,
@@ -56,10 +59,13 @@ export async function PATCH(
     const body = await req.json();
     const parsed = updateTrainingSchema.parse(body);
 
-    await prisma.training.update({
-      where: { id: trainingId },
-      data: parsed
-    })
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Training" WHERE "id" = ${trainingId}::uuid FOR UPDATE`;
+      const current = await tx.training.findUniqueOrThrow({ where: { id: trainingId } });
+      const dateError = validateDateRange(parsed.regisStartDate ?? current.regisStartDate, parsed.regisEndDate ?? current.regisEndDate);
+      if (dateError) throw new ZodError([{ code: "custom", path: ["regisEndDate"], message: dateError }]);
+      await tx.training.update({ where: { id: trainingId }, data: parsed });
+    });
 
     return new NextResponse(null, { status: 204 });
 
@@ -102,12 +108,7 @@ export async function DELETE(
 
     after(async () => {
       try {
-        await Promise.all(
-          training.regisration.flatMap((registration) => [
-            deleteFromCloud(registration.ktmUrl),
-            deleteFromCloud(registration.paymentProofUrl),
-          ])
-        );
+        await deleteManyFromCloud(training.regisration.flatMap((registration) => [registration.ktmUrl, registration.paymentProofUrl]));
       } catch (error) {
         console.error("Failed to delete cloud files:", error);
       }

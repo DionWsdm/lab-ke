@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
@@ -20,15 +21,14 @@ export default function CreateGalleryDialog()
             const ENDPOINT_API_URL = `/api/admin/gallery`;
 
             if (!image) {
-                alert("image are required!");
-                return;
+                throw new Error("Gambar wajib diunggah.");
             }
 
             const formData = new FormData();
             formData.append("title", title);
             formData.append("image", image);
 
-            const res = await fetch(ENDPOINT_API_URL, {
+            const res = await adminRequest(ENDPOINT_API_URL, {
                 method: 'POST',
                 body: formData,
                 credentials: 'include',
@@ -70,11 +70,11 @@ export default function CreateGalleryDialog()
                 </Button>
             </DialogTrigger>
             <DialogContent>
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={withAdminFeedback(handleSubmit)}>
                     <DialogHeader>
                         <DialogTitle>New Gallery Image</DialogTitle>
                         <DialogDescription className="mb-2">
-                            Create new gallery image here. Click "Create" when you're
+                            Create new gallery image here. Click &quot;Create&quot; when you&apos;re
                             done.
                         </DialogDescription>
                     </DialogHeader>

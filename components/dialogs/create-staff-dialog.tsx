@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
@@ -27,8 +28,7 @@ export default function CreateStaffDialog({ division } : { division: Division })
             const ENDPOINT_API_URL = `/api/admin/staff`;
 
             if (!image) {
-                alert("image are required!");
-                return;
+                throw new Error("Gambar wajib diunggah.");
             }
 
             const formData = new FormData();
@@ -38,7 +38,7 @@ export default function CreateStaffDialog({ division } : { division: Division })
             formData.append("divisionId", ""+division.id);
             formData.append("role", role);
 
-            const res = await fetch(ENDPOINT_API_URL, {
+            const res = await adminRequest(ENDPOINT_API_URL, {
                 method: 'POST',
                 body: formData,
                 credentials: 'include',
@@ -76,7 +76,7 @@ export default function CreateStaffDialog({ division } : { division: Division })
             router.refresh();
             
         } catch (error) {
-            toast.error("Fail to create staff.", { id })
+            toast.error(error instanceof Error ? error.message : "Permintaan gagal", { id })
         }
     }
 
@@ -88,11 +88,11 @@ export default function CreateStaffDialog({ division } : { division: Division })
                 </Button>
             </DialogTrigger>
             <DialogContent>
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={withAdminFeedback(handleSubmit)}>
                     <DialogHeader>
                         <DialogTitle>New {division.title} Staff</DialogTitle>
                         <DialogDescription className="mb-2">
-                            Create new {division.title} staff here. Click "Create" when you're
+                            Create new {division.title} staff here. Click &quot;Create&quot; when you&apos;re
                             done.
                         </DialogDescription>
                     </DialogHeader>

@@ -1,4 +1,5 @@
 "use client";
+import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "../ui/button";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ async function deleteGallery(imageId: number)
     try {
         const ENDPOINT_API_URL = `/api/admin/gallery/${imageId}`;
 
-        const res = await fetch(ENDPOINT_API_URL, {
+        const res = await adminRequest(ENDPOINT_API_URL, {
             method: 'DELETE',
             credentials: 'include',
         })
@@ -40,7 +41,7 @@ export default function DeleteGalleryDialog({ imageId, imageTitle }: { imageId: 
                 </Button>
             </DialogTrigger>
             <DialogContent>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={withAdminFeedback(handleSubmit)}>
                 <DialogHeader>
                     <DialogTitle>Delete Image Gallery - {imageTitle}</DialogTitle>
                     <DialogDescription className="flex flex-col gap-1 mb-2">

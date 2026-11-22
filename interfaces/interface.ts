@@ -7,11 +7,9 @@ import {
     Newspaper,
     Users,
     GalleryHorizontal,
-    icons,
     Lightbulb,
     Star,
 } from "lucide-react";
-import { title } from "process";
 
 export const publicPages = ["home", "who are we", "our works", "calculator", "training"] as const;
 export type PublicPageType = typeof publicPages[number];
@@ -93,7 +91,7 @@ export interface Program {
     price: number,
     startDate: Date,
     endDate: Date,
-    groupUrl: string,
+    groupUrl?: string,
 }
 
 export type REGISTRATION_STATUS = "VERIFIED" | "PENDING" | "REJECTED";

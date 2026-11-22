@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validateDateRange } from "@/lib/wib-date";
 import { trainingLinksSchema } from "./training-links.schema";
 
 export const createTrainingSchema = z.object({
@@ -16,6 +17,8 @@ export const createTrainingSchema = z.object({
   registVerifiedBody: z.string().optional(),
   registRejectedSubject: z.string().optional(),
   registRejectedBody: z.string().optional(),
+}).superRefine((data, ctx) => {
+  if (data.regisStartDate && data.regisEndDate && validateDateRange(data.regisStartDate, data.regisEndDate)) ctx.addIssue({ code: "custom", path: ["regisEndDate"], message: "Tanggal akhir harus setelah tanggal mulai." });
 });
 
 export const updateTrainingSchema = z.object({
@@ -33,6 +36,8 @@ export const updateTrainingSchema = z.object({
   registVerifiedBody: z.string().optional(),
   registRejectedSubject: z.string().optional(),
   registRejectedBody: z.string().optional(),
+}).superRefine((data, ctx) => {
+  if (data.regisStartDate && data.regisEndDate && validateDateRange(data.regisStartDate, data.regisEndDate)) ctx.addIssue({ code: "custom", path: ["regisEndDate"], message: "Tanggal akhir harus setelah tanggal mulai." });
 });
 
 export const trainingIdSchema = z.object({

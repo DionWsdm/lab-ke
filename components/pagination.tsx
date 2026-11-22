@@ -1,65 +1,13 @@
-import { 
-    Pagination, 
-    PaginationContent, 
-    PaginationEllipsis, 
-    PaginationItem, 
-    PaginationLink, 
-    PaginationNext, 
-    PaginationPrevious 
-} from "@/components/ui/pagination";
+import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination";
+import { Button } from "@/components/ui/button";
+import { paginationRange } from "@/lib/pagination-range";
 
-export default function PaginationComp({ totalItems, itemPerPage, currentPage, setPage }: { totalItems: number, itemPerPage: number, currentPage: number, setPage: (page: number) => void })
-{
-    const totalPage = Math.ceil(totalItems/itemPerPage);
-    console.log("totalPage: "+totalPage)
-
-    const PaginationItems = [];
-
-    if (totalPage > 1 && currentPage > 1)
-        PaginationItems.push(
-            <PaginationItem>
-                <PaginationPrevious onClick={() => setPage(currentPage-1)}/>
-            </PaginationItem>
-        )
-
-    for (let ii = currentPage-3; ii > 1 && ii < currentPage; ii++)
-    {
-        const PaginationItemVar = (
-            <PaginationItem key={ii}>
-                <PaginationLink>{ii+1}</PaginationLink>
-            </PaginationItem>
-        );
-        PaginationItems.push(PaginationItemVar);
-    }
-
-    PaginationItems.push(
-        <PaginationItem>
-            <PaginationLink isActive>{currentPage}</PaginationLink>
-        </PaginationItem>
-    )
-
-    for (let ii = currentPage+1; ii < totalPage && ii < currentPage+3; ii++)
-    {
-        const PaginationItemVar = (
-            <PaginationItem key={ii}>
-                <PaginationLink>{ii+1}</PaginationLink>
-            </PaginationItem>
-        );
-        PaginationItems.push(PaginationItemVar);
-    }
-
-    if (totalPage > 1 && currentPage < totalPage)
-        PaginationItems.push(
-            <PaginationItem>
-                <PaginationNext onClick={() => setPage(currentPage+1)}/>
-            </PaginationItem>
-        );
-    
-    return (
-        <Pagination>
-            <PaginationContent>
-                {PaginationItems}
-            </PaginationContent>
-        </Pagination>
-    );
+export default function PaginationComp({ totalItems, itemPerPage, currentPage, setPage }: { totalItems: number; itemPerPage: number; currentPage: number; setPage: (page: number) => void }) {
+  const range = paginationRange(totalItems, itemPerPage, currentPage);
+  if (range.totalPages <= 1) return null;
+  return <Pagination><PaginationContent className="flex-wrap justify-center">
+    <PaginationItem><Button type="button" variant="ghost" disabled={range.currentPage === 1} onClick={() => setPage(range.currentPage - 1)}>Previous</Button></PaginationItem>
+    {Array.from({ length: range.totalPages }, (_, index) => index + 1).map((page) => <PaginationItem key={page}><Button type="button" size="icon" variant={page === range.currentPage ? "outline" : "ghost"} aria-label={`Halaman ${page}`} aria-current={page === range.currentPage ? "page" : undefined} onClick={() => setPage(page)}>{page}</Button></PaginationItem>)}
+    <PaginationItem><Button type="button" variant="ghost" disabled={range.currentPage === range.totalPages} onClick={() => setPage(range.currentPage + 1)}>Next</Button></PaginationItem>
+  </PaginationContent></Pagination>;
 }
