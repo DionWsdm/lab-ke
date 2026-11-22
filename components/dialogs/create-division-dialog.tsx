@@ -14,7 +14,7 @@ export default function CreateDivisionDialog()
 
     const submitDivision = async () => {
         try {
-            const ENDPOINT_API_URL = `/api/admin/division/`;
+            const ENDPOINT_API_URL = `/api/admin/division`;
             const payload = { title, number }
 
             const res = await adminRequest(ENDPOINT_API_URL, {

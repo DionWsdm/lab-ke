@@ -1,15 +1,17 @@
 "use client";
 import { toast } from "sonner";
 import type { FormEvent } from "react";
+import { isAdminSessionExpired } from "@/lib/admin-session-response";
 
 export async function adminRequest(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const response = await fetch(input, init);
-  if (response.redirected || response.status === 401) throw new Error("Sesi admin berakhir. Silakan login kembali.");
+  if (isAdminSessionExpired(response)) throw new Error("Sesi admin berakhir. Silakan login kembali.");
   if (!response.ok) {
     const result = await response.json().catch(() => null);
     const details = result?.errors ? Object.values(result.errors).flat().filter(Boolean).join("; ") : "";
     throw new Error(details || result?.error || result?.message || `Permintaan gagal (${response.status}). Silakan coba lagi.`);
   }
+  if (response.headers.get("Content-Type")?.includes("text/html")) throw new Error("Respons API tidak valid. Silakan muat ulang halaman dan coba lagi.");
   return response;
 }
 

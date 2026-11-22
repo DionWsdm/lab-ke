@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { researchIcons, researchIconNames } from "@/lib/research-icons";
 import { siteContentSchema, type SiteContentInput } from "@/lib/schemas/site-content.schema";
+import { isAdminSessionExpired } from "@/lib/admin-session-response";
 
 type Upload = { file: File; preview: string };
 type Section = SiteContentInput["who"];
@@ -72,7 +73,7 @@ export default function ContentEditor({ initial }: { initial: SiteContentInput }
       if (whoUpload) form.append("whoImage", whoUpload.file);
       if (teamUpload) form.append("teamImage", teamUpload.file);
       const response = await fetch("/api/admin/site-content", { method: "PUT", body: form, credentials: "include" });
-      if (response.redirected) throw new Error("Sesi admin berakhir. Silakan login kembali.");
+      if (isAdminSessionExpired(response)) throw new Error("Sesi admin berakhir. Silakan login kembali.");
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || "Konten gagal disimpan.");
       setContent(siteContentSchema.parse(result.data));

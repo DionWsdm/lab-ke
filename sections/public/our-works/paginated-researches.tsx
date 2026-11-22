@@ -12,35 +12,51 @@ function Research({ research, isAdmin }: { research: Research, isAdmin: boolean 
     const { id, title, journal, doi, date } = research;
 
     return (
-        <div className="flex gap-5 py-2 bg-white">
-            <p className="w-40 ml-5">{getDateString(date).slice(0, 11)}</p>
-            <p className="w-90 font-bold">{title}</p>
-            <p className="w-90">{journal}</p>
-            <a href={`https://doi.org/${doi}`}><p className="w-20 text-base-primary border-b border-base-primary">{doi}</p></a>
-            {
-                isAdmin ? 
-                <div className="flex w-40 items-center justify-center gap-1">
-                    <EditResearchDialog research={research}/>
-                    <DeleteResearchDialog researchId={id} researchTitle={title}/>
-                </div> : <></>
-            }
-        </div>
+        <tr className="border-b border-gray-100 bg-white align-top">
+            <td className="px-5 py-4 whitespace-nowrap">{getDateString(date).slice(0, 11)}</td>
+            <td className="px-5 py-4 break-words font-bold">{title}</td>
+            <td className="px-5 py-4 break-words">{journal}</td>
+            <td className="px-5 py-4">
+                <a href={`https://doi.org/${doi}`} className="break-all text-base-primary underline underline-offset-4">{doi}</a>
+            </td>
+            {isAdmin && (
+                <td className="px-3 py-4">
+                    <div className="flex flex-nowrap items-center justify-end gap-2 whitespace-nowrap">
+                        <EditResearchDialog research={research}/>
+                        <DeleteResearchDialog researchId={id} researchTitle={title}/>
+                    </div>
+                </td>
+            )}
+        </tr>
     );
 }
 
 function Researches({ researches, isAdmin }: { researches: Research[], isAdmin: boolean })
 {
     return (
-        <div className="flex flex-col">
-            <div className="flex gap-5 bg-base-primary/10 py-3 font-medium border-b-2 border-black">
-                <p className="w-40 ml-5">Publication Date</p>
-                <p className="w-90">Title</p>
-                <p className="w-90">Journal</p>
-                <p className="w-20">DOI</p>
-            </div>
-            {
-                researches.map((research, index) => <Research research={research} isAdmin={isAdmin} key={index} />)
-            }
+        <div className="w-full min-w-0 overflow-x-auto rounded-lg border border-gray-200" role="region" aria-label="Daftar research" tabIndex={0}>
+            <table className={`w-full table-fixed text-left text-sm ${isAdmin ? "min-w-[900px]" : "min-w-[700px]"}`}>
+                <colgroup>
+                    <col className="w-40" />
+                    <col />
+                    <col className="w-[24%]" />
+                    <col className="w-[24%]" />
+                    {isAdmin && <col className="w-44" />}
+                </colgroup>
+                <thead className="border-b-2 border-gray-800 bg-base-primary/10">
+                    <tr>
+                        <th scope="col" className="px-5 py-4 font-semibold">Publication Date</th>
+                        <th scope="col" className="px-5 py-4 font-semibold">Title</th>
+                        <th scope="col" className="px-5 py-4 font-semibold">Journal</th>
+                        <th scope="col" className="px-5 py-4 font-semibold">DOI</th>
+                        {isAdmin && <th scope="col" className="px-3 py-4 text-right font-semibold">Aksi</th>}
+                    </tr>
+                </thead>
+                <tbody>
+                    {researches.map((research) => <Research research={research} isAdmin={isAdmin} key={research.id} />)}
+                    {!researches.length && <tr><td colSpan={isAdmin ? 5 : 4} className="bg-white px-5 py-8 text-center text-gray-500">Belum ada research.</td></tr>}
+                </tbody>
+            </table>
         </div>
     );
 }

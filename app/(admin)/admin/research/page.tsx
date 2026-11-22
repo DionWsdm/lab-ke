@@ -5,8 +5,8 @@ import CreateResearchDialog from "@/components/dialogs/create-research-dialog";
 export default function Research()
 {
     return (
-            <div className="flex flex-col gap-5 w-xs lg:w-5xl xl:w-7xl min-h-screen mx-auto px-6 py-12">
-                <p className="text-h4 lg:text-h3 font-bold">Manage Articles</p>
+            <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-5 px-4 py-12 sm:px-6">
+                <p className="text-h4 lg:text-h3 font-bold">Manage Research</p>
                 <CreateResearchDialog />
                 <Researches isAdmin />
             </div>

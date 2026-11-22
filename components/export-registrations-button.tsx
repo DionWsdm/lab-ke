@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { isAdminSessionExpired } from "@/lib/admin-session-response";
 
 export default function ExportRegistrationsButton({ trainingId }: { trainingId: string }) {
   const [exporting, setExporting] = useState(false);
@@ -10,7 +11,7 @@ export default function ExportRegistrationsButton({ trainingId }: { trainingId: 
     setExporting(true);
     try {
       const response = await fetch(`/api/admin/training/${trainingId}/registrations/export`, { credentials: "include", cache: "no-store" });
-      if (response.redirected || response.status === 401) throw new Error("Sesi admin berakhir. Silakan login kembali.");
+      if (isAdminSessionExpired(response)) throw new Error("Sesi admin berakhir. Silakan login kembali.");
       if (!response.ok) {
         const result = await response.json();
         throw new Error(result.error || "Ekspor CSV gagal.");

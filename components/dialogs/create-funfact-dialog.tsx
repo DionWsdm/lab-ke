@@ -16,7 +16,7 @@ export default function CreateFunFactDialog()
 
     const submitFunFact = async (title: string, desc: string, postUrl: string) => {
         try {
-            const ENDPOINT_API_URL = `/api/admin/funfact/`;
+            const ENDPOINT_API_URL = `/api/admin/funfact`;
             const payload = { title, desc, postUrl }
 
             const res = await adminRequest(ENDPOINT_API_URL, {

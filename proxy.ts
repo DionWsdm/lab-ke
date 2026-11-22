@@ -42,6 +42,9 @@ export async function proxy(req: NextRequest) {
   const session = await getIronSession<SessionData>(cookieStore, sessionOptions);
 
   if (!session.isLoggedIn) {
+    if (req.nextUrl.pathname.startsWith("/api/admin")) {
+      return NextResponse.json({ error: "Sesi admin berakhir. Silakan login kembali." }, { status: 401 });
+    }
     return NextResponse.redirect(new URL("/login", req.url));
   }
 

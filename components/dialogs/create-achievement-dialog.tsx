@@ -26,7 +26,7 @@ export default function CreateAchievementDialog()
 
     const submitAchievement = async () => {
         try {
-            const ENDPOINT_API_URL = `/api/admin/achievement/`;
+            const ENDPOINT_API_URL = `/api/admin/achievement`;
 
             const payload = { title, secondTitle, location, year, desc, firstAward, secondAward, thirdAward, fourthAward }
 

@@ -17,7 +17,7 @@ export default function CreateResearchDialog()
 
     const submitResearch = async () => {
         try {
-            const ENDPOINT_API_URL = `/api/admin/research/`;
+            const ENDPOINT_API_URL = `/api/admin/research`;
             const validDate = new Date(date);
             const payload = { title, date: validDate.toISOString(), journal, doi }
 
