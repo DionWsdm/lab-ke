@@ -106,7 +106,6 @@ export async function PATCH(
     else
         await sendRegistRejected(updated.email, updated.training.title, updated.fullName, {
           contactPerson: updated.training.contactPerson,
-          links: trainingLinksSchema.parse(updated.training.links),
           subject: updated.training.registRejectedSubject,
           body: updated.training.registRejectedBody,
         });

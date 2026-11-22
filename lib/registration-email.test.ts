@@ -14,14 +14,26 @@ test("Effective editor content shows defaults for empty fields and retains custo
   assert.equal(templates.registRejectedBody, defaultRegistrationEmails.registRejectedBody);
   assert.equal(templates.registVerifiedBody, "Custom {participantName}");
 });
-test("Every default email renders all training links in order without the fixed PVsyst guide", () => {
-  const values = emailValues("Alice", "Training", "Admin: 08123", [{ title: "Guide", url: "https://example.com/guide" }, { title: "Materials", url: "https://example.com/materials" }]);
-  for (const key of ["registReceivedBody", "registVerifiedBody", "registRejectedBody"] as const) {
-    const text = renderRegistrationEmail(defaultRegistrationEmails[key], values);
-    assert.ok(text.includes("Guide:\nhttps://example.com/guide\n\nMaterials:\nhttps://example.com/materials"));
+test("Only the verified default email renders all training links in order", () => {
+  const links = [{ title: "Guide", url: "https://example.com/guide" }, { title: "Materials", url: "https://example.com/materials" }];
+  for (const kind of ["Received", "Verified", "Rejected"] as const) {
+    const values = emailValues("Alice", "Training", "Admin: 08123", links, kind);
+    const text = renderRegistrationEmail(defaultRegistrationEmails[`regist${kind}Body`], values);
+    assert.equal(text.includes("Guide:\nhttps://example.com/guide\n\nMaterials:\nhttps://example.com/materials"), kind === "Verified");
     assert.ok(!text.includes("InstallPVsystTrainingKE"));
     assert.ok(text.includes("Admin: 08123"));
   }
+});
+test("Training links in existing custom subjects and bodies stay empty until verification", () => {
+  const links = [{ title: "Private materials", url: "https://example.com/private" }];
+  for (const kind of ["Received", "Rejected"] as const) {
+    const values = emailValues("Alice", "Training", null, links, kind);
+    assert.equal(renderRegistrationEmail("Links: {trainingLinks}", values), "Links: ");
+  }
+  // An omitted status must also withhold links.
+  assert.equal(renderRegistrationEmail("{trainingLinks}", emailValues("Alice", "Training", null, links)), "");
+  assert.ok(!defaultRegistrationEmails.registReceivedBody.includes("{trainingLinks}"));
+  assert.ok(!defaultRegistrationEmails.registRejectedBody.includes("{trainingLinks}"));
 });
 test("Missing training links render empty and substituted values are not recursively expanded", () => {
   assert.equal(renderRegistrationEmail("{trainingLinks}", emailValues("Alice", "Training")), "");

@@ -34,6 +34,10 @@ export function TrainingEmailTemplates({ value, onChange }: Props) {
         <code>{"{participantName}"}</code>, <code>{"{trainingTitle}"}</code>, <code>{"{programTitle}"}</code>,{" "}
         <code>{"{programStartDate}"}</code>, <code>{"{programEndDate}"}</code>, <code>{"{groupUrl}"}</code>, <code>{"{contactPerson}"}</code>, <code>{"{trainingLinks}"}</code>.
       </p>
+      <p className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm leading-relaxed text-blue-900">
+        Daftar tautan training hanya dikirim melalui email Registrasi terverifikasi setelah admin menyetujui pendaftaran.
+        Token {"{trainingLinks}"} hanya diisi pada email tersebut; pada email diterima atau ditolak, token ini dikosongkan.
+      </p>
       <div className="mt-4 flex flex-col gap-5">
         {templates.map(({ key, title, subject, body }) => (
           <section key={key} className="flex flex-col gap-2 border-t border-gray-100 pt-4">

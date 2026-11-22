@@ -59,7 +59,7 @@ Please continue to verify his/her registration data at https://lab-ke.vercel.app
 }
 
 async function sendRegistrationEmail(kind: "Received" | "Verified" | "Rejected", to: string, trainingTitle: string, participantName: string, template?: RegistrationEmailTemplate, program?: Program) {
- const values: Record<string, string> = emailValues(participantName, trainingTitle, template?.contactPerson, template?.links);
+ const values: Record<string, string> = emailValues(participantName, trainingTitle, template?.contactPerson, template?.links, kind);
  if (program) Object.assign(values, { programTitle: program.title, programStartDate: getDateString(program.startDate), programEndDate: getDateString(program.endDate), groupUrl: program.groupUrl });
  await transporter.sendMail({ from: process.env.SMTP_FROM, to,
  subject: renderRegistrationEmail(template?.subject?.trim() || defaultRegistrationEmails[`regist${kind}Subject`], values),

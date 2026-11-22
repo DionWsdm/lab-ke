@@ -1,7 +1,6 @@
 import { isEmailRegistered } from "@/services/registration-availability.service";
 import { ZodError } from "zod";
 import { DUPLICATE_REGISTRATION_MESSAGE } from "@/lib/registration-email";
-import { trainingLinksSchema } from "@/lib/schemas/training-links.schema";
 import { prisma } from "@/lib/prisma";
 import { createRegistrationSchema } from "@/lib/schemas/registration.schema";
 import { after, NextRequest, NextResponse } from "next/server";
@@ -40,7 +39,6 @@ export async function POST(
         id: true,
         title: true,
         contactPerson: true,
-        links: true,
         registReceivedSubject: true,
         registReceivedBody: true,
       },
@@ -81,7 +79,6 @@ export async function POST(
     after(async () => {
       await sendRegistReceived(parsed.email, training.title, parsed.fullName, {
         contactPerson: training.contactPerson,
-        links: trainingLinksSchema.parse(training.links),
         subject: training.registReceivedSubject,
         body: training.registReceivedBody,
       }).catch(console.error);

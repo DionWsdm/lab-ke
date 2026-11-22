@@ -4,9 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   CheckCircle,
   FileText,
-  UserCircle,
   Phone,
-  FlaskConical,
   Home,
 } from "lucide-react";
 import TrainingContact from "@/components/training-contact";
@@ -26,7 +24,7 @@ const steps = [
     number: 2,
     title: "Registration Confirmation",
     description:
-      "Once verified, you will receive an official EECL registration code and a digital receipt via the email provided during checkout.",
+      "Once our admin verifies your registration, you will receive a Registration Verified email containing the training links, including their titles and URLs. The Registration Received email only acknowledges your submission and does not include these links.",
   },
   {
     number: 3,
@@ -64,6 +62,7 @@ export default function RegistrationSubmittedPage() {
           <span className="font-semibold text-gray-900">&lt; 48 hours</span> for
           payment verification and your registration confirmation.
         </p>
+        <p className="mb-5 max-w-2xl rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm leading-relaxed text-blue-900">Training links are sent only after your registration is verified by our admin, through the Registration Verified email. They are not included in the Registration Received email.</p>
         <p className="text-base-primary font-semibold">If you do not receive any email from us within 48 hours, please contact the person listed below.</p>
       </div>
 
