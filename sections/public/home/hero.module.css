@@ -1,0 +1,46 @@
+.hero {
+  background: linear-gradient(120deg, #fffdfa 0%, #fff8f5 54%, #f7e8e4 100%);
+  isolation: isolate;
+}
+
+.grid {
+  background-image: linear-gradient(#8b1a1a09 1px, transparent 1px), linear-gradient(90deg, #8b1a1a09 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(120deg, transparent 10%, #000 100%);
+}
+
+.art {
+  filter: drop-shadow(0 20px 45px #7d000019);
+}
+
+.orbit {
+  transform-origin: 260px 260px;
+  animation: orbit 70s linear infinite;
+}
+
+.current {
+  stroke-dasharray: 12 30;
+  animation: current 18s linear infinite;
+}
+
+.core {
+  transform-origin: 260px 260px;
+  animation: breathe 7s ease-in-out infinite;
+}
+
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes current {
+  to { stroke-dashoffset: -420; }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.65; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit, .current, .core { animation: none; }
+}
