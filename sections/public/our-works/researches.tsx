@@ -19,7 +19,7 @@ export default async function Researches({ isAdmin = false }: { isAdmin?: boolea
         );
     
     return (
-        <div className="flex flex-col gap-12 w-full">
+        <div className="flex flex-col gap-12 w-full mb-10">
             { !isAdmin ? 
                 <div className="flex flex-col w-full">
                     <p className="text-3xl text-base-primary font-bold">Recent researches</p>
