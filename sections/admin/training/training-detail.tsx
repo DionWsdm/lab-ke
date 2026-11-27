@@ -9,9 +9,12 @@ import EditTrainingEmailDialog from "@/components/dialogs/edit-training-email-di
 import EditTrainingDialog from "@/components/dialogs/edit-training-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { matchesRegistrant } from "@/lib/registrant-search";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrainingSpecific } from "@/interfaces/interface";
-import { CalendarDays, ChevronLeft, Clock, FlaskConical, LayoutList, MapPin, Users } from "lucide-react";
+import { CalendarDays, ChevronLeft, Clock, FlaskConical, LayoutList, MapPin, Search, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { formatDate, formatPrice } from "@/utils/util";
 import { RegistrantCard } from "@/components/registrantcard";
@@ -20,6 +23,7 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
 {
 
     const router = useRouter();
+    const [search, setSearch] = useState("");
 
     if (!training) {
         return (
@@ -53,6 +57,7 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
     const pendingCount = training.regisration.filter((r) => r.isVerified === "PENDING").length;
     const verifiedCount = training.regisration.filter((r) => r.isVerified === "VERIFIED").length;
     const rejectedCount = training.regisration.filter((r) => r.isVerified === "REJECTED").length;
+    const filteredRegistrants = sortedRegistrants.filter((registrant) => matchesRegistrant(registrant, search));
 
     return (
         <div className="min-h-screen">
@@ -185,14 +190,30 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                                 )}
                             </div>
 
+                            <div className="space-y-2">
+                                <label htmlFor="registrant-search" className="text-sm font-medium text-gray-700">Cari peserta</label>
+                                <div className="relative">
+                                    <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                    <Input id="registrant-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama, email, atau nomor telepon…" className="bg-white pl-9 pr-10" aria-describedby="registrant-search-result" />
+                                    {search && <button type="button" aria-label="Hapus pencarian" onClick={() => setSearch("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-500 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-[#8B1A1A]"><X className="h-4 w-4" /></button>}
+                                </div>
+                                <p id="registrant-search-result" role="status" className="text-xs text-gray-500">Menampilkan {filteredRegistrants.length} dari {sortedRegistrants.length} peserta</p>
+                            </div>
+
                             {sortedRegistrants.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center py-16 sm:py-20 text-gray-400 gap-3 bg-white border border-gray-200 rounded-xl">
                                     <Users className="w-8 h-8 opacity-30" />
                                     <p className="text-sm">Belum ada pendaftar.</p>
                                 </div>
+                            ) : filteredRegistrants.length === 0 ? (
+                                <div className="flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-white px-5 py-12 text-center">
+                                    <Search aria-hidden="true" className="h-8 w-8 text-gray-300" />
+                                    <p className="text-sm text-gray-500">Tidak ada peserta yang cocok dengan pencarian.</p>
+                                    <Button type="button" variant="outline" onClick={() => setSearch("")}>Hapus pencarian</Button>
+                                </div>
                             ) : (
                                 <div className="flex flex-col gap-3">
-                                    {sortedRegistrants.map((registrant) => (
+                                    {filteredRegistrants.map((registrant) => (
                                         <RegistrantCard
                                             key={registrant.email}
                                             registrant={registrant}
