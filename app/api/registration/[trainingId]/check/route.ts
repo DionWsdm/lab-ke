@@ -17,7 +17,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tra
     if (existing) return NextResponse.json({ error: DUPLICATE_REGISTRATION_MESSAGE }, { status: 409 });
     return NextResponse.json({ available: true });
   } catch (error) {
-    if (error instanceof ZodError) return NextResponse.json({ error: "Email atau training tidak valid" }, { status: 422 });
+    if (error instanceof ZodError) return NextResponse.json({ error: "Email atau training tidak valid", details: error.flatten().fieldErrors }, { status: 422 });
     console.error(error);
     return NextResponse.json({ error: "Email belum dapat diperiksa. Silakan coba lagi." }, { status: 500 });
   }

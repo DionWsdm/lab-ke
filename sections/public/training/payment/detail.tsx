@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import RegistrationWarning from "@/components/registration-warning";
 import { checkRegistrationEmail } from "@/lib/check-registration";
+import { createRegistrationSchema } from "@/lib/schemas/registration.schema";
+import { registrationErrorMessage } from "@/lib/registration-errors";
 import { useRegistrationStore } from "@/stores/registrationStore";
 import { currencyFormatter } from "@/utils/util";
 import { Building2, Copy, FileText, FlaskConical, Info, Send, Upload } from "lucide-react";
@@ -30,6 +32,10 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
     const [checkError, setCheckError] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState("");
+    const submitErrorRef = useRef<HTMLParagraphElement>(null);
+    useEffect(() => {
+        if (submitError) submitErrorRef.current?.focus();
+    }, [submitError]);
     useEffect(() => {
         let active = true;
         if (training.id !== trainingId || !email) return;
@@ -55,30 +61,22 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
         if (submitting) return;
         setSubmitting(true); setSubmitError("");
         try {
-            if (!ktm || !paymentProof) {
-                alert("KTM and payment proof are required.");
+            const parsed = createRegistrationSchema.safeParse({ trainingId: training.id, fullName, university, faculty, major, email, phoneNumber, ktm, paymentProof, programNumber: selectedProgram.number });
+            if (!parsed.success) {
+                setSubmitError(registrationErrorMessage({ details: parsed.error.flatten().fieldErrors }));
                 return;
             }
-            if (selectedProgram.number === 0) {
-                alert("Please select a program.");
-                return;
-            }
-
+            const data = parsed.data;
             const formData = new FormData();
-            formData.append("email", email);
-            formData.append("phoneNumber", phoneNumber);
-            formData.append("fullName", fullName);
-            formData.append("university", university);
-            formData.append("faculty", faculty);
-            formData.append("major", major);
-            formData.append("ktm", ktm);
-            formData.append("paymentProof", paymentProof);
-            formData.append("programNumber", String(selectedProgram.number));
+            for (const key of ["email", "phoneNumber", "fullName", "university", "faculty", "major"] as const) formData.append(key, data[key]);
+            formData.append("ktm", data.ktm);
+            formData.append("paymentProof", data.paymentProof);
+            formData.append("programNumber", String(data.programNumber));
 
             const response = await submitRegistration(training.id, formData);
             if (!response.ok) {
                 const result = await response.json();
-                throw new Error(result.error || "Registrasi gagal dikirim. Silakan coba lagi.");
+                throw new Error(registrationErrorMessage(result));
             }
             router.push(`/training/${training.id}/registered`);
         } catch (error) {
@@ -88,15 +86,16 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
 
     const handleFileChange = (file: File | null) => {
         if (!file) return;
-        const allowed = ["image/png", "image/jpeg", "application/pdf"];
+        const allowed = ["image/png", "image/jpeg", "image/webp", "application/pdf"];
         if (!allowed.includes(file.type)) {
-            alert("Only PNG, JPG, or PDF files are allowed (max 2MB).");
+            setSubmitError("Bukti pembayaran: gunakan berkas PNG, JPG, WebP, atau PDF (maksimal 2 MB).");
             return;
         }
         if (file.size > 2 * 1024 * 1024) {
-            alert("File size exceeds 2MB.");
+            setSubmitError("Bukti pembayaran: ukuran berkas maksimal 2 MB.");
             return;
         }
+        setSubmitError("");
         setPaymentProof(file);
         setFileName(file.name);
     };
@@ -110,7 +109,7 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
     return (
         <>
         <div className="mb-6"><RegistrationWarning /></div>
-        {submitError && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-4 text-red-800">{submitError}</p>}
+        {submitError && <p ref={submitErrorRef} tabIndex={-1} role="alert" className="mb-4 whitespace-pre-line rounded-lg border border-red-200 bg-red-50 p-4 text-sm leading-relaxed text-red-800">{submitError}</p>}
         {/* Layout: mobile = stack, desktop = 3-col grid */}
             <div className="flex flex-col lg:grid lg:grid-cols-3 gap-6">
 
@@ -278,7 +277,7 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
                                                 <p className="text-xs text-gray-500 text-center">
                                                     Click to upload or drag and drop
                                                     <br />
-                                                    <span className="text-gray-400">PNG, JPG or PDF (MAX. 2MB)</span>
+                                                    <span className="text-gray-400">PNG, JPG, WebP or PDF (MAX. 2MB)</span>
                                                 </p>
                                             </>
                                         )}
@@ -287,7 +286,7 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
                                     <input
                                         ref={fileInputRef}
                                         type="file"
-                                        accept=".png,.jpg,.jpeg,.pdf"
+                                        accept=".png,.jpg,.jpeg,.webp,.pdf"
                                         className="hidden"
                                         onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
                                     />

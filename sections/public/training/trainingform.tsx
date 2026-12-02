@@ -13,6 +13,8 @@ import { getAvailableTrainings } from "@/app/(main)/training/training.api";
 import type { TrainingStore } from "@/interfaces/interface";
 import RegistrationWarning from "@/components/registration-warning";
 import { checkRegistrationEmail } from "@/lib/check-registration";
+import { registrationDetailsSchema } from "@/lib/schemas/registration.schema";
+import { registrationErrorMessage } from "@/lib/registration-errors";
 import Image from "next/image";
 import TrainingContact from "@/components/training-contact";
 
@@ -141,6 +143,8 @@ function Form({ training }: { training: TrainingStore }) {
 
     const [checking, setChecking] = useState(false);
     const [emailError, setEmailError] = useState("");
+    const [phoneError, setPhoneError] = useState("");
+    const [formError, setFormError] = useState("");
     const [submitted, setSubmitted] = useState(false);
     const [agreedToTerms, setAgreedToTerms] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -151,10 +155,19 @@ function Form({ training }: { training: TrainingStore }) {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setSubmitted(true);
+        const parsed = registrationDetailsSchema.safeParse({ trainingId: training.id, fullName, university, faculty, major, email, phoneNumber, ktm });
+        if (!parsed.success) {
+            setFormError(registrationErrorMessage({ details: parsed.error.flatten().fieldErrors }));
+            setPhoneError(parsed.error.flatten().fieldErrors.phoneNumber?.[0] ?? "");
+            return;
+        }
+        setFormError(""); setPhoneError("");
+        setPhoneNumber(parsed.data.phoneNumber);
+        setEmail(parsed.data.email);
         if (!ktm || !agreedToTerms) return;
         setChecking(true); setEmailError("");
         try {
-            await checkRegistrationEmail(training.id, email);
+            await checkRegistrationEmail(training.id, parsed.data.email);
             router.push(`/training/${training.id}/payment`);
         } catch (error) { setEmailError(error instanceof Error ? error.message : "Email belum dapat diperiksa"); }
         finally { setChecking(false); }
@@ -196,7 +209,7 @@ function Form({ training }: { training: TrainingStore }) {
             <TrainingContact contact={training.contactPerson}/>
             <RegistrationWarning />
             {emailError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{emailError}</p>}
-            <form className="flex flex-col gap-5 w-full" onSubmit={handleSubmit}>
+            <form noValidate className="flex flex-col gap-5 w-full" onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-1">
                         <Label htmlFor="fullname-input">Full Name <span className="text-base-primary">*</span></Label>
@@ -224,7 +237,9 @@ function Form({ training }: { training: TrainingStore }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-1">
                         <Label htmlFor="phone-input">Phone Number (WhatsApp) <span className="text-base-primary">*</span></Label>
-                        <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} id="phone-input" type="text" placeholder="081234567891" required className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
+                        <Input value={phoneNumber} onChange={(e) => { setPhoneNumber(e.target.value); setPhoneError(""); }} id="phone-input" type="tel" inputMode="tel" autoComplete="tel" placeholder="+6281234567890" maxLength={16} required aria-invalid={!!phoneError} aria-describedby={phoneError ? "phone-help phone-error" : "phone-help"} className="h-12 sm:h-14 bg-[#F8F9FA] rounded-none" />
+                        <p id="phone-help" className="text-xs text-gray-500">Use 10–15 digits, with an optional + at the start, e.g. +6281234567890 or 081234567890.</p>
+                        {phoneError && <p id="phone-error" role="alert" className="text-sm text-red-600">{phoneError}</p>}
                     </div>
                     <div className="flex flex-col gap-1">
                         <Label htmlFor="email-input">Email Address <span className="text-base-primary">*</span></Label>
@@ -240,7 +255,7 @@ function Form({ training }: { training: TrainingStore }) {
                         id="ktm-input"
                         ref={inputRef}
                         type="file"
-                        accept=".jpg,.jpeg,.png"
+                        accept=".jpg,.jpeg,.png,.webp,.pdf"
                         className="hidden"
                         onChange={(e) => setKtm(e.target.files?.[0] ?? null)}
                     />
@@ -277,6 +292,7 @@ function Form({ training }: { training: TrainingStore }) {
                     )}
                 </div>
 
+                {formError && <div role="alert" className="whitespace-pre-line rounded-lg border border-red-200 bg-red-50 p-4 text-sm leading-relaxed text-red-800"><p className="mb-2 font-semibold">Periksa kembali data berikut:</p>{formError}</div>}
                 <Button className="h-10 w-full sm:w-50 rounded-none" type="submit" disabled={checking}>
                     {checking ? "Memeriksa email…" : "Continue to Payment"}
                 </Button>

@@ -113,7 +113,7 @@ enum STATUS {
 model Registration {
   trainingId String @db.Uuid
   email String @db.VarChar(200)
-  phoneNumber String @db.VarChar(13)
+  phoneNumber String @db.VarChar(16)
   fullName String @db.VarChar(255)
   faculty String @db.VarChar(255)
   major String @db.VarChar(255)
