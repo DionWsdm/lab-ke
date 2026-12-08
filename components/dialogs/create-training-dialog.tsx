@@ -1,6 +1,5 @@
 "use client";
 import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
-import { fromWibDateTimeLocal, validateDateRange } from "@/lib/wib-date";
 import { useState } from "react";
 import { Button } from "../ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
@@ -11,11 +10,11 @@ import { Textarea } from "../ui/textarea";
 import { TrainingLinksEditor } from "./training-links";
 import type { TrainingLink } from "@/lib/schemas/training-links.schema";
 
-async function submitTraining(title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string, links: TrainingLink[], contactPerson: string)
+async function submitTraining(title: string, location: string, description: string, benefits: string, links: TrainingLink[], contactPerson: string)
 {
     try {
         const ENDPOINT_API_URL = `/api/admin/training`;
-        const payload = { title, location, regisStartDate, regisEndDate, description, benefits, links, contactPerson };
+        const payload = { title, location, description, benefits, links, contactPerson };
 
         const res = await adminRequest(ENDPOINT_API_URL, {
             method: 'POST',
@@ -37,11 +36,8 @@ async function submitTraining(title: string, location: string, regisStartDate: D
 
 export default function CreateTrainingDialog() 
 {
-  const [dateError, setDateError] = useState("");
     const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
-  const [regisStartDate, setRegisStartDate] = useState("");
-  const [regisEndDate, setRegisEndDate] = useState("");
   const [description, setDescription] = useState("");
   const [benefits, setBenefits] = useState("");
     const [contactPerson, setContactPerson] = useState(DEFAULT_TRAINING_CONTACT);
@@ -49,11 +45,8 @@ export default function CreateTrainingDialog()
   
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-        const rangeError = validateDateRange(fromWibDateTimeLocal(regisStartDate), fromWibDateTimeLocal(regisEndDate));
-        setDateError(rangeError || "");
-        if (rangeError) return;
     try {
-    await submitTraining(title, location, fromWibDateTimeLocal(regisStartDate), fromWibDateTimeLocal(regisEndDate), description, benefits, links, contactPerson);
+    await submitTraining(title, location, description, benefits, links, contactPerson);
     window.location.reload();
     } catch (error) { alert(error instanceof Error ? error.message : "Training gagal disimpan"); }
   };
@@ -74,6 +67,7 @@ export default function CreateTrainingDialog()
                 done.
                 </DialogDescription>
             </DialogHeader>
+            <p className="mb-4 text-sm text-muted-foreground">Periode registrasi diatur pada masing-masing program. Rentang training dihitung otomatis dari seluruh program.</p>
             <div className="flex flex-col gap-5">
                 <div className="flex flex-col gap-1">
                     <Label htmlFor="title-input">Title <span className="text-base-primary">*</span></Label>
@@ -82,14 +76,6 @@ export default function CreateTrainingDialog()
                 <div className="flex flex-col gap-1">
                     <Label htmlFor="location-input">Location <span className="text-base-primary">*</span></Label>
                     <Input value={location} onChange={(e) => setLocation(e.target.value)} id="location-input" type="text" placeholder="Surabaya" required/>
-                </div>
-                <div className="flex flex-col gap-1">
-                    <Label htmlFor="regisStartDate-input">Registration Start Date (WIB)<span className="text-base-primary">*</span></Label>
-                    <Input value={regisStartDate} onChange={(e) => setRegisStartDate(e.target.value)} id="regisStartDate-input" type="datetime-local" required/>
-                </div>
-                <div className="flex flex-col gap-1">
-                    <Label htmlFor="regisEndDate-input">Registration End Date (WIB)<span className="text-base-primary">*</span></Label>
-                    <Input min={regisStartDate} value={regisEndDate} onChange={(e) => setRegisEndDate(e.target.value)} id="regisEndDate-input" type="datetime-local" required/>
                 </div>
                 <div className="flex flex-col gap-1">
                     <Label htmlFor="description-input">Description</Label>
@@ -105,7 +91,6 @@ export default function CreateTrainingDialog()
                     </div>
                     <TrainingLinksEditor value={links} onChange={setLinks}/>
             </div>
-            <p role="alert" className="my-3 text-sm text-red-700">{dateError}</p>
             <DialogFooter>
                 <DialogClose asChild>
                 <Button variant="outline">Cancel</Button>

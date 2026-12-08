@@ -1,3 +1,4 @@
+import { getTrainingRegistrationPeriod } from "@/lib/registration-period";
 // app/api/admin/training/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -26,8 +27,7 @@ export async function GET() {
       return {
         id: t.id,
         title: t.title,
-        regisStartDate: t.regisStartDate,
-        regisEndDate: t.regisEndDate,
+        ...getTrainingRegistrationPeriod(t.programs),
         location: t.location,
         priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
         priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
@@ -52,8 +52,6 @@ export async function POST(req: NextRequest) {
       data: {
         title: parsed.title,
         location: parsed.location ? parsed.location : "Online",
-        regisStartDate: new Date(parsed.regisStartDate),
-        regisEndDate: parsed.regisEndDate,
         description: parsed.description,
         benefits: parsed.benefits,
         links: parsed.links ?? [],

@@ -1,4 +1,5 @@
 "use client";
+import { hasOpenProgram } from "@/lib/registration-period";
 import { formatWibDate } from "@/lib/wib-date";
 import { submitRegistration } from "@/app/(main)/training/[trainingId]/payment/payment.api";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +29,11 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
         email, phoneNumber, university, faculty, major,
     } = useRegistrationStore();
 
+    const [now, setNow] = useState(() => new Date());
+    useEffect(() => {
+        const timer = setInterval(() => setNow(new Date()), 1000);
+        return () => clearInterval(timer);
+    }, []);
     const [checkedEmail, setCheckedEmail] = useState("");
     const [checkError, setCheckError] = useState("");
     const [submitting, setSubmitting] = useState(false);
@@ -42,7 +48,8 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
         checkRegistrationEmail(trainingId, email).then(() => { if (active) setCheckedEmail(`${trainingId}:${email}`); }).catch((error) => { if (active) setCheckError(error.message); });
         return () => { active = false; };
     }, [trainingId, training.id, email]);
-    const programs = training.programs ?? [];
+    const programs = (training.programs ?? []).filter(p => hasOpenProgram([p], now));
+    const chosenProgram = programs.find(p => p.number === selectedProgram.number);
 
     const [fileName, setFileName] = useState<string | null>(paymentProof?.name ?? null);
     const [isDragging, setIsDragging] = useState(false);
@@ -61,6 +68,7 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
         if (submitting) return;
         setSubmitting(true); setSubmitError("");
         try {
+            if (!chosenProgram || !hasOpenProgram([chosenProgram])) throw new Error("Pilih program yang registrasinya masih dibuka sebelum melakukan pembayaran.");
             const parsed = createRegistrationSchema.safeParse({ trainingId: training.id, fullName, university, faculty, major, email, phoneNumber, ktm, paymentProof, programNumber: selectedProgram.number });
             if (!parsed.success) {
                 setSubmitError(registrationErrorMessage({ details: parsed.error.flatten().fieldErrors }));
@@ -121,11 +129,12 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
                                 <span className="text-base sm:text-lg">Training Summary</span>
                                 <FlaskConical className="w-5 h-5" />
                             </CardTitle>
-                            <p className="text-sm text-gray-400">Select a Program</p>
+                            <p className="text-sm text-gray-500">Pilih program yang registrasinya masih dibuka. Tanggal di bawah adalah jadwal event (WIB).</p>
                         </CardHeader>
                         <CardContent className="space-y-4">
+                            {!programs.length && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Tidak ada program yang registrasinya masih dibuka. Silakan kembali ke halaman training.</p>}
                             <RadioGroup
-                                value={String(selectedProgram.number)}
+                                value={String(chosenProgram?.number ?? 0)}
                                 onValueChange={(value) => {
                                     const found = programs.find((p) => p.number === Number(value));
                                     if (found) setSelectedProgram(found);
@@ -135,7 +144,8 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
                                 {programs.map((program) => (
                                     <div key={program.number} className="flex items-start sm:items-center justify-between gap-3">
                                         <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
-                                            <RadioGroupItem
+                                            {!programs.length && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Tidak ada program yang registrasinya masih dibuka. Silakan kembali ke halaman training.</p>}
+                            <RadioGroupItem
                                                 value={String(program.number)}
                                                 id={`program-${program.number}`}
                                                 className="mt-0.5 sm:mt-0 shrink-0"
@@ -145,7 +155,7 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
                                                     {program.title}
                                                 </span>
                                                 <span className="text-xs text-base-primary mt-0.5">
-                                                    {getDateString(program.startDate)} – {getDateString(program.endDate)}
+                                                    Event Start Date: {getDateString(program.startDate)}<br />Event End Date: {getDateString(program.endDate)}
                                                 </span>
                                             </label>
                                         </div>
@@ -166,8 +176,8 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
                             <div className="flex justify-between items-center pt-2">
                                 <span className="font-semibold text-gray-900">Total Amount</span>
                                 <span className="text-lg sm:text-xl font-bold text-[#C0392B]">
-                                    {selectedProgram.number !== 0
-                                        ? currencyFormatter.format(selectedProgram.price)
+                                    {chosenProgram
+                                        ? currencyFormatter.format(chosenProgram.price)
                                         : "—"}
                                 </span>
                             </div>
@@ -293,7 +303,7 @@ export default function PaymentDetail({ trainingId } : { trainingId: string })
 
                                     <Button
                                         className="w-full bg-[#8B1A1A] hover:bg-[#6B1414] text-white font-semibold py-6 rounded-lg text-base gap-2"
-                                        type="submit" disabled={submitting}
+                                        type="submit" disabled={submitting || !chosenProgram}
                                     >
                                         {submitting ? "Mengirim…" : "Submit Payment"}
                                         <Send className="w-4 h-4" />

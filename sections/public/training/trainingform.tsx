@@ -1,4 +1,5 @@
 "use client";
+import { hasOpenProgram } from "@/lib/registration-period";
 import { formatWibDate } from "@/lib/wib-date";
 import { Card } from "@/components/ui/card";
 import { useRef, useState, useEffect } from "react";
@@ -18,7 +19,7 @@ import { registrationErrorMessage } from "@/lib/registration-errors";
 import Image from "next/image";
 import TrainingContact from "@/components/training-contact";
 
-const formatDate = formatWibDate;
+const formatDate = (value: Date | null) => value ? formatWibDate(value) : "Belum ada program";
 
 export function About() {
     const desc = "The Electric Energy Conversion Laboratory (EECL) offers world-class training programs designed for professionals, graduate researchers, and industry partners. Our curriculum bridges the gap between theoretical power electronics and practical laboratory implementation."
@@ -66,7 +67,7 @@ function TrainingItem({ training, isSelected, onClick }: {
                 onClick={onClick}
             >
                 <p className="text-xs opacity-80">
-                    Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })} – {new Date(training.regisEndDate).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}
+                    Regis: {formatDate(training.regisStartDate)} – {formatDate(training.regisEndDate)}
                 </p>
                 <p className="text-sm font-semibold">{training.title}</p>
             </div>
@@ -78,7 +79,7 @@ function TrainingItem({ training, isSelected, onClick }: {
             onClick={onClick}
         >
             <p className="text-base-primary text-xs">
-                Regis: {new Date(training.regisStartDate).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })} – {new Date(training.regisEndDate).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}
+                Regis: {formatDate(training.regisStartDate)} – {formatDate(training.regisEndDate)}
             </p>
             <p className="font-medium text-sm">{training.title}</p>
         </div>
@@ -150,7 +151,6 @@ function Form({ training }: { training: TrainingStore }) {
     const inputRef = useRef<HTMLInputElement>(null);
     const router = useRouter();
 
-    const regisStartDateFix = new Date(regisStartDate);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -186,7 +186,7 @@ function Form({ training }: { training: TrainingStore }) {
                 <div className="flex flex-wrap gap-3 items-center font-medium text-sm">
                     <div className="flex items-center gap-1.5 text-base-primary">
                         <CalendarDays className="w-4 h-4" />
-                        <p>Registration: {formatDate(regisStartDateFix)} – {formatDate(regisEndDate)}</p>
+                        <p>Registration: {formatDate(regisStartDate)} – {formatDate(regisEndDate)}</p>
                     </div>
                     <div className="flex items-center gap-1.5 text-[#013880]">
                         <MapPin className="w-4 h-4" />
@@ -312,9 +312,7 @@ export default function TrainingForm() {
 
             const filtered = data.filter((training) => {
                 const nowTime = new Date().getTime();
-                const startDate = new Date(training.regisStartDate);
-                const endDate = new Date(training.regisEndDate);
-                return nowTime >= startDate.getTime() && nowTime < endDate.getTime();
+                return hasOpenProgram(training.programs, new Date(nowTime));
             })
 
             setTrainings(filtered ?? []);

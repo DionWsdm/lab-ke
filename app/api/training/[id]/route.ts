@@ -1,3 +1,4 @@
+import { getTrainingRegistrationPeriod } from "@/lib/registration-period";
 import { publicTrainingSelect } from "@/lib/training-public";
 import { prisma } from "@/lib/prisma";
 import { trainingIdSchema } from "@/lib/schemas/training.schema";
@@ -25,6 +26,7 @@ export async function GET(
 
     return NextResponse.json({
       ...training,
+      ...getTrainingRegistrationPeriod(training.programs),
       priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
       priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
     });

@@ -87,7 +87,7 @@ export default function Trainings({ trainings } : { trainings: Training[] })
                                 <p className="text-xs text-gray-400">Registrasi Dibuka</p>
                             </div>
                             <p className="text-xs font-semibold text-gray-800">
-                                {formatDate(training.regisStartDate)}
+                                {training.regisStartDate ? formatDate(training.regisStartDate) : "Belum ada program"}
                             </p>
                             </div>
 
@@ -98,7 +98,7 @@ export default function Trainings({ trainings } : { trainings: Training[] })
                                 <p className="text-xs text-gray-400">Registrasi Ditutup</p>
                             </div>
                             <p className="text-xs font-semibold text-gray-800">
-                                {formatDate(training.regisEndDate)}
+                                {training.regisEndDate ? formatDate(training.regisEndDate) : "Belum ada program"}
                             </p>
                             </div>
 

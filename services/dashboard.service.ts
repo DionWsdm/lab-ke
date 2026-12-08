@@ -4,7 +4,7 @@ export async function getDashboardData() {
   const now = new Date();
   const [trainingCount, openTrainingCount, registrationCount, pendingCount, verifiedCount, pending, upcoming, articleCount, researchCount, staffCount, galleryCount, achievementCount] = await Promise.all([
     prisma.training.count(),
-    prisma.training.count({ where: { regisStartDate: { lte: now }, regisEndDate: { gte: now } } }),
+    prisma.training.count({ where: { programs: { some: { regisStartDate: { lte: now }, regisEndDate: { gt: now } } } } }),
     prisma.registration.count(),
     prisma.registration.count({ where: { isVerified: "PENDING" } }),
     prisma.registration.count({ where: { isVerified: "VERIFIED" } }),

@@ -1,12 +1,10 @@
 "use client";
 import { adminRequest, withAdminFeedback } from "@/lib/admin-request";
-import { fromWibDateTimeLocal, validateDateRange } from "@/lib/wib-date";
 import { UpdateTrainingInput } from "@/lib/schemas/training.schema";
 import { Button } from "../ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
-import { toDateTimeLocal } from "@/utils/util";
 import { useState } from "react";
 import { DEFAULT_TRAINING_CONTACT } from "@/lib/training-contact";
 import { Textarea } from "../ui/textarea";
@@ -15,11 +13,11 @@ import { toast } from "sonner";
 import { TrainingLinksEditor } from "./training-links";
 import type { TrainingLink } from "@/lib/schemas/training-links.schema";
 
-async function editTraining(trainingId: string, title: string, location: string, regisStartDate: Date, regisEndDate: Date, description: string, benefits: string, links: TrainingLink[], contactPerson: string)
+async function editTraining(trainingId: string, title: string, location: string, description: string, benefits: string, links: TrainingLink[], contactPerson: string)
 {
     try {
         const ENDPOINT_API_URL = `/api/admin/training/${trainingId}`;
-        const payload = { title, location, regisStartDate, regisEndDate, description, benefits, links, contactPerson };
+        const payload = { title, location, description, benefits, links, contactPerson };
 
         const res = await adminRequest(ENDPOINT_API_URL, {
             method: 'PATCH',
@@ -43,11 +41,8 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
 {
     const router = useRouter();
 
-    const [dateError, setDateError] = useState("");
     const [title, setTitle] = useState(trainingInput.title || "");
     const [location, setLocation] = useState(trainingInput.location || "");
-    const [regisStartDate, setRegisStartDate] = useState(toDateTimeLocal(trainingInput.regisStartDate!));
-    const [regisEndDate, setRegisEndDate] = useState(toDateTimeLocal(trainingInput.regisEndDate!));
     const [description, setDescription] = useState(trainingInput.description || "");
     const [benefits, setBenefits] = useState(trainingInput.benefits || "");
     const [contactPerson, setContactPerson] = useState(trainingInput.contactPerson ?? DEFAULT_TRAINING_CONTACT);
@@ -55,11 +50,8 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        const rangeError = validateDateRange(fromWibDateTimeLocal(regisStartDate), fromWibDateTimeLocal(regisEndDate));
-        setDateError(rangeError || "");
-        if (rangeError) return;
         try {
-        await editTraining(trainingId, title, location, fromWibDateTimeLocal(regisStartDate), fromWibDateTimeLocal(regisEndDate), description, benefits, links, contactPerson);
+        await editTraining(trainingId, title, location, description, benefits, links, contactPerson);
         toast.success("Training successfully updated!")
         router.refresh();
         } catch (error) { toast.error(error instanceof Error ? error.message : "Training gagal disimpan"); }
@@ -81,7 +73,8 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
                     done.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="flex flex-col gap-5">
+                <p className="mb-4 text-sm text-muted-foreground">Periode registrasi diatur pada masing-masing program. Rentang training dihitung otomatis dari seluruh program.</p>
+            <div className="flex flex-col gap-5">
                     <div className="flex flex-col gap-1">
                         <Label htmlFor="title-input">Title <span className="text-base-primary">*</span></Label>
                         <Input value={title} onChange={(e) => setTitle(e.target.value)} id="title-input" type="text" placeholder="Electrical Training 2026" required/>
@@ -89,14 +82,6 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
                     <div className="flex flex-col gap-1">
                         <Label htmlFor="location-input">Location <span className="text-base-primary">*</span></Label>
                         <Input value={location} onChange={(e) => setLocation(e.target.value)} id="location-input" type="text" placeholder="Surabaya" required/>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <Label htmlFor="regisStartDate-input">Registration Start Date (WIB)<span className="text-base-primary">*</span></Label>
-                        <Input value={regisStartDate} onChange={(e) => setRegisStartDate(e.target.value)} id="regisStartDate-input" type="datetime-local" required/>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <Label htmlFor="regisEndDate-input">Registration End Date (WIB)<span className="text-base-primary">*</span></Label>
-                        <Input min={regisStartDate} value={regisEndDate} onChange={(e) => setRegisEndDate(e.target.value)} id="regisEndDate-input" type="datetime-local" required/>
                     </div>
                     <div className="flex flex-col gap-1">
                         <Label htmlFor="description-input">Description</Label>
@@ -112,7 +97,6 @@ export default function EditTrainingDialog({ trainingId, trainingTitle, training
                     </div>
                     <TrainingLinksEditor value={links} onChange={setLinks}/>
                 </div>
-                <p role="alert" className="my-3 text-sm text-red-700">{dateError}</p>
             <DialogFooter>
                     <DialogClose asChild>
                     <Button variant="outline">Cancel</Button>

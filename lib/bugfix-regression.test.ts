@@ -16,7 +16,7 @@ test("Public training selection excludes training links, templates and program i
 });
 test("Drafts, uploads and selected program stay isolated and restore when returning to a training", () => {
   useRegistrationStore.getState().clear();
-  const program = { number: 1, title: "A program", price: 100000, startDate: new Date(), endDate: new Date() };
+  const program = { number: 1, title: "A program", price: 100000, regisStartDate: new Date(), regisEndDate: new Date(), startDate: new Date(), endDate: new Date() };
   const trainingA = { id: "A", title: "A", programs: [program] } as TrainingStore;
   const trainingB = { id: "B", title: "B", programs: [{ ...program, title: "B program", price: 250000 }] } as TrainingStore;
   const a = useRegistrationStore.getState();
@@ -61,12 +61,13 @@ test("Registration opens at the start and rejects before start and at/after end"
   assert.equal(isRegistrationOpen(start, end, new Date(end.getTime() - 1)), true);
   assert.equal(isRegistrationOpen(start, end, end), false);
 });
-test("Training and program schemas reject reversed or equal dates; valid partial changes remain possible", () => {
+test("Program schemas reject reversed or equal event/registration dates; training no longer owns registration dates", () => {
   const start = "2026-11-22T00:00:00Z", end = "2026-11-23T00:00:00Z";
   for (const invalidEnd of [start, "2026-11-21T00:00:00Z"]) {
-    assert.equal(createTrainingSchema.safeParse({ title: "A", location: "Online", regisStartDate: start, regisEndDate: invalidEnd }).success, false);
-    assert.equal(updateTrainingSchema.safeParse({ regisStartDate: start, regisEndDate: invalidEnd }).success, false);
-    assert.equal(createModuleSchema.safeParse({ title: "A", price: 100, groupUrl: "https://example.com", startDate: start, endDate: invalidEnd }).success, false);
+    assert.equal(createTrainingSchema.safeParse({ title: "A", location: "Online" }).success, true);
+    assert.equal(updateModuleSchema.safeParse({ regisStartDate: start, regisEndDate: invalidEnd }).success, false);
+    assert.equal(createModuleSchema.safeParse({ title: "A", price: 100, groupUrl: "https://example.com", startDate: start, endDate: end, regisStartDate: start, regisEndDate: invalidEnd }).success, false);
+    assert.equal(createModuleSchema.safeParse({ title: "A", price: 100, groupUrl: "https://example.com", regisStartDate: start, regisEndDate: end, startDate: start, endDate: invalidEnd }).success, false);
     assert.equal(updateModuleSchema.safeParse({ startDate: start, endDate: invalidEnd }).success, false);
   }
   assert.equal(validateDateRange(start, end), null);

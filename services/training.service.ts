@@ -1,3 +1,4 @@
+import { getTrainingRegistrationPeriod } from "@/lib/registration-period";
 import { publicTrainingSelect } from "@/lib/training-public";
 import { prisma } from "@/lib/prisma";
 import { trainingLinksSchema } from "@/lib/schemas/training-links.schema";
@@ -24,8 +25,7 @@ export async function getTrainings()
       return {
         id: t.id,
         title: t.title,
-        regisStartDate: t.regisStartDate,
-        regisEndDate: t.regisEndDate,
+        ...getTrainingRegistrationPeriod(t.programs),
         location: t.location,
         priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
         priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
@@ -48,6 +48,7 @@ export async function getTrainingById(id: string)
 
     return {
       ...training,
+      ...getTrainingRegistrationPeriod(training.programs),
       priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
       priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
     };
@@ -72,6 +73,7 @@ export async function GetTrainingByIdAdmin(id: string)
 
     return {
       ...training,
+      ...getTrainingRegistrationPeriod(training.programs),
       links: trainingLinksSchema.parse(training.links),
       priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
       priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,

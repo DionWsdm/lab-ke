@@ -16,6 +16,8 @@ const emptyTraining = {
 }
 
 const emptyProgram: Program = {
+    regisStartDate: new Date(),
+    regisEndDate: new Date(),
     number: 0,
     title: "",
     price: 0,

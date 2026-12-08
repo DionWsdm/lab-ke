@@ -89,6 +89,8 @@ export interface Program {
     number: number,
     title: string,
     price: number,
+    regisStartDate: Date,
+    regisEndDate: Date,
     startDate: Date,
     endDate: Date,
     groupUrl?: string,
@@ -115,8 +117,8 @@ export interface Registrant {
 export interface Training {
     id: string,
     title: string,
-    regisStartDate: Date,
-    regisEndDate: Date,
+    regisStartDate: Date | null,
+    regisEndDate: Date | null,
     location: string,
     priceFrom: number,
     priceTo: number,
@@ -131,8 +133,8 @@ export interface TrainingSpecific {
   title: string;
   priceFrom: number;
   priceTo: number;
-  regisStartDate: Date;
-  regisEndDate: Date;
+  regisStartDate: Date | null;
+  regisEndDate: Date | null;
   location: string;
   createdAt: Date;
   updatedAt: Date;
@@ -151,8 +153,8 @@ export interface TrainingSpecific {
 export interface TrainingStore {
     id: string,
     title: string,
-    regisStartDate: Date,
-    regisEndDate: Date,
+    regisStartDate: Date | null,
+    regisEndDate: Date | null,
     detailUrl: string,
     location: string,
     priceFrom: number,

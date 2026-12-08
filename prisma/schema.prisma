@@ -63,6 +63,8 @@ model Funfact {
 }
 
 model Program {
+  regisStartDate DateTime
+  regisEndDate DateTime
   number Int
   title String
   trainingId String @db.Uuid
@@ -83,8 +85,6 @@ model Training {
   id String @id @db.Uuid @default(uuid())
 
   title String
-  regisStartDate DateTime
-  regisEndDate DateTime
   location String @default("Online")
   description String?
   benefits String?

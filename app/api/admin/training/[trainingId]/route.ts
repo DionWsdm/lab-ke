@@ -1,4 +1,6 @@
-import { validateDateRange } from "@/lib/wib-date";
+import { deleteWithRegistrationBackup } from "@/services/training-deletion.service";
+import { RegistrationBackupError } from "@/lib/registration-backup";
+import { getTrainingRegistrationPeriod } from "@/lib/registration-period";
 // app/api/admin/training/[trainingId]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -35,6 +37,7 @@ export async function GET(
 
     return NextResponse.json({
       ...training,
+      ...getTrainingRegistrationPeriod(training.programs),
       priceFrom: allPrices.length > 0 ? Math.min(...allPrices) : 0,
       priceTo: allPrices.length > 0 ? Math.max(...allPrices) : 0,
     });
@@ -61,9 +64,6 @@ export async function PATCH(
 
     await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "Training" WHERE "id" = ${trainingId}::uuid FOR UPDATE`;
-      const current = await tx.training.findUniqueOrThrow({ where: { id: trainingId } });
-      const dateError = validateDateRange(parsed.regisStartDate ?? current.regisStartDate, parsed.regisEndDate ?? current.regisEndDate);
-      if (dateError) throw new ZodError([{ code: "custom", path: ["regisEndDate"], message: dateError }]);
       await tx.training.update({ where: { id: trainingId }, data: parsed });
     });
 
@@ -88,27 +88,17 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ trainingId: string }> }
 ) {
   try {
     const { trainingId } = await params;
 
-    const training = await prisma.training.delete({
-      where: { id: trainingId },
-      include: {
-        regisration: {
-          select: {
-            ktmUrl: true,
-            paymentProofUrl: true,
-          }
-        }
-      }
-    });
+    const rows = await deleteWithRegistrationBackup(trainingId, undefined, req.headers.get("X-Registration-Backup"));
 
     after(async () => {
       try {
-        await deleteManyFromCloud(training.regisration.flatMap((registration) => [registration.ktmUrl, registration.paymentProofUrl]));
+        await deleteManyFromCloud(rows.flatMap((registration) => [registration.ktmUrl, registration.paymentProofUrl]));
       } catch (error) {
         console.error("Failed to delete cloud files:", error);
       }
@@ -118,6 +108,7 @@ export async function DELETE(
 
   } catch (error) {
     console.log(error);
+    if (error instanceof RegistrationBackupError) return NextResponse.json({ error: error.message }, { status: 409 });
 
     if (error instanceof PrismaClientKnownRequestError)
       if (error.code === "P2025")

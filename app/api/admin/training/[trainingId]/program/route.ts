@@ -18,7 +18,7 @@ export async function POST(
     const body = await req.json();
     const parsed = createModuleSchema.parse(body);
 
-    const { title, price, startDate, endDate, groupUrl } = parsed;
+    const { title, price, startDate, endDate, regisStartDate, regisEndDate, groupUrl } = parsed;
     
     const lastProgram = await prisma.program.findFirst({
       where: { trainingId },
@@ -33,6 +33,8 @@ export async function POST(
         trainingId,
         title,
         price,
+        regisStartDate: new Date(regisStartDate),
+        regisEndDate: new Date(regisEndDate),
         startDate: new Date(startDate),
         endDate: new Date(endDate),
         groupUrl,

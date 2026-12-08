@@ -39,15 +39,12 @@ export async function POST(
       select: {
         id: true,
         title: true,
-        regisStartDate: true,
-        regisEndDate: true,
         contactPerson: true,
         registReceivedSubject: true,
         registReceivedBody: true,
       },
     });
 
-    if (!isRegistrationOpen(training.regisStartDate, training.regisEndDate)) return NextResponse.json({ error: REGISTRATION_CLOSED_MESSAGE }, { status: 403 });
     const program = await prisma.program.findUniqueOrThrow({
       where: {
         number_trainingId: {
@@ -57,14 +54,18 @@ export async function POST(
       },
     });
 
+    if (!isRegistrationOpen(program.regisStartDate, program.regisEndDate)) return NextResponse.json({ error: REGISTRATION_CLOSED_MESSAGE }, { status: 403 });
+
     const [ktmUrl, paymentProofUrl] = await Promise.all([
       uploadToCloud(parsed.ktm, `registrations/${trainingId}/ktm`),
       uploadToCloud(parsed.paymentProof, `registrations/${trainingId}/payment`),
     ]);
 
     await prisma.$transaction(async (tx) => {
-      const currentTraining = await tx.training.findUniqueOrThrow({ where: { id: trainingId }, select: { regisStartDate: true, regisEndDate: true } });
-      if (!isRegistrationOpen(currentTraining.regisStartDate, currentTraining.regisEndDate)) throw new Error("REGISTRATION_CLOSED");
+      await tx.$queryRaw`SELECT "id" FROM "Training" WHERE "id" = ${trainingId}::uuid FOR SHARE`;
+      await tx.$queryRaw`SELECT "number" FROM "Program" WHERE "trainingId" = ${trainingId}::uuid AND "number" = ${parsed.programNumber} FOR SHARE`;
+      const currentProgram = await tx.program.findUniqueOrThrow({ where: { number_trainingId: { trainingId, number: parsed.programNumber } } });
+      if (!isRegistrationOpen(currentProgram.regisStartDate, currentProgram.regisEndDate)) throw new Error("REGISTRATION_CLOSED");
       await tx.registration.create({
         data: {
           trainingId,
@@ -77,7 +78,7 @@ export async function POST(
           ktmUrl,
           paymentProofUrl,
           programNumber: parsed.programNumber,
-          price: program.price
+          price: currentProgram.price
         },
       });
     });

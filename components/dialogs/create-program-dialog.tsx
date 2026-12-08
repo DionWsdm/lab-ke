@@ -7,11 +7,11 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 
-async function submitProgram(trainingId: string, title: string, price: number, startDate: Date, endDate: Date, groupUrl: string)
+async function submitProgram(trainingId: string, title: string, price: number, startDate: Date, endDate: Date, regisStartDate: Date, regisEndDate: Date, groupUrl: string)
 {
     try {
         const ENDPOINT_API_URL = `/api/admin/training/${trainingId}/program`;
-        const payload = { title, price, startDate, endDate, groupUrl };
+        const payload = { title, price, startDate, endDate, regisStartDate, regisEndDate, groupUrl };
 
         const res = await adminRequest(ENDPOINT_API_URL, {
             method: 'POST',
@@ -29,7 +29,9 @@ async function submitProgram(trainingId: string, title: string, price: number, s
 
 export default function CreateProgramDialog({ trainingId, trainingTitle }: { trainingId: string, trainingTitle: string }) 
 {
-  const [dateError, setDateError] = useState("");
+  const [regisStartDate, setRegisStartDate] = useState("");
+    const [regisEndDate, setRegisEndDate] = useState("");
+    const [dateError, setDateError] = useState("");
     const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -38,10 +40,12 @@ export default function CreateProgramDialog({ trainingId, trainingTitle }: { tra
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-        const rangeError = validateDateRange(fromWibDateTimeLocal(startDate), fromWibDateTimeLocal(endDate));
+        const registrationError = validateDateRange(fromWibDateTimeLocal(regisStartDate), fromWibDateTimeLocal(regisEndDate));
+        const eventError = validateDateRange(fromWibDateTimeLocal(startDate), fromWibDateTimeLocal(endDate));
+        const rangeError = registrationError ? "Tanggal akhir registrasi harus setelah tanggal mulai registrasi." : eventError ? "Tanggal akhir event harus setelah tanggal mulai event." : null;
         setDateError(rangeError || "");
         if (rangeError) return;
-    await submitProgram(trainingId, title, Number(price), fromWibDateTimeLocal(startDate), fromWibDateTimeLocal(endDate), groupUrl);
+    await submitProgram(trainingId, title, Number(price), fromWibDateTimeLocal(startDate), fromWibDateTimeLocal(endDate), fromWibDateTimeLocal(regisStartDate), fromWibDateTimeLocal(regisEndDate), groupUrl);
     window.location.reload();
   };
 
@@ -52,7 +56,7 @@ export default function CreateProgramDialog({ trainingId, trainingTitle }: { tra
             + Create Program
           </Button>
         </DialogTrigger>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <form onSubmit={withAdminFeedback(handleSubmit)}>
             <DialogHeader>
                 <DialogTitle>New Program - {trainingTitle}</DialogTitle>
@@ -62,20 +66,29 @@ export default function CreateProgramDialog({ trainingId, trainingTitle }: { tra
                 </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-5">
+
                 <div className="flex flex-col gap-1">
                     <Label htmlFor="title-input">Title <span className="text-base-primary">*</span></Label>
                     <Input value={title} onChange={(e) => setTitle(e.target.value)} id="title-input" type="text" placeholder="Electrical Training 2026" required/>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <Label htmlFor="location-input">Price <span className="text-base-primary">*</span></Label>
+                    <Label htmlFor="price-input">Price <span className="text-base-primary">*</span></Label>
                     <Input value={price} onChange={(e) => setPrice(e.target.value)} id="price-input" type="number" placeholder="100000" required/>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <Label htmlFor="startDate-input">Start Date (WIB)<span className="text-base-primary">*</span></Label>
+                    <Label htmlFor="regisStartDate-input">Registration Start Date (WIB) *</Label>
+                    <Input id="regisStartDate-input" type="datetime-local" required value={regisStartDate} onChange={e => setRegisStartDate(e.target.value)} />
+                </div>
+                <div className="flex flex-col gap-1">
+                    <Label htmlFor="regisEndDate-input">Registration End Date (WIB) *</Label>
+                    <Input id="regisEndDate-input" type="datetime-local" required min={regisStartDate} value={regisEndDate} onChange={e => setRegisEndDate(e.target.value)} />
+                </div>
+                    <div className="flex flex-col gap-1">
+                    <Label htmlFor="startDate-input">Event Start Date (WIB)<span className="text-base-primary">*</span></Label>
                     <Input value={startDate} onChange={(e) => setStartDate(e.target.value)} id="startDate-input" type="datetime-local" required/>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <Label htmlFor="endDate-input">End Date (WIB)<span className="text-base-primary">*</span></Label>
+                    <Label htmlFor="endDate-input">Event End Date (WIB)<span className="text-base-primary">*</span></Label>
                     <Input min={startDate} value={endDate} onChange={(e) => setEndDate(e.target.value)} id="endDate-input" type="datetime-local" required/>
                 </div>
                 <div className="flex flex-col gap-1 mb-6">

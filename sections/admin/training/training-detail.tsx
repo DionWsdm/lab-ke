@@ -38,8 +38,6 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
     const trainingInput = {
         ...training,
         contactPerson: training.contactPerson ?? undefined,
-        regisStartDate: training.regisStartDate.toISOString(),
-        regisEndDate: training.regisEndDate.toISOString(),
         registReceivedSubject: training.registReceivedSubject ?? "",
         registReceivedBody: training.registReceivedBody ?? "",
         registVerifiedSubject: training.registVerifiedSubject ?? "",
@@ -103,8 +101,8 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                                 <CardContent className="space-y-3">
                                     <TrainingContact contact={training.contactPerson}/>
                                     {[
-                                        { icon: CalendarDays, label: "Registrasi Dibuka", value: formatDate(training.regisStartDate) },
-                                        { icon: Clock, label: "Registrasi Ditutup", value: formatDate(training.regisEndDate) },
+                                        { icon: CalendarDays, label: "Registrasi Dibuka", value: training.regisStartDate ? formatDate(training.regisStartDate) : "Belum ada program" },
+                                        { icon: Clock, label: "Registrasi Ditutup", value: training.regisEndDate ? formatDate(training.regisEndDate) : "Belum ada program" },
                                         { icon: MapPin, label: "Lokasi", value: training.location },
                                     ].map(({ icon: Icon, label, value }) => (
                                         <div key={label} className="bg-gray-50 rounded-lg p-3 border border-gray-100">
@@ -136,6 +134,8 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                                                     programNumber={program.number} 
                                                     module={{
                                                         ...program,
+                                                        regisStartDate: program.regisStartDate.toISOString(),
+                                                        regisEndDate: program.regisEndDate.toISOString(),
                                                         startDate: program.startDate.toISOString(),
                                                         endDate: program.endDate.toISOString(),
                                                     }}/>
@@ -146,7 +146,8 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                                                 <p className="text-xs font-semibold text-[#8B1A1A] shrink-0 ml-2">{formatPrice(program.price)}</p>
                                             </div>
                                             <p className="text-xs text-gray-400">
-                                                {formatDate(program.startDate)} – {formatDate(program.endDate)}
+                                                Registrasi: {formatDate(program.regisStartDate)} – {formatDate(program.regisEndDate)}<br />
+                                                Event: {formatDate(program.startDate)} – {formatDate(program.endDate)}
                                             </p>
                                         </div>
                                     ))}
