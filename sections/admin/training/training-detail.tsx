@@ -2,8 +2,6 @@
 import TrainingContact from "@/components/training-contact";
 import ExportRegistrationsButton from "@/components/export-registrations-button";
 import CreateProgramDialog from "@/components/dialogs/create-program-dialog";
-import DeleteProgramDialog from "@/components/dialogs/delete-program-dialog";
-import DeleteTrainingDialog from "@/components/dialogs/delete-training-dialog";
 import EditProgramDialog from "@/components/dialogs/edit-program-dialog";
 import EditTrainingEmailDialog from "@/components/dialogs/edit-training-email-dialog";
 import EditTrainingDialog from "@/components/dialogs/edit-training-dialog";
@@ -88,7 +86,6 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                     <div className="mb-6 flex shrink-0 flex-col gap-2 sm:mb-0">
                         <EditTrainingDialog trainingId={training.id} trainingTitle={training.title} trainingInput={trainingInput}/>
                         <EditTrainingEmailDialog trainingId={training.id} templates={training} />
-                        <DeleteTrainingDialog trainingId={training.id} trainingTitle={training.title}/>
                     </div>
                     </div>
 
@@ -139,7 +136,6 @@ export default function TrainingDetail({ training } : { training: TrainingSpecif
                                                         startDate: program.startDate.toISOString(),
                                                         endDate: program.endDate.toISOString(),
                                                     }}/>
-                                                <DeleteProgramDialog trainingId={training.id} trainingTitle={training.title} programNumber={program.number} programTitle={program.title}/>
                                             </div>
                                             <div className="flex items-center justify-between">
                                                 <p className="text-xs font-semibold text-gray-800">{program.title}</p>

@@ -1,9 +1,8 @@
-import { registrationBackupSnapshot, registrationExportSelect } from "@/lib/registration-backup";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { registrationsToCsv } from "@/lib/registration-csv";
+import { registrationExportSelect, registrationsToCsv } from "@/lib/registration-csv";
 
 export async function GET(req: Request, { params }: { params: Promise<{ trainingId: string }> }) {
   const session = await getSession();
@@ -31,7 +30,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ training
     if (!training) return NextResponse.json({ error: "Training tidak ditemukan" }, { status: 404 });
     return new NextResponse(registrationsToCsv(training.regisration), {
       headers: {
-        "X-Registration-Backup": registrationBackupSnapshot(trainingId, programNumber, training.regisration),
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": `attachment; filename="pendaftar-training-${trainingId}${programNumber === undefined ? "" : `-program-${programNumber}`}.csv"`,
         "Cache-Control": "private, no-store",

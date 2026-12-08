@@ -1,3 +1,8 @@
+export const registrationExportSelect = {
+  fullName: true, createdAt: true, email: true, phoneNumber: true, university: true, faculty: true,
+  ktmUrl: true, paymentProofUrl: true, price: true, isVerified: true, program: { select: { title: true } },
+} as const;
+
 export type RegistrationCsvRow = {
   fullName: string;
   createdAt: Date;

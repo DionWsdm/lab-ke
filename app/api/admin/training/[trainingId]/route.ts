@@ -1,16 +1,11 @@
-import { deleteWithRegistrationBackup } from "@/services/training-deletion.service";
-import { RegistrationBackupError } from "@/lib/registration-backup";
 import { getTrainingRegistrationPeriod } from "@/lib/registration-period";
 // app/api/admin/training/[trainingId]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PrismaClientKnownRequestError } from "@/app/generated/prisma/internal/prismaNamespace";
-import { deleteManyFromCloud } from "@/lib/cloudinary";
 import { updateTrainingSchema } from "@/lib/schemas/training.schema";
 import { ZodError } from "zod";
-import { after } from "next/server";
 
-export const maxDuration = 120;
 
 export async function GET(
   _req: NextRequest,
@@ -78,37 +73,6 @@ export async function PATCH(
         { status: 422 }
       );
     }
-
-    if (error instanceof PrismaClientKnownRequestError)
-      if (error.code === "P2025")
-        return NextResponse.json({ error: "Training not found" }, { status: 404 });
-
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
-  }
-}
-
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ trainingId: string }> }
-) {
-  try {
-    const { trainingId } = await params;
-
-    const rows = await deleteWithRegistrationBackup(trainingId, undefined, req.headers.get("X-Registration-Backup"));
-
-    after(async () => {
-      try {
-        await deleteManyFromCloud(rows.flatMap((registration) => [registration.ktmUrl, registration.paymentProofUrl]));
-      } catch (error) {
-        console.error("Failed to delete cloud files:", error);
-      }
-    });
-
-    return new NextResponse(null, { status: 204 });
-
-  } catch (error) {
-    console.log(error);
-    if (error instanceof RegistrationBackupError) return NextResponse.json({ error: error.message }, { status: 409 });
 
     if (error instanceof PrismaClientKnownRequestError)
       if (error.code === "P2025")

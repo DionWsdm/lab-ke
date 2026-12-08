@@ -1,14 +1,10 @@
-import { deleteWithRegistrationBackup } from "@/services/training-deletion.service";
-import { RegistrationBackupError } from "@/lib/registration-backup";
 import { validateDateRange } from "@/lib/wib-date";
-import { after, NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 import { updateModuleSchema } from "@/lib/schemas/module.schema";
 import { ZodError } from "zod";
-import { deleteManyFromCloud } from "@/lib/cloudinary";
 
-export const maxDuration = 120;
 
 export async function PATCH(
   req: NextRequest,
@@ -51,34 +47,4 @@ export async function PATCH(
 
         return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
-
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ trainingId: string, number: string }> }
-) {
-    try {
-        const validParams = await params;
-
-        const { trainingId } = validParams;
-        const number = Number(validParams.number);
-
-        const rows = await deleteWithRegistrationBackup(trainingId, number, req.headers.get("X-Registration-Backup"));
-
-        after(async () => {
-            try { await deleteManyFromCloud(rows.flatMap((registration) => [registration.ktmUrl, registration.paymentProofUrl])); }
-            catch (error) { console.error("Program asset cleanup failed", error); }
-        });
-
-        return new NextResponse(null, { status: 204 })
-    } catch (error) {
-        console.log(error);
-        if (error instanceof RegistrationBackupError) return NextResponse.json({ error: error.message }, { status: 409 });
-
-        if (error instanceof PrismaClientKnownRequestError)
-            if (error.code === "P2025")
-                return NextResponse.json({ error: "Program not found!" }, { status: 404 })
-
-        return NextResponse.json({ error: "Internal server error" }, { status: 500 });
-    }
 }
